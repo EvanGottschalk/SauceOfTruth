@@ -1,6 +1,6 @@
 # 1 - Initial Development Plan
 
-**Status:** In progress. Phase 0 ✅ done (2026-11-29). Next up: Phase 1. Decisions are in §7 (settled 2026-11-28).
+**Status:** In progress. Phase 0 ✅ done (2026-11-29). Phase 1 🟡 code complete and unit-tested (2026-11-29), with live verification waiting on API keys. Next up: Phase 2. Decisions are in §7 (settled 2026-11-28).
 **Goal:** Ship V1 of The Sauce of Truth. A user asks a question in a pixel-art temple and the wizard Zot answers. Behind the scenes Zot polls a council of LLMs, counts how many back the most popular answer, and gives a short, hedged verdict. Each LLM's own answer and Zot's reasoning can be expanded, but both start collapsed.
 
 Related docs: `App Full Description.md` (what the app does), `App Software Architecture.md` (how it's built), `App UI Architecture.md` (how the screens connect).
@@ -71,7 +71,8 @@ Built on Next 16.4.6, React 19.3 and Tailwind 4.3. `config/oracles.ts`, `zot.ts`
 - Set up Vitest and Playwright.
 - **Done when:** `npm run dev` serves a placeholder temple page, and lint, typecheck and tests all pass.
 
-### Phase 1 — The Council (oracle adapters)
+### Phase 1 — The Council (oracle adapters) 🟡 Code complete
+Built as planned, with 25 passing unit tests. The dev script is `yarn council`, and `yarn council --models` was added to check model IDs. What's left is the live "done when" check, which needs the six keys in `.env.local`. The council system prompt lives in `config/oracles.ts`, not `config/zot.ts`. See `Features/1 - The Council.md`.
 - Write an `Oracle` interface, plus one adapter per provider in `lib/oracles/`.
 - Give each adapter its own timeout through `AbortController` and normalize errors into `{ ok: false, reason }`.
 - Use one shared system prompt that forces short answers and the JSON stance format, and validate replies with zod.
