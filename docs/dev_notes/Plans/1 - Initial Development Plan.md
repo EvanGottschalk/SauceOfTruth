@@ -115,13 +115,7 @@ Each phase ends with a working, testable state. When a phase introduces a major 
 - **Done when:** production is live, and every doc in `docs/dev_notes` matches what was built.
 
 ## 5. Future Features (not V1)
-- **On-chain records** of questions and Zot's verdicts (a public, verifiable ledger)
-- **Crypto rewards system** (design to be decided)
-- Copilot on the council, if Microsoft releases a public API
-- Shareable answer links (needs a database)
-- User accounts and history synced across devices
-- Follow-up questions
-- Per-oracle accuracy weighting
+Tracked in `docs/dev_notes/App Future Features To-do List.md`. That includes on-chain records, a crypto rewards system, Copilot on the council, shareable links, accounts, follow-up questions and accuracy weighting.
 
 ## 6. Environment Variables (to be added to `.env.example` in Phase 0)
 
@@ -136,7 +130,7 @@ Each phase ends with a working, testable state. When a phase introduces a major 
 | Q3 | Questions that aren't yes/no | The most popular answer counts as "Yes". All alternative answers together count as "No". Grouping is done by Zot, counting by code, and a tie is shown as a split council. |
 | Q4 | Wizard presentation | Provider name only |
 | Q5 | Repo layout | Next.js app at the repo root. Ignore the `altair_frontend1/` references in the example configs. |
-| Q6 | Web3 | Nothing in V1. On-chain records and a possible crypto rewards system are on the future features list (§5). |
+| Q6 | Web3 | Nothing in V1. On-chain records and a possible crypto rewards system are on `App Future Features To-do List.md`. |
 | Q7 | Access | Anyone, no sign-in, with a per-IP rate limit and a global daily cap |
 
 ## 8. Risks

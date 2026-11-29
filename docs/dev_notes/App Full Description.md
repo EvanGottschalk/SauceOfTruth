@@ -43,7 +43,7 @@ Your previous questions and answers are saved on your device only, and you can o
 Anyone can ask questions without signing in. Usage is limited per visitor, plus a daily cap across the whole site.
 
 ### Future (not in V1)
-On-chain records of questions and verdicts, and a possible crypto rewards system. See the future features list in `Plans/1 - Initial Development Plan.md`.
+On-chain records of questions and verdicts, and a possible crypto rewards system. See `App Future Features To-do List.md`.
 
 ### 6. About the Temple
 A short explanation of how the app works, how the yes:no count is calculated, and a disclaimer that answers come from AI models and may be wrong.
