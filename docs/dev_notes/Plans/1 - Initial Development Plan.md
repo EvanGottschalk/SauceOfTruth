@@ -1,6 +1,6 @@
 # 1 - Initial Development Plan
 
-**Status:** Approved direction (decisions in §7, settled 2026-11-28). Nothing is built yet.
+**Status:** In progress. Phase 0 ✅ done (2026-11-29). Next up: Phase 1. Decisions are in §7 (settled 2026-11-28).
 **Goal:** Ship V1 of The Sauce of Truth. A user asks a question in a pixel-art temple and the wizard Zot answers. Behind the scenes Zot polls a council of LLMs, counts how many back the most popular answer, and gives a short, hedged verdict. Each LLM's own answer and Zot's reasoning can be expanded, but both start collapsed.
 
 Related docs: `App Full Description.md` (what the app does), `App Software Architecture.md` (how it's built), `App UI Architecture.md` (how the screens connect).
@@ -63,7 +63,8 @@ All of each oracle's settings live in `config/oracles.ts`: model ID, display nam
 
 Each phase ends with a working, testable state. When a phase introduces a major feature, I'll create its doc in `docs/dev_notes/Features/`.
 
-### Phase 0 — Scaffold
+### Phase 0 — Scaffold ✅ Done
+Built on Next 16.4.6, React 19.3 and Tailwind 4.3. `config/oracles.ts`, `zot.ts` and `limits.ts` will be created in the phases that first use them (1, 2 and 3), so they won't sit empty in the meantime. Details are in `App Software Architecture.md` → "Built So Far".
 - Create the Next.js + TypeScript + Tailwind app at the repo root. Set up ESLint, Prettier, and an `@config/*` path alias pointing to `config/`.
 - Fill the empty `config/ui_config.ts`, `config/site_metadata.ts` and `config/external_links.ts`, and add the new config files listed in `App Software Architecture.md`. (The `altair_frontend1/` paths in the `EXAMPLE - *.ts` files are ignored. Those files only show the commenting style.)
 - Create `.env.example` with one placeholder per provider key, plus the rate-limit store credentials.

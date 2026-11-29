@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+/*
+ * Theme tokens. Values are NOT defined here — they come from config/ui_config.ts and are
+ * injected as CSS custom properties on <html> by app/layout.tsx. This block only maps those
+ * properties to Tailwind utilities (bg-temple-bg, text-temple-gold, font-display, ...).
+ */
+@theme inline {
+  --color-temple-bg: var(--temple-bg);
+  --color-temple-stone: var(--temple-stone);
+  --color-temple-stone-light: var(--temple-stone-light);
+  --color-temple-torch: var(--temple-torch);
+  --color-temple-torch-glow: var(--temple-torch-glow);
+  --color-temple-gold: var(--temple-gold);
+  --color-temple-text: var(--temple-text);
+  --color-temple-text-dim: var(--temple-text-dim);
+  --color-temple-yes: var(--temple-yes);
+  --color-temple-no: var(--temple-no);
+  --color-temple-mixed: var(--temple-mixed);
+  --font-display: var(--font-pixel-display);
+  --font-body: var(--font-pixel-body);
+}
+
+body {
+  background: var(--temple-bg);
+  color: var(--temple-text);
+  font-family: var(--font-pixel-body), sans-serif;
+}
