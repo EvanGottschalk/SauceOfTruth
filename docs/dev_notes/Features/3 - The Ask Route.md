@@ -30,7 +30,11 @@ The single server endpoint behind the Temple. The browser sends a question, and 
 | `tests/unit/ask/ask.test.ts` | Validation, stripping, SSE round-trip, limits, Upstash request shape, `runAsk` event order and errors |
 
 ### Request → response
-1. Body must be JSON `{ "question": string }`. Invalid → **400** `{ error: { code: 'invalid_input', message } }`.
+0. **Guards (added in Phase 6; see `Features/6 - Hardening & Launch.md`):**
+   - a browser `Origin` from another site → **403** `forbidden`;
+   - a content type other than JSON → **400** `invalid_input`;
+   - a body over 4 KB → **413** `too_large`.
+1. Body must be JSON `{ "question": string }`. Invalid → **400** `{ error: { code: 'invalid_input', message } }`. Control characters and direction overrides are removed from the question before validation.
 2. Rate limits, keyed by a 16-character SHA-256 hash of the client IP (raw IPs are never stored). The IP is taken from the first entry of `x-forwarded-for`, then `x-real-ip`.
    - Over the per-IP limit → **429** `rate_limited`, with a `Retry-After` header and the seconds in the message.
    - Over the daily cap → **429** `daily_cap`.
@@ -48,7 +52,7 @@ The single server endpoint behind the Temple. The browser sends a question, and 
 ### Deadlines and aborts
 - **Council deadline:** the whole council, backups included, must finish within `COUNCIL_DEADLINE_MS` (45s). Oracles still running then count as silent. Zot's steps use their own timeouts (`config/zot.ts`).
 - **Client disconnect:** if the client disconnects (the request signal, or stream `cancel()`), the council is aborted, and **Zot isn't called**. That saves the most expensive call. The log status is `client_gone`.
-- **`maxDuration`:** the route doesn't set one, so it uses Vercel's default. A worst case is about 45s for the council plus about 60s for Zot. Check this against the Vercel plan's limit during Phase 6.
+- **`maxDuration`:** the route doesn't set one, so it uses Vercel's default. A worst case is about 195s, which fits Vercel's 300s Fluid-compute default. See `Features/6 - Hardening & Launch.md`.
 
 ### Rate-limit store
 - **Upstash Redis** is used when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set (already in `.env.example`).
@@ -63,7 +67,10 @@ One JSON line per question (`"event":"ask"`) with:
 - the question text itself **in dev only** (`LOG_QUESTION_TEXT_IN_PRODUCTION = false`);
 - the answered/asked counts;
 - each failure's reason and detail, and which oracles were answered by backups;
+- `usage` (since Phase 6): model calls, tokens and the estimated cost, overall and per model;
 - Zot's diagnostics, warnings, and the internal error, if any.
+
+A question over the cost budget also writes a separate `cost_alert` line (Phase 6).
 
 The browser never sees any of the server-only fields. A unit test checks that a thrown error's text never reaches the stream.
 

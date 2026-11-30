@@ -9,6 +9,7 @@ import {
 } from '@config/zot';
 import { extractJsonObject } from '@/lib/oracles/schema';
 import { OracleRefusalError } from '@/lib/oracles/types';
+import type { UsageMeter } from '@/lib/usage/meter';
 import { describeError } from './text';
 
 export interface ZotRequest {
@@ -22,7 +23,8 @@ export interface ZotRequest {
 // Returns Zot's raw text. Tests swap in a mock.
 export type ZotCaller = (request: ZotRequest) => Promise<string>;
 
-export function createZotCaller(apiKey: string): ZotCaller {
+// `meter` (optional) receives each call's token usage.
+export function createZotCaller(apiKey: string, meter?: UsageMeter): ZotCaller {
   // Retries are handled by callZotJson (with its own timeouts), not the SDK.
   const client = new Anthropic({ apiKey, maxRetries: 0 });
 
@@ -42,6 +44,11 @@ export function createZotCaller(apiKey: string): ZotCaller {
       { signal },
     );
 
+    // Recorded before the refusal check: a refused call is still billed.
+    meter?.record(response.model ?? ZOT_MODEL, {
+      inputTokens: response.usage.input_tokens,
+      outputTokens: response.usage.output_tokens, // Includes thinking tokens
+    });
     if (response.stop_reason === 'refusal') throw new OracleRefusalError();
 
     return response.content

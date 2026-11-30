@@ -1,8 +1,18 @@
 # App Software Architecture
 
-**Status:** Phase 0 (Scaffold) is complete. Phase 1 (The Council) is built and verified live, with Gemini and Perplexity answered by the Anthropic backup until their keys are added. Phase 2 (Zot), Phase 3 (the `/api/ask` route), Phase 4 (the Temple UI) and Phase 5 (art, sound and polish) are built and verified. Phase 6 is planned (see `Plans/1 - Initial Development Plan.md`). Update this doc as each phase lands.
+**Status:** Phase 0 (Scaffold) is complete. Phase 1 (The Council) is built and verified live, with Gemini and Perplexity answered by the Anthropic backup until their keys are added. Phase 2 (Zot), Phase 3 (the `/api/ask` route), Phase 4 (the Temple UI) and Phase 5 (art, sound and polish) are built and verified. Phase 6's hardening is done; deployment is pending (see `Plans/1 - Initial Development Plan.md`). Update this doc as each phase lands.
 
 **Package manager: Yarn 1** (`packageManager` in `package.json`). Yarn 1 doesn't install peer dependencies, so add them explicitly when a package needs one (for example `vite` for Vitest).
+
+## Built So Far (Phase 6 — Hardening)
+The full description, including the launch checklist, is in `Features/6 - Hardening & Launch.md`. Summary:
+- **Cost:** `config/costs.ts` (prices, budget) and `lib/usage/meter.ts`. Every provider adapter and Zot's caller report token usage to a per-question meter, which is threaded through `askCouncil` → `askOracle` → the `CallerFactory` third argument, and through `judge` → `createZotCaller`. `runAsk` logs `usage` and writes a `cost_alert` line when a question goes over budget.
+- **Security:**
+  - `config/security.ts`: the unsafe-character pattern, body cap, and headers/CSP, applied by `next.config.ts` `headers()`;
+  - `lib/text/sanitize.ts`: `removeUnsafeChars`, `stripPromptTags`;
+  - `lib/ask/guard.ts`: content type, same-origin and body checks, run first in the route;
+  - new error codes `too_large` (413) and `forbidden` (403).
+- **Outage drill:** `scripts/outage.ts`, run with `yarn outage`.
 
 ## Built So Far (Phase 5 — Art, Sound & Polish)
 The full description is in `Features/5 - Art, Sound & Polish.md`. Summary:
@@ -159,6 +169,8 @@ Copilot isn't in V1 because Microsoft has no public API. It stays in `config/ora
 | `config/oracles.ts` (built) | Per-oracle settings: id, display name (the provider name), color, provider, mid-tier model ID, base URL, env var name, JSON mode, timeout, max tokens, token-limit field, effort, `enabled`. Also the council system prompt, answer trimming, retries, question tags and provider protocol constants. |
 | `config/zot.ts` (built) | Zot model ID, per-step effort/tokens/timeout, retries, `MIN_QUORUM`, open-question threshold, text limits, banned certainty phrases, both prompts, prompt tags, retry notes, count description, fallback templates, no-quorum message. (The overall council deadline belongs to Phase 3, in `config/limits.ts`.) |
 | `config/limits.ts` (built) | Question length limits, per-IP rate limit, global daily cap, council deadline, rate-limit store settings, IP headers, question-logging switch |
+| `config/costs.ts` (built) | Model prices (USD per million tokens, plus per-request fees), the per-question cost budget, the alert event name |
+| `config/security.ts` (built) | Unsafe-character pattern, request body cap, required content type, security headers and CSP |
 | `config/api.ts` (built) | `/api/ask` path, SSE event names, SSE and JSON headers, error codes, HTTP statuses, log event name |
 | `config/site_metadata.ts` (built) | Title, description, URL, the link-preview image's layout, icon sizes, PWA manifest, robots, home path, and the 404/error page text |
 | `config/external_links.ts` | Any outbound links |

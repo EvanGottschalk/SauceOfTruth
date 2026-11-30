@@ -1,10 +1,15 @@
 // Claude oracle (Anthropic Messages API).
 import Anthropic from '@anthropic-ai/sdk';
 import { PROVIDER_PROTOCOL, type OracleBackupConfig } from '@config/oracles';
+import type { UsageMeter } from '@/lib/usage/meter';
 import { ORACLE_REPLY_JSON_SCHEMA } from '../schema';
 import { OracleRefusalError, type OracleCaller } from '../types';
 
-export function createAnthropicCaller(config: OracleBackupConfig, apiKey: string): OracleCaller {
+export function createAnthropicCaller(
+  config: OracleBackupConfig,
+  apiKey: string,
+  meter?: UsageMeter,
+): OracleCaller {
   // Retries are handled by the council (with its own timeouts), not the SDK.
   const client = new Anthropic({ apiKey, maxRetries: 0 });
 
@@ -27,6 +32,11 @@ export function createAnthropicCaller(config: OracleBackupConfig, apiKey: string
       { signal },
     );
 
+    // Recorded before the refusal check: a refused call is still billed.
+    meter?.record(response.model ?? config.model, {
+      inputTokens: response.usage.input_tokens,
+      outputTokens: response.usage.output_tokens,
+    });
     if (response.stop_reason === 'refusal') throw new OracleRefusalError();
 
     return response.content

@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "council": "tsx scripts/council.ts",
-    "zot": "tsx scripts/zot.ts"
+    "zot": "tsx scripts/zot.ts",
+    "outage": "tsx scripts/outage.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

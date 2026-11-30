@@ -2,10 +2,12 @@
 // stream the verdict, then write one structured log line. Server-side only.
 // The route handler (app/api/ask/route.ts) handles HTTP; this file knows nothing about HTTP.
 import { ASK_LOG_EVENT, SSE_EVENTS } from '@config/api';
+import { COST_ALERT_LOG_EVENT, COST_BUDGET_PER_QUESTION_USD } from '@config/costs';
 import { COUNCIL_DEADLINE_MS, shouldLogQuestionText } from '@config/limits';
 import { ASK_ERROR_TEXT } from '@config/ui_text';
 import { askCouncil, enabledOracles } from '@/lib/oracles/council';
 import type { OracleOutcome } from '@/lib/oracles/types';
+import { createUsageMeter, summarizeUsage } from '@/lib/usage/meter';
 import { judge } from '@/lib/zot/judge';
 import { describeError } from '@/lib/zot/text';
 import { toPublicOutcome, type SendAskEvent } from './contract';
@@ -14,6 +16,8 @@ export interface RunAskDeps {
   askCouncil?: typeof askCouncil; // Swap in mocks for tests
   judge?: typeof judge;
   log?: (line: Record<string, unknown>) => void; // Defaults to one JSON line on stdout
+  alert?: (line: Record<string, unknown>) => void; // Over-budget alert; defaults to stderr
+  budgetUsd?: number; // Defaults to COST_BUDGET_PER_QUESTION_USD
   now?: () => number;
   nodeEnv?: string; // Defaults to process.env.NODE_ENV
 }
@@ -35,6 +39,9 @@ export async function runAsk(
   const { signal, deps = {} } = options;
   const now = deps.now ?? Date.now;
   const log = deps.log ?? ((line) => console.log(JSON.stringify(line)));
+  const alert = deps.alert ?? ((line) => console.warn(JSON.stringify(line)));
+  const budgetUsd = deps.budgetUsd ?? COST_BUDGET_PER_QUESTION_USD;
+  const meter = createUsageMeter();
   const start = now();
 
   const oracles = enabledOracles();
@@ -52,6 +59,7 @@ export async function runAsk(
     outcomes = await (deps.askCouncil ?? askCouncil)(question, {
       oracles,
       signal: councilSignal,
+      meter,
       onOutcome: (o) => {
         const pub = toPublicOutcome(o);
         if (pub.ok) send(SSE_EVENTS.oracleResult, pub);
@@ -62,7 +70,7 @@ export async function runAsk(
     if (signal?.aborted) {
       status = 'client_gone'; // Nobody is listening, so don't spend a call on Zot
     } else {
-      const result = await (deps.judge ?? judge)(question, outcomes, { signal });
+      const result = await (deps.judge ?? judge)(question, outcomes, { signal, meter });
       if (result.ok) {
         send(SSE_EVENTS.zotResult, { tally: result.tally, zot: result.zot });
         diagnostics = result.diagnostics;
@@ -78,6 +86,16 @@ export async function runAsk(
     send(SSE_EVENTS.error, { code: 'internal', message: ASK_ERROR_TEXT.internal });
   } finally {
     send(SSE_EVENTS.done, {});
+    const usage = summarizeUsage(meter.entries());
+    if (usage.costUsd > budgetUsd) {
+      alert({
+        event: COST_ALERT_LOG_EVENT,
+        costUsd: usage.costUsd,
+        budgetUsd,
+        client: options.ipHash,
+        byModel: usage.byModel,
+      });
+    }
     log({
       event: ASK_LOG_EVENT,
       status,
@@ -94,6 +112,7 @@ export async function runAsk(
       backups: outcomes.flatMap((o) =>
         o.ok && o.backup ? [{ oracle: o.oracleId, backup: o.backup }] : [],
       ),
+      usage, // Tokens per model and the estimated cost in USD (config/costs.ts)
       ...(diagnostics ? { diagnostics } : {}),
       ...(options.warnings?.length ? { warnings: options.warnings } : {}),
       ...(error ? { error } : {}),

@@ -4,6 +4,7 @@ import { ASK_ERROR_CODES, SSE_EVENTS } from '@config/api';
 import { QUESTION_LIMITS } from '@config/limits';
 import { ASK_ERROR_TEXT } from '@config/ui_text';
 import type { OracleFailure, OracleOutcome, OracleResult } from '@/lib/oracles/types';
+import { removeUnsafeChars } from '@/lib/text/sanitize';
 import type { Tally, ZotVerdict } from '@/lib/zot/types';
 
 export type AskErrorCode = (typeof ASK_ERROR_CODES)[number];
@@ -45,7 +46,7 @@ export function parseAskRequest(body: unknown): ParsedAskRequest {
   const raw =
     typeof body === 'object' && body !== null ? (body as { question?: unknown }).question : null;
   if (typeof raw !== 'string') return { ok: false, message: ASK_ERROR_TEXT.invalidBody };
-  const question = raw.trim();
+  const question = removeUnsafeChars(raw).trim();
   if (question.length === 0) return { ok: false, message: ASK_ERROR_TEXT.empty };
   if (question.length < QUESTION_LIMITS.minChars) {
     return { ok: false, message: ASK_ERROR_TEXT.tooShort(QUESTION_LIMITS.minChars) };

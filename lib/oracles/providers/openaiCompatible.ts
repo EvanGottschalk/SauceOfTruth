@@ -2,6 +2,7 @@
 // DeepSeek and Perplexity. Only the base URL, key, and JSON mode differ.
 import OpenAI from 'openai';
 import { PROVIDER_PROTOCOL, type OracleBackupConfig } from '@config/oracles';
+import type { UsageMeter } from '@/lib/usage/meter';
 import { ORACLE_REPLY_JSON_SCHEMA } from '../schema';
 import { OracleRefusalError, type OracleCaller } from '../types';
 
@@ -26,6 +27,7 @@ function responseFormat(config: OracleBackupConfig) {
 export function createOpenAICompatibleCaller(
   config: OracleBackupConfig,
   apiKey: string,
+  meter?: UsageMeter,
 ): OracleCaller {
   // Retries are handled by the council (with its own timeouts), not the SDK.
   const client = new OpenAI({ apiKey, baseURL: config.baseURL, maxRetries: 0 });
@@ -46,6 +48,12 @@ export function createOpenAICompatibleCaller(
       { signal },
     );
 
+    if (completion.usage) {
+      meter?.record(completion.model || config.model, {
+        inputTokens: completion.usage.prompt_tokens,
+        outputTokens: completion.usage.completion_tokens, // Includes reasoning tokens
+      });
+    }
     const message = completion.choices[0]?.message;
     if (message?.refusal) throw new OracleRefusalError(message.refusal);
     return message?.content ?? '';

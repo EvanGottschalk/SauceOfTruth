@@ -168,4 +168,5 @@ export const ASK_ERROR_TEXT = {
     `The council needs a moment to rest. Ask again in ${retryAfterSeconds} seconds.`,
   dailyCap: 'The council has answered all the questions it can today. Return tomorrow, traveler.',
   internal: 'Something went wrong in the temple. Please try again.',
+  forbidden: 'The council only hears questions asked inside the temple.',
 } as const;

@@ -5,6 +5,7 @@ import {
   ORACLE_ANSWER_STRIP_PATTERN,
   ORACLE_ANSWER_TRIM_SUFFIX,
 } from '@config/oracles';
+import { removeUnsafeChars } from '@/lib/text/sanitize';
 import { STANCES, type OracleReply } from './types';
 
 // JSON Schema sent to providers that enforce one (jsonMode 'json_schema').
@@ -22,7 +23,7 @@ export const ORACLE_REPLY_JSON_SCHEMA = {
 } as const;
 
 function trimAnswer(answer: string): string {
-  const cleaned = answer.replace(ORACLE_ANSWER_STRIP_PATTERN, '').trim();
+  const cleaned = removeUnsafeChars(answer).replace(ORACLE_ANSWER_STRIP_PATTERN, '').trim();
   if (cleaned.length <= ORACLE_ANSWER_MAX_CHARS) return cleaned;
   return (
     cleaned.slice(0, ORACLE_ANSWER_MAX_CHARS - ORACLE_ANSWER_TRIM_SUFFIX.length).trimEnd() +

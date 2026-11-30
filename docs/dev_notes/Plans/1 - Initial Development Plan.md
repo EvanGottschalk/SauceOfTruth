@@ -1,6 +1,6 @@
 # 1 - Initial Development Plan
 
-**Status:** In progress. Phases 0–3 ✅ done (2026-11-29). Phases 4 and 5 ✅ done (2026-11-30). In Phase 1, Gemini and Perplexity run on the Anthropic backup until their keys are added. Next up: Phase 6 (hardening and launch). Decisions are in §7 (settled 2026-11-28).
+**Status:** In progress. Phases 0–3 ✅ done (2026-11-29). Phases 4 and 5 ✅ done (2026-11-30). Phase 6 hardening ✅ done (2026-11-30); the deployment is waiting on the owner (launch checklist in `Features/6 - Hardening & Launch.md`). In Phase 1, Gemini and Perplexity run on the Anthropic backup until their keys are added. Decisions are in §7 (settled 2026-11-28).
 **Goal:** Ship V1 of The Sauce of Truth. A user asks a question in a pixel-art temple and the wizard Zot answers. Behind the scenes Zot polls a council of LLMs, counts how many back the most popular answer, and gives a short, hedged verdict. Each LLM's own answer and Zot's reasoning can be expanded, but both start collapsed.
 
 Related docs: `App Full Description.md` (what the app does), `App Software Architecture.md` (how it's built), `App UI Architecture.md` (how the screens connect).
@@ -129,7 +129,13 @@ Built as planned; see `Features/5 - Art, Sound & Polish.md`. Changes from the pl
 - Add site metadata, an OG image, a favicon/PWA manifest, and 404 and error pages.
 - An "About the Temple" modal that explains how the count works and includes a disclaimer.
 
-### Phase 6 — Hardening & Launch
+### Phase 6 — Hardening & Launch (hardening ✅ done; deployment waiting on the owner)
+See `Features/6 - Hardening & Launch.md`. What was built:
+- **Cost:** a per-question token meter, with prices in `config/costs.ts`, a $0.25 budget and a `cost_alert` log line. A question costs about $0.02–0.025.
+- **Outages:** `yarn outage` passes 4/4 live scenarios.
+- **Security:** prompt-tag stripping that holds in any letter case, removal of unsafe characters, request guards (body cap, JSON only, same origin), security headers and a CSP. `yarn audit` finds 0 vulnerabilities.
+
+Still to do: deploy a Vercel preview, then production, using the launch checklist.
 - Set a cost budget per question and an alert, and test provider-outage behavior (kill one or more providers and confirm graceful degradation).
 - Do a security pass (prompt-injection handling in the Zot and grouping prompts, response sanitization, rendering without `dangerouslySetInnerHTML`).
 - Deploy a Vercel preview, then production.

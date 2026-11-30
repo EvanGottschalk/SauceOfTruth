@@ -170,8 +170,9 @@ export const ORACLE_ANSWER_TRIM_SUFFIX = '…';
 export const ORACLE_INVALID_OUTPUT_RETRIES = 1;
 
 // Tags that wrap the user's question inside the prompt, so it is treated as data.
-export const QUESTION_TAG_OPEN = '<question>';
-export const QUESTION_TAG_CLOSE = '</question>';
+export const QUESTION_TAG_NAME = 'question';
+export const QUESTION_TAG_OPEN = `<${QUESTION_TAG_NAME}>`;
+export const QUESTION_TAG_CLOSE = `</${QUESTION_TAG_NAME}>`;
 
 // System prompt sent to every oracle. Must keep the word "JSON" (DeepSeek's JSON mode requires it).
 export const COUNCIL_SYSTEM_PROMPT = `You are one member of a council of AI models. Several models receive the same question independently, and their answers are compared.

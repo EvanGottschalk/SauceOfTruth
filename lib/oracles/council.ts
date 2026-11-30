@@ -8,11 +8,14 @@ import {
   ORACLE_INVALID_OUTPUT_RETRIES,
   ORACLES,
   QUESTION_TAG_CLOSE,
+  QUESTION_TAG_NAME,
   QUESTION_TAG_OPEN,
   type OracleBackupConfig,
   type OracleBackupName,
   type OracleConfig,
 } from '@config/oracles';
+import { removeUnsafeChars, stripPromptTags } from '@/lib/text/sanitize';
+import type { UsageMeter } from '@/lib/usage/meter';
 import { createAnthropicCaller } from './providers/anthropic';
 import { createGeminiCaller } from './providers/gemini';
 import { createOpenAICompatibleCaller } from './providers/openaiCompatible';
@@ -26,17 +29,22 @@ import {
   type OracleReply,
 } from './types';
 
-// Takes the model settings only, so it works for oracles and backups alike.
-export type CallerFactory = (config: OracleBackupConfig, apiKey: string) => OracleCaller;
+// Takes the model settings only, so it works for oracles and backups alike. `meter` (optional)
+// receives each call's token usage.
+export type CallerFactory = (
+  config: OracleBackupConfig,
+  apiKey: string,
+  meter?: UsageMeter,
+) => OracleCaller;
 
-export const defaultCallerFactory: CallerFactory = (config, apiKey) => {
+export const defaultCallerFactory: CallerFactory = (config, apiKey, meter) => {
   switch (config.provider) {
     case 'anthropic':
-      return createAnthropicCaller(config, apiKey);
+      return createAnthropicCaller(config, apiKey, meter);
     case 'gemini':
-      return createGeminiCaller(config, apiKey);
+      return createGeminiCaller(config, apiKey, meter);
     case 'openai-compatible':
-      return createOpenAICompatibleCaller(config, apiKey);
+      return createOpenAICompatibleCaller(config, apiKey, meter);
   }
 };
 
@@ -46,10 +54,10 @@ export interface CouncilDeps {
   now?: () => number;
 }
 
-// Wrap the question in tags so models treat it as data. Any closing tag the user typed is
-// removed so the question can't "break out" of the tags.
+// Wrap the question in tags so models treat it as data. Any form of the tag the user typed
+// (any case or spacing) is removed so the question can't "break out" of the tags.
 export function buildUserMessage(question: string): string {
-  const safe = question.split(QUESTION_TAG_CLOSE).join('').trim();
+  const safe = stripPromptTags(removeUnsafeChars(question), [QUESTION_TAG_NAME]).trim();
   return `${QUESTION_TAG_OPEN}\n${safe}\n${QUESTION_TAG_CLOSE}`;
 }
 
@@ -70,6 +78,7 @@ async function attemptModel(
   user: string,
   signal: AbortSignal | undefined,
   deps: CouncilDeps,
+  meter: UsageMeter | undefined,
 ): Promise<AttemptResult> {
   const env = deps.env ?? process.env;
   const apiKey = env[config.apiKeyEnv];
@@ -81,7 +90,7 @@ async function attemptModel(
     };
   }
 
-  const caller = (deps.createCaller ?? defaultCallerFactory)(config, apiKey);
+  const caller = (deps.createCaller ?? defaultCallerFactory)(config, apiKey, meter);
   let lastParseError = '';
 
   for (let attempt = 0; attempt <= ORACLE_INVALID_OUTPUT_RETRIES; attempt++) {
@@ -128,6 +137,7 @@ export interface AskOracleOptions {
   // Backups tried after the oracle fails, in order. Defaults to ORACLE_BACKUP_ORDER from config;
   // pass [] to disable backups.
   backups?: readonly { name: string; config: OracleBackupConfig }[];
+  meter?: UsageMeter; // Receives the token usage of every call, backups included
   deps?: CouncilDeps;
 }
 
@@ -136,12 +146,12 @@ export async function askOracle(
   question: string,
   options: AskOracleOptions = {},
 ): Promise<OracleOutcome> {
-  const { deps = {}, signal } = options;
+  const { deps = {}, signal, meter } = options;
   const now = deps.now ?? Date.now;
   const start = now();
   const user = buildUserMessage(question);
 
-  const primary = await attemptModel(config, user, signal, deps);
+  const primary = await attemptModel(config, user, signal, deps, meter);
   if (primary.ok) {
     return { oracleId: config.id, ok: true, latencyMs: now() - start, ...primary.reply };
   }
@@ -149,7 +159,7 @@ export async function askOracle(
   const backupNotes: string[] = [];
   for (const backup of options.backups ?? backupsFor(config)) {
     if (signal?.aborted) break;
-    const result = await attemptModel(backup.config, user, signal, deps);
+    const result = await attemptModel(backup.config, user, signal, deps, meter);
     if (result.ok) {
       return {
         oracleId: config.id,
@@ -178,6 +188,7 @@ export interface AskCouncilOptions {
   signal?: AbortSignal; // Abort everything (overall deadline or client disconnect)
   onOutcome?: (outcome: OracleOutcome) => void; // Called as each oracle finishes, for streaming
   backupOrder?: readonly OracleBackupName[]; // Defaults to ORACLE_BACKUP_ORDER; [] disables backups
+  meter?: UsageMeter; // Receives the token usage of every call
   deps?: CouncilDeps;
 }
 
@@ -191,6 +202,7 @@ export async function askCouncil(
       const outcome = await askOracle(config, question, {
         signal: options.signal,
         backups: backupsFor(config, options.backupOrder),
+        meter: options.meter,
         deps: options.deps,
       });
       options.onOutcome?.(outcome);

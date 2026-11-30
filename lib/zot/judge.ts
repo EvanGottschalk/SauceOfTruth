@@ -2,6 +2,7 @@
 // questions) → verdict. Server-side only (reads the API key from env).
 import { MIN_QUORUM, ZOT_API_KEY_ENV, ZOT_NO_QUORUM_MESSAGE } from '@config/zot';
 import type { OracleOutcome, OracleResult } from '@/lib/oracles/types';
+import type { UsageMeter } from '@/lib/usage/meter';
 import { fallbackGroups, groupAnswers } from './group';
 import { createZotCaller, type ZotCaller } from './llm';
 import { synthesize } from './synthesize';
@@ -9,16 +10,16 @@ import { isOpenQuestion, tally, tallyGroups } from './tally';
 import type { JudgeResult, Tally } from './types';
 
 export interface JudgeDeps {
-  createCaller?: (apiKey: string) => ZotCaller; // Swap in a mock for tests
+  createCaller?: (apiKey: string, meter?: UsageMeter) => ZotCaller; // Swap in a mock for tests
   env?: Record<string, string | undefined>; // Defaults to process.env
 }
 
 export async function judge(
   question: string,
   outcomes: readonly OracleOutcome[],
-  options: { signal?: AbortSignal; deps?: JudgeDeps } = {},
+  options: { signal?: AbortSignal; meter?: UsageMeter; deps?: JudgeDeps } = {},
 ): Promise<JudgeResult> {
-  const { signal, deps = {} } = options;
+  const { signal, meter, deps = {} } = options;
   const results = outcomes.filter((o): o is OracleResult => o.ok);
   const failed = outcomes.length - results.length;
 
@@ -34,7 +35,7 @@ export async function judge(
 
   const diagnostics: string[] = [];
   const apiKey = (deps.env ?? process.env)[ZOT_API_KEY_ENV];
-  const caller = apiKey ? (deps.createCaller ?? createZotCaller)(apiKey) : undefined;
+  const caller = apiKey ? (deps.createCaller ?? createZotCaller)(apiKey, meter) : undefined;
   if (!caller) diagnostics.push(`${ZOT_API_KEY_ENV} is not set; using templated fallbacks`);
 
   let count: Tally;
