@@ -62,7 +62,7 @@ export const ORACLES: readonly OracleConfig[] = [
     displayName: 'ChatGPT',
     color: '#10a37f',
     provider: 'openai-compatible',
-    model: 'gpt-5.4-mini', // From OpenAI's "All models" page. VERIFY with `yarn council --models`
+    model: 'gpt-5.4-mini', // Confirmed in OpenAI's live model list (2026-11-29)
     apiKeyEnv: 'OPENAI_API_KEY',
     jsonMode: 'json_schema',
     timeoutMs: 20_000,
@@ -75,7 +75,8 @@ export const ORACLES: readonly OracleConfig[] = [
     displayName: 'Grok',
     color: '#c7c7c7',
     provider: 'openai-compatible',
-    model: 'grok-4-1-fast-non-reasoning', // Third-party sources only. VERIFY with `yarn council --models`
+    // From xAI's live model list (2026-11-29). The non-reasoning variant keeps answers fast.
+    model: 'grok-4.20-0309-non-reasoning',
     baseURL: 'https://api.x.ai/v1',
     apiKeyEnv: 'XAI_API_KEY',
     jsonMode: 'json_schema',
@@ -88,7 +89,7 @@ export const ORACLES: readonly OracleConfig[] = [
     displayName: 'DeepSeek',
     color: '#4d6bfe',
     provider: 'openai-compatible',
-    model: 'deepseek-v4-flash', // deepseek-chat was retired 2026-07-24 (DeepSeek changelog)
+    model: 'deepseek-flash', // From DeepSeek's live model list (2026-11-29); the other is v4-pro
     baseURL: 'https://api.deepseek.com',
     apiKeyEnv: 'DEEPSEEK_API_KEY',
     jsonMode: 'json_object', // DeepSeek supports JSON mode, not schema enforcement
@@ -122,6 +123,29 @@ export const ORACLES: readonly OracleConfig[] = [
     enabled: false,
   },
 ];
+
+// BACKUPS: when an oracle's call fails for any reason (timeout, error, invalid output, refusal,
+// or no API key), the council asks the backups in ORACLE_BACKUP_ORDER, one at a time, until one
+// answers. The answer still appears under the original oracle (same id, name and color), so the
+// UI is unchanged. A backup with the same provider and model as the failed oracle is skipped.
+export type OracleBackupConfig = Omit<OracleConfig, 'id' | 'displayName' | 'color' | 'enabled'>;
+
+export const ORACLE_BACKUPS = {
+  anthropic: {
+    provider: 'anthropic',
+    model: 'claude-sonnet-5-5',
+    apiKeyEnv: 'ANTHROPIC_API_KEY',
+    jsonMode: 'json_schema',
+    timeoutMs: 20_000,
+    maxOutputTokens: 2_000,
+    effort: 'low',
+  },
+} as const satisfies Record<string, OracleBackupConfig>;
+
+export type OracleBackupName = keyof typeof ORACLE_BACKUPS;
+
+// Backups are tried in this order. Add more names (defined in ORACLE_BACKUPS above) to extend it.
+export const ORACLE_BACKUP_ORDER: readonly OracleBackupName[] = ['anthropic'];
 
 // Provider protocol values used by the adapters in lib/oracles/providers/.
 export const PROVIDER_PROTOCOL = {

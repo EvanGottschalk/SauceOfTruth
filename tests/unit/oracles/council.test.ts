@@ -5,7 +5,13 @@ import {
   QUESTION_TAG_OPEN,
   type OracleConfig,
 } from '@config/oracles';
-import { askCouncil, askOracle, buildUserMessage, type CouncilDeps } from '@/lib/oracles/council';
+import {
+  askCouncil,
+  askOracle,
+  backupsFor,
+  buildUserMessage,
+  type CouncilDeps,
+} from '@/lib/oracles/council';
 import { OracleRefusalError, type OracleCaller } from '@/lib/oracles/types';
 
 const reply = (stance = 'yes') => JSON.stringify({ stance, answer: 'An answer.', confidence: 0.5 });
@@ -140,9 +146,87 @@ describe('askCouncil', () => {
       },
     };
     const outcomes = await askCouncil('Q?', {
-      oracles: [oracle({ id: 'good' }), oracle({ id: 'bad' })],
-      deps: { createCaller: (c) => callers[c.id]!, env: { TEST_KEY: 'k' } },
+      oracles: [oracle({ id: 'good', model: 'good' }), oracle({ id: 'bad', model: 'bad' })],
+      backupOrder: [],
+      deps: { createCaller: (c) => callers[c.model]!, env: { TEST_KEY: 'k' } },
     });
     expect(outcomes.map((o) => o.ok)).toEqual([true, false]);
+  });
+
+  it('uses the configured backup for a failing oracle, keeping its id', async () => {
+    const outcomes = await askCouncil('Q?', {
+      oracles: [oracle({ id: 'gemini', apiKeyEnv: 'MISSING_KEY' })],
+      backupOrder: ['anthropic'],
+      deps: {
+        createCaller: (c) => async () => reply(c.provider === 'anthropic' ? 'no' : 'yes'),
+        env: { ANTHROPIC_API_KEY: 'k' },
+      },
+    });
+    expect(outcomes).toEqual([
+      expect.objectContaining({ ok: true, oracleId: 'gemini', stance: 'no', backup: 'anthropic' }),
+    ]);
+  });
+});
+
+describe('backups', () => {
+  const backup = (name: string, model: string) => ({
+    name,
+    config: { ...oracle({ model }), apiKeyEnv: 'TEST_KEY' },
+  });
+
+  // Each model answers or fails as listed here.
+  const byModel = (behaviour: Record<string, 'ok' | 'fail'>): CouncilDeps => ({
+    createCaller: (c) => async () => {
+      if (behaviour[c.model] === 'ok') return reply('mixed');
+      throw new Error(`${c.model} down`);
+    },
+    env: { TEST_KEY: 'k' },
+  });
+
+  it('does not use a backup when the oracle answers', async () => {
+    const outcome = await askOracle(oracle({ model: 'primary' }), 'Q?', {
+      backups: [backup('b1', 'b1')],
+      deps: byModel({ primary: 'ok', b1: 'ok' }),
+    });
+    expect(outcome).toMatchObject({ ok: true });
+    expect(outcome).not.toHaveProperty('backup');
+  });
+
+  it('tries backups in order and stops at the first that answers', async () => {
+    const createCaller = vi.fn(byModel({ b2: 'ok', b3: 'ok' }).createCaller!);
+    const outcome = await askOracle(oracle({ id: 'x', model: 'primary' }), 'Q?', {
+      backups: [backup('b1', 'b1'), backup('b2', 'b2'), backup('b3', 'b3')],
+      deps: { createCaller, env: { TEST_KEY: 'k' } },
+    });
+    expect(outcome).toMatchObject({ ok: true, oracleId: 'x', stance: 'mixed', backup: 'b2' });
+    expect(createCaller.mock.calls.map(([c]) => c.model)).toEqual(['primary', 'b1', 'b2']);
+  });
+
+  it("reports the oracle's own failure when every backup fails", async () => {
+    const outcome = await askOracle(oracle({ apiKeyEnv: 'MISSING_KEY' }), 'Q?', {
+      backups: [backup('b1', 'b1')],
+      deps: byModel({}),
+    });
+    expect(outcome).toMatchObject({ ok: false, reason: 'not_configured' });
+    expect(outcome.ok === false && outcome.detail).toContain('backup b1: error');
+  });
+
+  it('skips backups once the council deadline has passed', async () => {
+    const controller = new AbortController();
+    const createCaller = vi.fn<NonNullable<CouncilDeps['createCaller']>>(() => hangingCaller);
+    const pending = askOracle(oracle({ timeoutMs: 10_000 }), 'Q?', {
+      signal: controller.signal,
+      backups: [backup('b1', 'b1')],
+      deps: { createCaller, env: { TEST_KEY: 'k' } },
+    });
+    controller.abort();
+    await expect(pending).resolves.toMatchObject({ ok: false, reason: 'timeout' });
+    expect(createCaller).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips a backup that is the same model as the failing oracle', () => {
+    const claude = oracle({ provider: 'anthropic', model: 'claude-sonnet-5-5' });
+    expect(backupsFor(claude, ['anthropic'])).toEqual([]);
+    expect(backupsFor(oracle(), ['anthropic']).map((b) => b.name)).toEqual(['anthropic']);
   });
 });

@@ -1,11 +1,16 @@
 // Runs the Council: asks every enabled oracle in parallel, with per-oracle timeouts,
-// validation, and one retry on malformed output. Server-side only (reads API keys from env).
+// validation, one retry on malformed output, and backup models (ORACLE_BACKUP_ORDER) tried in
+// order when an oracle fails. Server-side only (reads API keys from env).
 import {
   COUNCIL_SYSTEM_PROMPT,
+  ORACLE_BACKUP_ORDER,
+  ORACLE_BACKUPS,
   ORACLE_INVALID_OUTPUT_RETRIES,
   ORACLES,
   QUESTION_TAG_CLOSE,
   QUESTION_TAG_OPEN,
+  type OracleBackupConfig,
+  type OracleBackupName,
   type OracleConfig,
 } from '@config/oracles';
 import { createAnthropicCaller } from './providers/anthropic';
@@ -18,9 +23,11 @@ import {
   type OracleFailure,
   type OracleFailureReason,
   type OracleOutcome,
+  type OracleReply,
 } from './types';
 
-export type CallerFactory = (config: OracleConfig, apiKey: string) => OracleCaller;
+// Takes the model settings only, so it works for oracles and backups alike.
+export type CallerFactory = (config: OracleBackupConfig, apiKey: string) => OracleCaller;
 
 export const defaultCallerFactory: CallerFactory = (config, apiKey) => {
   switch (config.provider) {
@@ -54,38 +61,32 @@ function describeError(err: unknown): string {
   return err instanceof Error ? `${err.name}: ${err.message}` : String(err);
 }
 
-export async function askOracle(
-  config: OracleConfig,
-  question: string,
-  options: { signal?: AbortSignal; deps?: CouncilDeps } = {},
-): Promise<OracleOutcome> {
-  const { deps = {}, signal } = options;
-  const now = deps.now ?? Date.now;
+type AttemptResult =
+  { ok: true; reply: OracleReply } | { ok: false; reason: OracleFailureReason; detail: string };
+
+// One model: key check, per-attempt timeout, call, parse, retry on invalid output.
+async function attemptModel(
+  config: OracleBackupConfig,
+  user: string,
+  signal: AbortSignal | undefined,
+  deps: CouncilDeps,
+): Promise<AttemptResult> {
   const env = deps.env ?? process.env;
-  const start = now();
-
-  const fail = (reason: OracleFailureReason, detail?: string): OracleFailure => ({
-    oracleId: config.id,
-    ok: false,
-    reason,
-    latencyMs: now() - start,
-    ...(detail ? { detail } : {}),
-  });
-
   const apiKey = env[config.apiKeyEnv];
   if (!apiKey || !config.model) {
-    return fail(
-      'not_configured',
-      !apiKey ? `${config.apiKeyEnv} is not set` : 'no model configured',
-    );
+    return {
+      ok: false,
+      reason: 'not_configured',
+      detail: !apiKey ? `${config.apiKeyEnv} is not set` : 'no model configured',
+    };
   }
 
   const caller = (deps.createCaller ?? defaultCallerFactory)(config, apiKey);
-  const user = buildUserMessage(question);
   let lastParseError = '';
 
   for (let attempt = 0; attempt <= ORACLE_INVALID_OUTPUT_RETRIES; attempt++) {
-    if (signal?.aborted) return fail('timeout', 'council deadline reached');
+    if (signal?.aborted)
+      return { ok: false, reason: 'timeout', detail: 'council deadline reached' };
 
     const timeout = AbortSignal.timeout(config.timeoutMs);
     const attemptSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
@@ -94,25 +95,89 @@ export async function askOracle(
     try {
       text = await caller({ system: COUNCIL_SYSTEM_PROMPT, user, signal: attemptSignal });
     } catch (err) {
-      if (attemptSignal.aborted) return fail('timeout', describeError(attemptSignal.reason));
-      if (err instanceof OracleRefusalError) return fail('refused', err.message);
-      return fail('error', describeError(err));
+      if (attemptSignal.aborted) {
+        return { ok: false, reason: 'timeout', detail: describeError(attemptSignal.reason) };
+      }
+      if (err instanceof OracleRefusalError) {
+        return { ok: false, reason: 'refused', detail: err.message };
+      }
+      return { ok: false, reason: 'error', detail: describeError(err) };
     }
 
     const parsed = parseOracleReply(text);
-    if (parsed.ok) {
-      return { oracleId: config.id, ok: true, latencyMs: now() - start, ...parsed.reply };
-    }
+    if (parsed.ok) return { ok: true, reply: parsed.reply };
     lastParseError = parsed.error;
   }
 
-  return fail('invalid_output', lastParseError);
+  return { ok: false, reason: 'invalid_output', detail: lastParseError };
+}
+
+// Backups to try for an oracle, in order. Skips any backup that is the same model as the oracle,
+// since asking the model that just failed again would not help.
+export function backupsFor(
+  config: OracleBackupConfig,
+  order: readonly OracleBackupName[] = ORACLE_BACKUP_ORDER,
+): { name: string; config: OracleBackupConfig }[] {
+  return order
+    .map((name) => ({ name, config: ORACLE_BACKUPS[name] as OracleBackupConfig }))
+    .filter((b) => !(b.config.provider === config.provider && b.config.model === config.model));
+}
+
+export interface AskOracleOptions {
+  signal?: AbortSignal;
+  // Backups tried after the oracle fails, in order. Defaults to ORACLE_BACKUP_ORDER from config;
+  // pass [] to disable backups.
+  backups?: readonly { name: string; config: OracleBackupConfig }[];
+  deps?: CouncilDeps;
+}
+
+export async function askOracle(
+  config: OracleConfig,
+  question: string,
+  options: AskOracleOptions = {},
+): Promise<OracleOutcome> {
+  const { deps = {}, signal } = options;
+  const now = deps.now ?? Date.now;
+  const start = now();
+  const user = buildUserMessage(question);
+
+  const primary = await attemptModel(config, user, signal, deps);
+  if (primary.ok) {
+    return { oracleId: config.id, ok: true, latencyMs: now() - start, ...primary.reply };
+  }
+
+  const backupNotes: string[] = [];
+  for (const backup of options.backups ?? backupsFor(config)) {
+    if (signal?.aborted) break;
+    const result = await attemptModel(backup.config, user, signal, deps);
+    if (result.ok) {
+      return {
+        oracleId: config.id,
+        ok: true,
+        latencyMs: now() - start,
+        backup: backup.name,
+        ...result.reply,
+      };
+    }
+    backupNotes.push(`backup ${backup.name}: ${result.reason} (${result.detail})`);
+  }
+
+  // Every backup failed too: report the oracle's own failure, with the backups' in the detail.
+  const failure: OracleFailure = {
+    oracleId: config.id,
+    ok: false,
+    reason: primary.reason,
+    latencyMs: now() - start,
+  };
+  const detail = [primary.detail, ...backupNotes].filter(Boolean).join('; ');
+  return detail ? { ...failure, detail } : failure;
 }
 
 export interface AskCouncilOptions {
   oracles?: readonly OracleConfig[]; // Defaults to every enabled oracle in config
   signal?: AbortSignal; // Abort everything (overall deadline or client disconnect)
   onOutcome?: (outcome: OracleOutcome) => void; // Called as each oracle finishes, for streaming
+  backupOrder?: readonly OracleBackupName[]; // Defaults to ORACLE_BACKUP_ORDER; [] disables backups
   deps?: CouncilDeps;
 }
 
@@ -125,6 +190,7 @@ export async function askCouncil(
     oracles.map(async (config) => {
       const outcome = await askOracle(config, question, {
         signal: options.signal,
+        backups: backupsFor(config, options.backupOrder),
         deps: options.deps,
       });
       options.onOutcome?.(outcome);

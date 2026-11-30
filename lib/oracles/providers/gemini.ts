@@ -1,10 +1,10 @@
 // Gemini oracle (Google Gen AI SDK).
 import { GoogleGenAI } from '@google/genai';
-import { PROVIDER_PROTOCOL, type OracleConfig } from '@config/oracles';
+import { PROVIDER_PROTOCOL, type OracleBackupConfig } from '@config/oracles';
 import { ORACLE_REPLY_JSON_SCHEMA } from '../schema';
 import type { OracleCaller } from '../types';
 
-export function createGeminiCaller(config: OracleConfig, apiKey: string): OracleCaller {
+export function createGeminiCaller(config: OracleBackupConfig, apiKey: string): OracleCaller {
   const ai = new GoogleGenAI({ apiKey });
 
   return async ({ system, user, signal }) => {

@@ -1,6 +1,6 @@
 # App Software Architecture
 
-**Status:** Phase 0 (Scaffold) is complete. Phase 1 (The Council) is built and unit-tested, with live verification pending. Phases 2–6 are planned (see `Plans/1 - Initial Development Plan.md`). Update this doc as each phase lands.
+**Status:** Phase 0 (Scaffold) is complete. Phase 1 (The Council) is built and verified live, with Gemini and Perplexity answered by the Anthropic backup until their keys are added. Phases 2–6 are planned (see `Plans/1 - Initial Development Plan.md`). Update this doc as each phase lands.
 
 **Package manager: Yarn 1** (`packageManager` in `package.json`). Yarn 1 doesn't install peer dependencies, so add them explicitly when a package needs one (for example `vite` for Vitest).
 
@@ -8,6 +8,7 @@
 The full description is in `Features/1 - The Council.md`. Summary:
 - `config/oracles.ts`: the six oracles (plus disabled Copilot), each provider's mid-tier model ID, `COUNCIL_SYSTEM_PROMPT` and protocol constants.
 - `lib/oracles/`: `types.ts`, `schema.ts` (zod reply schema and tolerant parser), `providers/` (`anthropic.ts`, `gemini.ts`, `openaiCompatible.ts`) and `council.ts` (`askOracle`, `askCouncil`).
+- **Backups:** when an oracle fails, `ORACLE_BACKUPS` and `ORACLE_BACKUP_ORDER` (currently `['anthropic']`) are tried in order. The answer keeps the original oracle's id, so this is backend-only.
 - `scripts/council.ts`: `yarn council "<question>"` and `yarn council --models`.
 - SDKs: `@anthropic-ai/sdk` 1.x, `@google/genai` 3.x, `openai` 7.x. All of them run with `maxRetries: 0`, because the council owns retries and timeouts.
 
@@ -114,6 +115,7 @@ Copilot isn't in V1 because Microsoft has no public API. It stays in `config/ora
 ```ts
 // Built in lib/oracles/types.ts (Phase 1). OracleFailure also carries a server-only `detail`,
 // and its reasons are 'timeout' | 'error' | 'invalid_output' | 'refused' | 'not_configured'.
+// OracleResult also has a server-only `backup?: string` (which backup answered).
 type Stance = 'yes' | 'no' | 'mixed' | 'open';   // 'open' = question isn't yes/no
 
 interface OracleResult {

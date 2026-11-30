@@ -1,10 +1,10 @@
 // Claude oracle (Anthropic Messages API).
 import Anthropic from '@anthropic-ai/sdk';
-import { PROVIDER_PROTOCOL, type OracleConfig } from '@config/oracles';
+import { PROVIDER_PROTOCOL, type OracleBackupConfig } from '@config/oracles';
 import { ORACLE_REPLY_JSON_SCHEMA } from '../schema';
 import { OracleRefusalError, type OracleCaller } from '../types';
 
-export function createAnthropicCaller(config: OracleConfig, apiKey: string): OracleCaller {
+export function createAnthropicCaller(config: OracleBackupConfig, apiKey: string): OracleCaller {
   // Retries are handled by the council (with its own timeouts), not the SDK.
   const client = new Anthropic({ apiKey, maxRetries: 0 });
 

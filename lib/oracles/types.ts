@@ -13,6 +13,9 @@ export interface OracleResult extends OracleReply {
   oracleId: string;
   ok: true;
   latencyMs: number;
+  // Set when a backup (config/oracles.ts ORACLE_BACKUPS) answered because this oracle failed.
+  // Server-side diagnostics only, like OracleFailure.detail. Never send to the browser.
+  backup?: string;
 }
 
 export type OracleFailureReason =

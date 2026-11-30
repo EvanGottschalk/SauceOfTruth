@@ -1,11 +1,11 @@
 // Oracles that speak the OpenAI Chat Completions API: OpenAI (ChatGPT), xAI (Grok),
 // DeepSeek and Perplexity. Only the base URL, key, and JSON mode differ.
 import OpenAI from 'openai';
-import { PROVIDER_PROTOCOL, type OracleConfig } from '@config/oracles';
+import { PROVIDER_PROTOCOL, type OracleBackupConfig } from '@config/oracles';
 import { ORACLE_REPLY_JSON_SCHEMA } from '../schema';
 import { OracleRefusalError, type OracleCaller } from '../types';
 
-function responseFormat(config: OracleConfig) {
+function responseFormat(config: OracleBackupConfig) {
   switch (config.jsonMode) {
     case 'json_schema':
       return {
@@ -23,7 +23,10 @@ function responseFormat(config: OracleConfig) {
   }
 }
 
-export function createOpenAICompatibleCaller(config: OracleConfig, apiKey: string): OracleCaller {
+export function createOpenAICompatibleCaller(
+  config: OracleBackupConfig,
+  apiKey: string,
+): OracleCaller {
   // Retries are handled by the council (with its own timeouts), not the SDK.
   const client = new OpenAI({ apiKey, baseURL: config.baseURL, maxRetries: 0 });
   const tokenLimitParam = config.tokenLimitParam ?? 'max_tokens';

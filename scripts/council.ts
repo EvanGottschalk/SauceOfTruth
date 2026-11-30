@@ -63,7 +63,10 @@ async function ask(question: string) {
       const name = (names.get(o.oracleId) ?? o.oracleId).padEnd(11);
       const secs = (o.latencyMs / 1000).toFixed(1).padStart(5);
       if (o.ok) {
-        console.log(`✓ ${name} ${secs}s  [${o.stance}, ${o.confidence.toFixed(2)}]  ${o.answer}`);
+        const via = o.backup ? `  (via backup: ${o.backup})` : '';
+        console.log(
+          `✓ ${name} ${secs}s  [${o.stance}, ${o.confidence.toFixed(2)}]${via}  ${o.answer}`,
+        );
       } else {
         console.log(`✗ ${name} ${secs}s  ${o.reason}${o.detail ? ` — ${o.detail}` : ''}`);
       }

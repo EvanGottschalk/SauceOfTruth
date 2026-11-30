@@ -1,6 +1,6 @@
 # 1 - The Council
 
-**Status:** Built (Phase 1). Unit-tested with mocked providers. **Live verification is pending:** the six provider API keys need to be in `.env.local` (see "Verifying" below).
+**Status:** Built (Phase 1) and verified live on 2026-11-29 with Claude, ChatGPT, Grok and DeepSeek. Gemini and Perplexity have no keys yet, so the Anthropic **backup** answers for them (see "Backups").
 
 ## What It Is
 
@@ -39,7 +39,27 @@ The Council is the group of AI models Zot consults for every question. Each mode
 4. Parse the reply. `parseOracleReply` tolerates ```json fences and surrounding prose, lowercases the stance, clamps confidence into 0–1, strips citation markers like `[1]` (Perplexity), and trims answers longer than `ORACLE_ANSWER_MAX_CHARS`.
 5. On invalid output, retry up to `ORACLE_INVALID_OUTPUT_RETRIES` (1) times, then return `invalid_output`. Provider errors and refusals are **not** retried, because a retry wouldn't help in time.
 
+6. **Backups.** If the oracle still fails for any reason (including `not_configured`), the council asks each backup in `ORACLE_BACKUP_ORDER` in turn, using the same question and prompt, until one answers. Each backup goes through steps 1–5 itself. See "Backups" below.
+
 **Failure reasons:** `timeout`, `error`, `invalid_output`, `refused`, `not_configured`. `OracleFailure.detail` holds diagnostics for server logs only, and the `/api/ask` route (Phase 3) must strip it before anything reaches the browser.
+
+### Backups (backend only)
+A patch that keeps the council full when a provider is down or has no API key yet. It also lets us test with fewer keys.
+
+- **Config** (`config/oracles.ts`):
+  - `ORACLE_BACKUPS` defines each backup model (the same settings as an oracle, minus id, name, color and enabled).
+  - `ORACLE_BACKUP_ORDER` is the list tried in order. It currently holds one item: `['anthropic']` (Claude Sonnet 5.5, `ANTHROPIC_API_KEY`).
+  - To add a backup, define it in `ORACLE_BACKUPS` and add its name to the order.
+- **Order:** backups are tried one at a time. If the first fails, the next one is tried, and so on. The first backup to answer wins.
+- **Skips:**
+  - A backup with the same provider and model as the failing oracle is skipped. For example, Claude never backs up Claude.
+  - Backups are skipped once the council-wide signal has aborted (deadline or client disconnect).
+- **Result:**
+  - A backup's answer is reported under the **original oracle's id**, so the UI is unchanged and still shows, for example, "Gemini".
+  - `OracleResult.backup` holds the backup's name. It's server-side diagnostics only, like `OracleFailure.detail`, and the `/api/ask` route (Phase 3) must strip it.
+  - If every backup also fails, the outcome is the oracle's **own** failure reason, and the backups' failures are added to `detail`.
+- **Latency:** `latencyMs` covers the oracle's attempt plus any backup attempts.
+- **Caveat — independence:** a backed-up seat is really a second Claude vote, so the count double-counts Claude for that seat. This is fine for testing, but it should be revisited before launch, for example by giving each missing provider its own key or by having Zot discount backed-up seats.
 
 ### JSON modes (`jsonMode` in config)
 | Mode | Meaning | Used by |
@@ -61,8 +81,7 @@ yarn council "Is coffee good for you?"  # ask every enabled oracle and print sta
 ```
 The CLI reads keys from `.env.local`. It exits with code 1 if any oracle fails.
 
-**Model IDs needing confirmation:**
-- `gpt-5.4-mini` (ChatGPT) and `grok-4-1-fast-non-reasoning` (Grok) come from sources I couldn't confirm against the providers' own current docs.
-- `gemini-3.8-flash`, `claude-sonnet-5-5`, `deepseek-v4-flash` and `sonar` come from the providers' own docs.
-
-Run `yarn council --models` once the keys are in, and update `config/oracles.ts` if anything is "NOT FOUND".
+**Live verification (2026-11-29):**
+- Confirmed against the live model lists: Claude `claude-sonnet-5-5`, ChatGPT `gpt-5.4-mini`, Grok `grok-4.20-0309-non-reasoning` (replacing `grok-4-1-fast-non-reasoning`, which didn't exist) and DeepSeek `deepseek-flash` (replacing `deepseek-v4-flash`, which didn't exist).
+- A live question got 6/6 answers in 3.0s, with Gemini and Perplexity answered by the Anthropic backup.
+- Still unverified: Gemini `gemini-3.8-flash` and Perplexity `sonar`, because there are no keys for them yet. Run `yarn council --models` once those keys are added.
