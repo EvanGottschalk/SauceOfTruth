@@ -1,6 +1,7 @@
 'use client';
-// A side drawer built on the native <dialog> element, which gives focus trapping, Escape to
-// close and a backdrop for free. Clicking the backdrop closes it too.
+// A dialog built on the native <dialog> element, which gives focus trapping, Escape to close and
+// a backdrop for free. Clicking the backdrop closes it too. 'side' slides in from the right
+// (Past Prophecies); 'center' is a modal in the middle of the screen (About the Temple).
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 interface DrawerProps {
@@ -8,10 +9,23 @@ interface DrawerProps {
   onClose: () => void;
   title: ReactNode;
   closeLabel: string;
+  placement?: 'side' | 'center';
   children: ReactNode;
 }
 
-export function Drawer({ open, onClose, title, closeLabel, children }: DrawerProps) {
+const PLACEMENT_CLASSES = {
+  side: 'inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-sm',
+  center: 'm-auto max-h-[85dvh] w-[calc(100%-1.5rem)] max-w-xl',
+} as const;
+
+export function Drawer({
+  open,
+  onClose,
+  title,
+  closeLabel,
+  placement = 'side',
+  children,
+}: DrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -30,9 +44,9 @@ export function Drawer({ open, onClose, title, closeLabel, children }: DrawerPro
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose(); // A click on the backdrop
       }}
-      className="pixel-frame fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-sm bg-temple-stone p-0 text-temple-text backdrop:bg-temple-bg/70"
+      className={`pixel-frame fixed bg-temple-stone p-0 text-temple-text backdrop:bg-temple-bg/70 ${PLACEMENT_CLASSES[placement]}`}
     >
-      <div className="flex h-full flex-col gap-4 overflow-y-auto p-5">
+      <div className="flex h-full max-h-[inherit] flex-col gap-4 overflow-y-auto p-5">
         <div className="flex items-start justify-between gap-4">
           <h2 id={titleId} className="font-display text-sm leading-relaxed text-temple-gold">
             {title}

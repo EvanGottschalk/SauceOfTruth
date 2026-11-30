@@ -1,6 +1,6 @@
 # 1 - Initial Development Plan
 
-**Status:** In progress. Phases 0–3 ✅ done (2026-11-29). Phase 4 ✅ done (2026-11-30). In Phase 1, Gemini and Perplexity run on the Anthropic backup until their keys are added. Next up: Phase 5 (art, sound and polish). Decisions are in §7 (settled 2026-11-28).
+**Status:** In progress. Phases 0–3 ✅ done (2026-11-29). Phases 4 and 5 ✅ done (2026-11-30). In Phase 1, Gemini and Perplexity run on the Anthropic backup until their keys are added. Next up: Phase 6 (hardening and launch). Decisions are in §7 (settled 2026-11-28).
 **Goal:** Ship V1 of The Sauce of Truth. A user asks a question in a pixel-art temple and the wizard Zot answers. Behind the scenes Zot polls a council of LLMs, counts how many back the most popular answer, and gives a short, hedged verdict. Each LLM's own answer and Zot's reasoning can be expanded, but both start collapsed.
 
 Related docs: `App Full Description.md` (what the app does), `App Software Architecture.md` (how it's built), `App UI Architecture.md` (how the screens connect).
@@ -118,7 +118,11 @@ Built as planned. Verified with 8 Playwright runs (4 tests × desktop and mobile
 - **Done when:** the full question → answer loop works in the browser on desktop and mobile. The Playwright happy path passes, using mocked oracles.
 - **Feature doc:** `Features/4 - The Temple.md`
 
-### Phase 5 — Art, Sound & Polish
+### Phase 5 — Art, Sound & Polish ✅ Done
+Built as planned; see `Features/5 - Art, Sound & Polish.md`. Changes from the plan:
+- The art is the Phase 4 sprite set, refined rather than replaced: twinkling gems, pillars, a magic circle, wizards that move out of step. Every sprite is still an original character grid in `config/sprites.ts`, and the same grids draw the icons and the link-preview image.
+- Sound effects are synthesized with the Web Audio API, so there are no audio files.
+- The icons and the link-preview image are generated at build time with `next/og`.
 - Replace the CSS placeholder sprites with **original** pixel art: Zot, six wizards, the temple background, torches and UI frames. We get the old-school adventure-game feel without using any existing game's assets, characters or logos.
 - Add idle animations, torch flicker, and a "council convening" animation while waiting.
 - Add optional sound effects, **muted by default**, with a toggle.

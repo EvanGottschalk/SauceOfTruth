@@ -4,8 +4,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ASK_ROUTE, JSON_HEADERS, SSE_EVENTS, SSE_HEADERS } from '../../config/api';
 import { QUESTION_LIMITS } from '../../config/limits';
-import { SITE_TITLE } from '../../config/site_metadata';
+import { NOT_FOUND_TEXT, SITE_TITLE } from '../../config/site_metadata';
 import {
+  ABOUT_TEXT,
   ASK_ERROR_TEXT,
   DIALOGUE_TEXT,
   HISTORY_TEXT,
@@ -129,6 +130,36 @@ test('a rate-limited question shows Zot’s message and a retry', async ({ page 
   await expect(page.getByLabel(DIALOGUE_TEXT.questionLabel)).toHaveValue(
     'Is the moon made of cheese?',
   );
+});
+
+test('About the Temple opens, explains the count, and closes with Escape', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: TEMPLE_TEXT.about }).click();
+  const about = page.getByRole('dialog', { name: ABOUT_TEXT.title });
+  await expect(about).toBeVisible();
+  await expect(about.getByText(ABOUT_TEXT.countHeading)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(about).toBeHidden();
+});
+
+test('sound starts off, and the choice is remembered', async ({ page }) => {
+  await page.goto('/');
+  const sound = page.getByRole('button', { name: TEMPLE_TEXT.soundLabel });
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.getByRole('button', { name: TEMPLE_TEXT.soundLabel })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('an unknown path shows the 404 page with a way back', async ({ page }) => {
+  await page.goto('/no-such-chamber');
+  await expect(page.getByRole('heading', { name: NOT_FOUND_TEXT.heading })).toBeVisible();
+  await page.getByRole('link', { name: NOT_FOUND_TEXT.back }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEMPLE_TEXT.title);
 });
 
 test('a too-short question is caught before anything is sent', async ({ page }) => {

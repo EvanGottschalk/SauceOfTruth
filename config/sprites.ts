@@ -1,8 +1,10 @@
-// Placeholder pixel-art sprites for the Temple, drawn as character grids and rendered as SVG
-// rectangles by components/ui/PixelSprite.tsx. All original art. Phase 5 may replace these.
+// The Temple's pixel art: original sprites drawn as character grids. They're rendered as SVG
+// rectangles in the page (components/ui/PixelSprite.tsx) and in the generated icons and
+// link-preview image (lib/sprites/svg.ts).
 //
 // How to read a grid: each string is one row of pixels and each character is one pixel.
 // '.' is transparent. Every other character is looked up in the sprite's palette.
+// Palette colors are plain hex, so the same art works in browsers and in image generation.
 import { THEME_COLORS } from './ui_config';
 
 export type SpritePalette = Readonly<Record<string, string>>;
@@ -23,9 +25,17 @@ const BEARD = '#e8e2d4';
 const WOOD = '#7a5532';
 const GEM_CORE = '#ffffff';
 const ZOT_ROBE = '#4b2a7a'; // Zot's deep violet robe
-const ROBE_SHADE_MIX = 60; // % of the robe color kept in its shadow pixels (the rest is black)
+const ROBE_SHADE_KEEP = 0.6; // Share of the robe color kept in its shadow pixels (the rest is black)
 
-const shade = (color: string) => `color-mix(in srgb, ${color} ${ROBE_SHADE_MIX}%, #000)`;
+// Darkens a #rrggbb color toward black (robe shadows).
+function shade(hex: string, keep = ROBE_SHADE_KEEP): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const channel = (shift: number) =>
+    Math.round(((n >> shift) & 0xff) * keep)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${channel(16)}${channel(8)}${channel(0)}`;
+}
 
 // ── Wizards and Zot ──────────────────────────────────────────────────────────────────────
 // Canvas: 15 × 21. The body sits 3 pixels down, leaving room above for Zot's raised staff.
@@ -75,27 +85,42 @@ const ZOT_BODY = [
   '.DDDDDDDDDDDD.',
 ] as const;
 
-const STAFF = ['.G.', 'GgG', '.G.', ...Array.from({ length: 15 }, () => '.W.')] as const;
+// The staff is split so its gem can twinkle on its own.
+const STAFF_GEM = ['.G.', 'GgG', '.G.'] as const;
+const STAFF_POLE = Array.from({ length: 15 }, () => '.W.');
 const HAND = ['S'] as const;
 const STAFF_X = 11;
 const HAND_X = 12;
+const GEM_ROWS = STAFF_GEM.length;
 
-// Staff held at rest (wizards, and Zot while idle or pondering).
-export const FIGURE_LAYERS_STAFF_DOWN: readonly SpriteLayer[] = [
-  { rows: STAFF, dx: STAFF_X, dy: BODY_TOP },
-  { rows: HAND, dx: HAND_X, dy: BODY_TOP + 11 },
-];
+export interface FigurePose {
+  gem: SpriteLayer; // Animated separately (twinkle)
+  staff: readonly SpriteLayer[]; // Pole and hand
+}
 
-// Staff raised (Zot while he speaks).
-export const FIGURE_LAYERS_STAFF_UP: readonly SpriteLayer[] = [
-  { rows: STAFF, dx: STAFF_X, dy: 0 },
-  { rows: HAND, dx: HAND_X, dy: 8 },
-];
+// Staff at rest (wizards, and Zot while idle or listening) and raised (Zot while he speaks).
+export const FIGURE_POSES: Record<'down' | 'up', FigurePose> = {
+  down: {
+    gem: { rows: STAFF_GEM, dx: STAFF_X, dy: BODY_TOP },
+    staff: [
+      { rows: STAFF_POLE, dx: STAFF_X, dy: BODY_TOP + GEM_ROWS },
+      { rows: HAND, dx: HAND_X, dy: BODY_TOP + 11 },
+    ],
+  },
+  up: {
+    gem: { rows: STAFF_GEM, dx: STAFF_X, dy: 0 },
+    staff: [
+      { rows: STAFF_POLE, dx: STAFF_X, dy: GEM_ROWS },
+      { rows: HAND, dx: HAND_X, dy: 8 },
+    ],
+  },
+};
 
 export const WIZARD_BODY_LAYER: SpriteLayer = { rows: WIZARD_BODY, dy: BODY_TOP };
 export const ZOT_BODY_LAYER: SpriteLayer = { rows: ZOT_BODY, dy: BODY_TOP };
 
 // A council wizard wears its provider's color (config/oracles.ts), and its staff gem glows in it.
+// `color` must be #rrggbb.
 export const wizardPalette = (color: string): SpritePalette => ({
   D: OUTLINE,
   H: color,
@@ -115,6 +140,28 @@ export const ZOT_PALETTE: SpritePalette = {
   '*': THEME_COLORS.gold,
   G: THEME_COLORS.torchGlow,
 };
+
+// Zot with his staff at rest, as one layer list (icons and the link-preview image).
+export const ZOT_STILL_LAYERS: readonly SpriteLayer[] = [
+  ZOT_BODY_LAYER,
+  ...FIGURE_POSES.down.staff,
+  FIGURE_POSES.down.gem,
+];
+
+// Zot's head and hat only (app icons, where the full figure would be too small to read).
+const PORTRAIT_ROWS = 11; // Down to the top of his beard and shoulders
+export const ZOT_PORTRAIT = {
+  width: 14,
+  height: PORTRAIT_ROWS,
+  layers: [{ rows: ZOT_BODY.slice(0, PORTRAIT_ROWS) }] as readonly SpriteLayer[],
+} as const;
+
+// A council wizard at rest, as one layer list (the link-preview image).
+export const WIZARD_STILL_LAYERS: readonly SpriteLayer[] = [
+  WIZARD_BODY_LAYER,
+  ...FIGURE_POSES.down.staff,
+  FIGURE_POSES.down.gem,
+];
 
 // ── The altar Zot stands behind ──────────────────────────────────────────────────────────
 export const ALTAR_SIZE = { width: 20, height: 7 } as const;
@@ -152,4 +199,32 @@ export const TORCH_PALETTE: SpritePalette = {
   w: WOOD,
   Y: THEME_COLORS.torchGlow,
   O: THEME_COLORS.torch,
+};
+
+// ── Stone pillars at the edges of the temple (desktop) ──────────────────────────────────
+const PILLAR_SHAFT_ROWS = 36;
+const PILLAR_JOINT_EVERY = 9; // A mortar line every N rows of the shaft
+export const PILLAR_SIZE = { width: 10, height: 43 } as const;
+export const PILLAR_LAYERS: readonly SpriteLayer[] = [
+  {
+    rows: [
+      'DDDDDDDDDD',
+      'DLLLLLLLLD',
+      'DggggggggD',
+      '.DLLLLLLD.',
+      ...Array.from({ length: PILLAR_SHAFT_ROWS }, (_, i) =>
+        i % PILLAR_JOINT_EVERY === PILLAR_JOINT_EVERY - 1 ? '.DddddddD.' : '.DLsssssD.',
+      ),
+      '.DLLLLLLD.',
+      'DggggggggD',
+      'DDDDDDDDDD',
+    ],
+  },
+];
+export const PILLAR_PALETTE: SpritePalette = {
+  D: OUTLINE,
+  L: THEME_COLORS.stoneLight,
+  s: THEME_COLORS.stone,
+  d: THEME_COLORS.floor,
+  g: THEME_COLORS.gold,
 };

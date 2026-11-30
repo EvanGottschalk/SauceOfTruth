@@ -5,7 +5,7 @@
 - 8 Playwright runs (4 tests, each on desktop Chrome and a Pixel 7) against a mocked `/api/ask`;
 - one live question in the browser: "Is a tomato a fruit?" got Yes 6 : No 0 and a hedged verdict, in about 7s.
 
-Phase 5 will replace or refine the art, and add sound, the About modal and the 404/error pages.
+Phase 5 added refined art, sound, the About modal, the header's About and Sound buttons, and the 404/error pages. See `Features/5 - Art, Sound & Polish.md`.
 
 ## What It Is
 
@@ -72,7 +72,7 @@ The single page of V1. The visitor stands in a torch-lit cave temple. Zot waits 
 |---|---|
 | `app/page.tsx` | Server Component. Maps the enabled oracles to `Seat { id, displayName, color }` and renders `<Temple>`. The rest of `config/oracles.ts`, including prompts and model IDs, never reaches the browser. |
 | `components/temple/Temple.tsx` | Client root. Wires `useAsk`, `useHistory` and `useReducedMotion`. Owns which sections and entries are open, and whether the drawer is open. Collapses everything on each new answer. |
-| `components/temple/TempleHeader.tsx` | Title, tagline, Past Prophecies button |
+| `components/temple/TempleHeader.tsx` | Title, tagline, and the About, Sound (since Phase 5) and Past Prophecies buttons |
 | `components/temple/TempleScene.tsx`, `Torch.tsx` | The cave panel, torches, Zot, the council |
 | `components/temple/AnswerPanel.tsx` | Meter + Reasoning (after the verdict) + Council's Words (from the first answer) |
 | `components/temple/PastProphecies.tsx` | The history drawer |
@@ -121,7 +121,5 @@ yarn dev           # then ask a question at http://localhost:3000 (uses real API
 ```
 
 ## Known Limits
-- **The art is a placeholder.** It's original but simple; Phase 5 refines it.
-- **Sound:** none yet (Phase 5, muted by default).
+- **Art and sound:** see `Features/5 - Art, Sound & Polish.md`.
 - **History stays in one browser:** clearing site data erases it, and it never syncs between devices. That's by design for V1.
-- **Wizards bob in sync:** all wizards ponder in step. A per-seat delay could be added in Phase 5.

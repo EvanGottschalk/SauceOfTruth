@@ -8,6 +8,34 @@ export const TEMPLE_TEXT = {
   pastPropheciesButton: (n: number) => (n > 0 ? `Past Prophecies (${n})` : 'Past Prophecies'),
   sceneLabel: 'The temple, where Zot and the council of wizards gather', // Scene landmark
   answerPanelLabel: 'The council’s answer', // Answer panel landmark
+  about: 'About', // Header button that opens "About the Temple"
+  soundLabel: 'Sound', // Accessible name of the sound toggle (its on/off state is aria-pressed)
+  soundOn: 'Sound: On', // Visible text of the sound toggle
+  soundOff: 'Sound: Off',
+} as const;
+
+// The "About the Temple" modal (components/temple/AboutTemple.tsx).
+export const ABOUT_TEXT = {
+  title: 'About the Temple',
+  close: 'Close',
+  intro:
+    'Ask a question, and Zot, keeper of the temple, puts it to a council of AI models. Each one answers on its own, without seeing the others. Zot then counts how many agree and gives a brief, careful verdict.',
+  councilHeading: 'The council',
+  councilIntro: 'Each wizard is one AI model, named for the company that makes it:',
+  countHeading: 'How the count works',
+  countRules: (minQuorum: number) => [
+    'Yes-or-no questions: the meter shows how many wizards said yes and how many said no. Mixed answers are shown separately.',
+    'Other questions: Zot groups the answers that mean the same thing. The biggest group is the council’s most popular answer, and every other answer counts as an alternative.',
+    'When the biggest groups are the same size, the council is divided.',
+    'Wizards that don’t answer in time stay silent and aren’t counted.',
+    `Zot counts with plain arithmetic and never changes the count. If fewer than ${minQuorum} wizards answer, he declines to judge.`,
+  ],
+  cautionHeading: 'A word of caution',
+  caution:
+    'Agreement isn’t proof. AI models can share the same mistakes, and a council can be confidently wrong. Use the Temple for curiosity and a second opinion, not for medical, legal, financial or safety decisions.',
+  privacyHeading: 'Your questions',
+  privacy:
+    'Your question is sent to the AI companies on the council so they can answer it. The temple doesn’t keep your question’s text in its logs, and Past Prophecies are saved only in this browser.',
 } as const;
 
 // The RPG dialogue box (components/zot/DialogueBox.tsx).

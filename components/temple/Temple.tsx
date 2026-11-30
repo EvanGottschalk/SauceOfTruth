@@ -7,9 +7,11 @@ import { DialogueBox } from '@/components/zot/DialogueBox';
 import { useAsk } from '@/hooks/useAsk';
 import { useHistory } from '@/hooks/useHistory';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useAskSounds, useSoundSetting } from '@/hooks/useSound';
 import { councilProgress, isJudging, seatOutcomes, zotMood } from '@/lib/temple/askState';
 import type { Prophecy } from '@/lib/temple/history';
 import type { Seat } from '@/lib/temple/seats';
+import { AboutTemple } from './AboutTemple';
 import { AnswerPanel } from './AnswerPanel';
 import { PastProphecies } from './PastProphecies';
 import { TempleHeader } from './TempleHeader';
@@ -17,11 +19,19 @@ import { TempleScene } from './TempleScene';
 
 const NO_ENTRIES: ReadonlySet<string> = new Set();
 
-export function Temple({ seats }: { seats: Seat[] }) {
+interface TempleProps {
+  seats: Seat[];
+  minQuorum: number; // Shown in "About the Temple" (passed in so config/zot.ts stays server-side)
+}
+
+export function Temple({ seats, minQuorum }: TempleProps) {
   const seatIds = useMemo(() => seats.map((s) => s.id), [seats]);
   const history = useHistory();
   const { state, ask, reset, restore } = useAsk(seatIds, { onVerdict: history.add });
   const reducedMotion = useReducedMotion();
+  const sound = useSoundSetting();
+  useAskSounds(state, sound.enabled);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   const [reasoningOpen, setReasoningOpen] = useState(false);
   const [councilOpen, setCouncilOpen] = useState(false);
@@ -65,6 +75,9 @@ export function Temple({ seats }: { seats: Seat[] }) {
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 py-4 sm:px-6 md:gap-0 md:py-6">
       <TempleHeader
         savedCount={history.prophecies.length}
+        soundOn={sound.enabled}
+        onOpenAbout={() => setAboutOpen(true)}
+        onToggleSound={sound.toggle}
         onOpenHistory={() => setHistoryOpen(true)}
       />
       <TempleScene
@@ -105,6 +118,12 @@ export function Temple({ seats }: { seats: Seat[] }) {
         prophecies={history.prophecies}
         onSelect={selectProphecy}
         onClear={history.clear}
+      />
+      <AboutTemple
+        open={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        seats={seats}
+        minQuorum={minQuorum}
       />
     </main>
   );

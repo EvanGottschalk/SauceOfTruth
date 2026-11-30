@@ -48,12 +48,12 @@ textarea:focus-visible {
       transparent 55%
     ),
     radial-gradient(
-      circle at 6% 25%,
+      circle at 6% 20%,
       color-mix(in srgb, var(--temple-torch) 18%, transparent),
       transparent 30%
     ),
     radial-gradient(
-      circle at 94% 25%,
+      circle at 94% 20%,
       color-mix(in srgb, var(--temple-torch) 18%, transparent),
       transparent 30%
     ),
@@ -71,8 +71,8 @@ textarea:focus-visible {
       to bottom,
       var(--temple-bg) 0%,
       var(--temple-cave-wall) 30%,
-      var(--temple-cave-wall) 72%,
-      var(--temple-floor) 72%,
+      var(--temple-cave-wall) var(--temple-floor-top),
+      var(--temple-floor) var(--temple-floor-top),
       var(--temple-bg) 100%
     );
   border: var(--temple-frame-border) solid var(--temple-stone);
@@ -105,6 +105,28 @@ textarea:focus-visible {
 }
 .torch-glow {
   filter: drop-shadow(0 0 var(--temple-glow-radius) var(--temple-torch));
+}
+
+/* The rune circle at Zot's feet: faint at rest, bright (and pulsing) while the council convenes. */
+.magic-circle {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 12%;
+  width: 190%;
+  aspect-ratio: 4 / 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  border: var(--temple-frame-trim) dashed color-mix(in srgb, var(--temple-gold) 55%, transparent);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--temple-torch-glow) 30%, transparent),
+    transparent
+  );
+  opacity: 0.3;
+}
+.magic-circle[data-active='true'] {
+  opacity: 1;
 }
 
 /* ── Animation (only when the user hasn't asked for reduced motion) ───────────────────── */
@@ -158,6 +180,29 @@ textarea:focus-visible {
   }
 }
 
+@keyframes temple-twinkle {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes temple-pulse {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  50% {
+    scale: 1.08;
+    opacity: 0.6;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* steps() keeps the motion choppy, like an old sprite animation */
   .anim-flicker {
@@ -167,6 +212,14 @@ textarea:focus-visible {
   }
   .anim-ponder {
     animation: temple-ponder var(--temple-ponder-duration) steps(2) infinite;
+    animation-delay: var(--seat-delay, 0ms); /* Wizards bob out of step */
+  }
+  .anim-twinkle {
+    animation: temple-twinkle var(--temple-twinkle-duration) steps(1) infinite;
+    animation-delay: var(--seat-delay, 0ms);
+  }
+  .magic-circle[data-active='true'] {
+    animation: temple-pulse var(--temple-pulse-duration) steps(3) infinite;
   }
   .anim-shake {
     animation: temple-shake var(--temple-shake-duration) steps(4) 2;

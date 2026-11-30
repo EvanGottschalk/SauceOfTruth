@@ -1,5 +1,5 @@
 // The council: a semicircle around Zot on desktop, a 3 + 3 grid on mobile.
-import { SCENE_LAYOUT } from '@config/ui_config';
+import { MOTION, SCENE_LAYOUT } from '@config/ui_config';
 import { WIZARD_TEXT } from '@config/ui_text';
 import type { AskState, SeatStatus } from '@/lib/temple/askState';
 import { arcPositions, type Seat } from '@/lib/temple/seats';
@@ -26,6 +26,7 @@ export function CouncilCircle({ seats, statuses, onSelect }: CouncilCircleProps)
           seat={seat}
           status={statuses[seat.id] ?? IDLE}
           position={positions[i]!}
+          delayMs={i * MOTION.seatStaggerMs}
           onSelect={onSelect}
         />
       ))}

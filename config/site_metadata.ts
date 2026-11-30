@@ -1,6 +1,6 @@
 // Site-wide metadata used by the Next.js `metadata` and `viewport` exports in app/layout.tsx.
-// Drives <title>, <meta description>, Open Graph and Twitter/X link previews.
-// OG image, robots, sitemap, manifest, and 404/error copy are added in Phase 5.
+// Drives <title>, <meta description>, Open Graph and Twitter/X link previews, plus the generated
+// link-preview image and icons, the PWA manifest, robots.txt, sitemap.xml, and the 404/error pages.
 import { THEME_COLORS } from './ui_config';
 
 // Production URL of the deployed site. Must be an absolute URL with protocol.
@@ -31,3 +31,62 @@ export const SITE_THEME_COLOR = THEME_COLORS.bg;
 
 // The temple is always dark; prevents a white flash and darkens native controls.
 export const SITE_COLOR_SCHEME: 'dark' | 'light' | 'normal' | 'dark light' | 'light dark' = 'dark';
+
+// The Temple's path (links back from the 404 and error pages; the sitemap's only entry).
+export const HOME_PATH = '/';
+
+// Link-preview image (app/opengraph-image.tsx): Zot and the council, drawn from the sprites.
+export const OG_IMAGE = {
+  alt: 'Zot the wizard at his altar, with the council of AI wizards on either side',
+  size: { width: 1200, height: 630 },
+  contentType: 'image/png',
+  zotScale: 12, // Pixel size of Zot's sprite in the image
+  wizardScale: 7, // Pixel size of each council wizard
+  titleSize: 64, // Font size of the title, in px
+  taglineSize: 30,
+  titleSpacing: 2, // Letter spacing of the title, in px
+  paddingPx: 48, // Space inside the frame
+  framePx: 12, // Stone border around the card
+  textGapPx: 12, // Between title and tagline
+  figureGapPx: 20, // Between neighboring wizards
+  zotMarginPx: 24, // Extra space on each side of Zot
+  altarOverlapRows: 7, // How many of Zot's pixel rows the altar covers (bottoms line up)
+  torchGlowAlpha: '44', // Hex alpha of the torchlight pool behind Zot
+} as const;
+
+// App icons (app/icon.tsx, app/apple-icon.tsx): Zot's portrait on the cave background.
+// Each `id` becomes a URL: /icon/<id>.
+export const APP_ICONS = [
+  { id: 'small', size: 32 }, // Browser tab
+  { id: 'pwa', size: 192 }, // Installed app
+  { id: 'large', size: 512 }, // Installed app splash screen
+] as const;
+export const APPLE_ICON_SIZE = 180;
+export const ICON_FILL = 0.85; // How much of the icon's width the portrait fills
+export const ICON_CONTENT_TYPE = 'image/png';
+
+// PWA manifest (app/manifest.ts).
+export const MANIFEST = {
+  shortName: 'Sauce of Truth',
+  display: 'standalone',
+} as const;
+
+// robots.txt (app/robots.ts). The API route has nothing for search engines.
+export const ROBOTS = { allow: '/', disallow: ['/api/'] } as const;
+
+// The 404 page (app/not-found.tsx).
+export const NOT_FOUND_TEXT = {
+  title: 'Lost in the Caves',
+  heading: 'You have wandered off the path',
+  body: 'No chamber of the temple lies here, traveler. The torches are this way.',
+  back: 'Return to the Temple',
+} as const;
+
+// The error pages (app/error.tsx, and app/global-error.tsx if the whole page fails).
+export const ERROR_PAGE_TEXT = {
+  title: 'The Torches Have Gone Out',
+  heading: 'The torches have gone out',
+  body: 'Something went wrong in the temple. Relight the torches, or return to the entrance.',
+  retry: 'Relight the torches',
+  back: 'Return to the Temple',
+} as const;

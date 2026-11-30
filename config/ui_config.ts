@@ -27,6 +27,9 @@ export const MOTION = {
   shakeMs: 500, // Zot shaking his head on an error (plays twice)
   caretMs: 900, // Typewriter caret blink
   typewriterCharMs: 22, // Delay per character when Zot's verdict types out
+  twinkleMs: 2_400, // One twinkle cycle of a staff gem
+  pulseMs: 1_200, // One pulse of the magic circle while the council convenes
+  seatStaggerMs: 170, // Animation offset between neighboring wizards
 } as const;
 
 // Pixel sizes used by the CSS effects in globals.css.
@@ -42,6 +45,7 @@ export const EFFECT_SIZES = {
 export const SCENE_LAYOUT = {
   aspectRatio: '16 / 8', // Width / height of the desktop scene
   zotBottomPct: 80, // Where Zot's feet stand, from the top of the scene
+  floorLinePct: 72, // Where the back wall meets the floor, from the top (pillars stand on it)
   // The council's arc: wizards are spaced evenly from startDeg to endDeg (180 = far left,
   // 0 = far right) on an ellipse around Zot. Positions mark each wizard's feet.
   councilArc: {
@@ -93,6 +97,8 @@ export const THEME_CSS_VARIABLES = {
   '--temple-ponder-duration': `${MOTION.ponderMs}ms`,
   '--temple-shake-duration': `${MOTION.shakeMs}ms`,
   '--temple-caret-duration': `${MOTION.caretMs}ms`,
+  '--temple-twinkle-duration': `${MOTION.twinkleMs}ms`,
+  '--temple-pulse-duration': `${MOTION.pulseMs}ms`,
   '--temple-frame-border': `${EFFECT_SIZES.frameBorderPx}px`,
   '--temple-frame-trim': `${EFFECT_SIZES.frameTrimPx}px`,
   '--temple-glow-radius': `${EFFECT_SIZES.glowPx}px`,
@@ -100,4 +106,6 @@ export const THEME_CSS_VARIABLES = {
   '--temple-shake-distance': `${EFFECT_SIZES.shakePx}px`,
   '--temple-scene-aspect': SCENE_LAYOUT.aspectRatio,
   '--temple-zot-y': `${SCENE_LAYOUT.zotBottomPct}%`,
+  '--temple-floor-top': `${SCENE_LAYOUT.floorLinePct}%`,
+  '--temple-floor-bottom': `${100 - SCENE_LAYOUT.floorLinePct}%`,
 } as const;

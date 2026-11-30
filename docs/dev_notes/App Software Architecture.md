@@ -1,8 +1,20 @@
 # App Software Architecture
 
-**Status:** Phase 0 (Scaffold) is complete. Phase 1 (The Council) is built and verified live, with Gemini and Perplexity answered by the Anthropic backup until their keys are added. Phase 2 (Zot), Phase 3 (the `/api/ask` route) and Phase 4 (the Temple UI) are built and verified live. Phases 5–6 are planned (see `Plans/1 - Initial Development Plan.md`). Update this doc as each phase lands.
+**Status:** Phase 0 (Scaffold) is complete. Phase 1 (The Council) is built and verified live, with Gemini and Perplexity answered by the Anthropic backup until their keys are added. Phase 2 (Zot), Phase 3 (the `/api/ask` route), Phase 4 (the Temple UI) and Phase 5 (art, sound and polish) are built and verified. Phase 6 is planned (see `Plans/1 - Initial Development Plan.md`). Update this doc as each phase lands.
 
 **Package manager: Yarn 1** (`packageManager` in `package.json`). Yarn 1 doesn't install peer dependencies, so add them explicitly when a package needs one (for example `vite` for Vitest).
+
+## Built So Far (Phase 5 — Art, Sound & Polish)
+The full description is in `Features/5 - Art, Sound & Polish.md`. Summary:
+- **Generated metadata files** (static, built at build time):
+  - `app/icon.tsx`: `/icon/small`, `/icon/pwa` and `/icon/large`;
+  - `app/apple-icon.tsx`, `app/opengraph-image.tsx`;
+  - `app/manifest.ts`, `app/robots.ts`, `app/sitemap.ts`.
+- **Pages:** `app/not-found.tsx`, `app/error.tsx` and `app/global-error.tsx`, built on `components/temple/TempleNotice.tsx`.
+- **`lib/sprites/`:** `svg.ts` (sprite → runs → standalone SVG) and `images.tsx` (`ImageResponse` content).
+- **Sound:** `config/sound.ts`, `lib/temple/audio.ts` (Web Audio), `lib/temple/askSounds.ts` (pure) and `hooks/useSound.ts`.
+- **Shared store:** `lib/temple/localStore.ts`, the localStorage store for `useSyncExternalStore` that history and sound share.
+- **About:** `components/temple/AboutTemple.tsx`, plus About and Sound buttons in `TempleHeader`.
 
 ## Built So Far (Phase 4 — The Temple UI)
 The full description is in `Features/4 - The Temple.md`. Summary:
@@ -140,14 +152,15 @@ Copilot isn't in V1 because Microsoft has no public API. It stays in `config/ora
 | File | Contents |
 |---|---|
 | `config/ui_config.ts` (built) | Colors, motion timings, effect sizes, desktop scene layout (the council's arc), the reduced-motion query, Past Prophecies settings, DOM ids, and the CSS variables that carry them all |
-| `config/sprites.ts` (built) | The placeholder pixel art (wizards, Zot, altar, torches) as character grids with palettes |
+| `config/sprites.ts` (built) | The pixel art (wizards, Zot, altar, torches, pillars, Zot's portrait) as character grids with hex palettes. It's used by the page and by the generated images. |
+| `config/sound.ts` (built) | Sound effects as note lists, plus volume, fades and the storage key for the on/off choice |
 | `config/fonts.ts` | next/font loader calls for the display and body fonts (built) |
 | `config/ui_text.ts` (built) | All user-facing copy: header, dialogue box, wizard statuses, meter, sections, Council's Words, Past Prophecies, and the server and client error messages. (Zot's fallback lines live in `config/zot.ts`.) |
 | `config/oracles.ts` (built) | Per-oracle settings: id, display name (the provider name), color, provider, mid-tier model ID, base URL, env var name, JSON mode, timeout, max tokens, token-limit field, effort, `enabled`. Also the council system prompt, answer trimming, retries, question tags and provider protocol constants. |
 | `config/zot.ts` (built) | Zot model ID, per-step effort/tokens/timeout, retries, `MIN_QUORUM`, open-question threshold, text limits, banned certainty phrases, both prompts, prompt tags, retry notes, count description, fallback templates, no-quorum message. (The overall council deadline belongs to Phase 3, in `config/limits.ts`.) |
 | `config/limits.ts` (built) | Question length limits, per-IP rate limit, global daily cap, council deadline, rate-limit store settings, IP headers, question-logging switch |
 | `config/api.ts` (built) | `/api/ask` path, SSE event names, SSE and JSON headers, error codes, HTTP statuses, log event name |
-| `config/site_metadata.ts` | Title, description, OG image, robots, sitemap, PWA manifest, 404/error copy |
+| `config/site_metadata.ts` (built) | Title, description, URL, the link-preview image's layout, icon sizes, PWA manifest, robots, home path, and the 404/error page text |
 | `config/external_links.ts` | Any outbound links |
 
 ## Core Types

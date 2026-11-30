@@ -1,6 +1,6 @@
 # App UI Architecture
 
-**Status:** The Temple page is built (Phase 4, 2026-11-30). See `Features/4 - The Temple.md` for exactly what exists. Still to come in Phase 5: the About modal, the sound toggle, final pixel art, and the 404/error pages. Differences from the plan below: the wizard sprites are placeholder pixel art from `config/sprites.ts`; the UI states live in `lib/temple/askState.ts` (reducer), which `hooks/useAsk.ts` drives; and "The Council's Words" appears as soon as the first wizard speaks.
+**Status:** Built (Phases 4–5, 2026-11-30). See `Features/4 - The Temple.md` and `Features/5 - Art, Sound & Polish.md` for exactly what exists, including the About modal, the sound toggle and the 404/error pages. The art is the original pixel art in `config/sprites.ts`. Differences from the plan below: the wizard sprites are placeholder pixel art from `config/sprites.ts`; the UI states live in `lib/temple/askState.ts` (reducer), which `hooks/useAsk.ts` drives; and "The Council's Words" appears as soon as the first wizard speaks.
 
 **Look and feel:** an old-school top-down adventure game. You stand in a hidden temple deep in a remote cave, lit by torches, where wise wizards gather. All art is original pixel art. We use no existing game's assets, characters or logos.
 

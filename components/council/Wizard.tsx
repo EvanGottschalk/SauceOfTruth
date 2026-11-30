@@ -1,12 +1,7 @@
 // One council wizard: its sprite in its provider's color, a status badge and its name.
 // Once it has spoken (or stayed silent), choosing it opens its entry in "The Council's Words".
 import type { CSSProperties } from 'react';
-import {
-  FIGURE_LAYERS_STAFF_DOWN,
-  FIGURE_SIZE,
-  WIZARD_BODY_LAYER,
-  wizardPalette,
-} from '@config/sprites';
+import { FIGURE_POSES, FIGURE_SIZE, WIZARD_BODY_LAYER, wizardPalette } from '@config/sprites';
 import { WIZARD_TEXT } from '@config/ui_text';
 import { PixelSprite } from '@/components/ui/PixelSprite';
 import type { SeatStatus } from '@/lib/temple/askState';
@@ -30,15 +25,19 @@ interface WizardProps {
   seat: Seat;
   status: SeatStatus;
   position: SeatPosition; // Used on desktop only (the arc); mobile uses the grid
+  delayMs: number; // Staggers this wizard's animations so the council doesn't move in lockstep
   onSelect: (oracleId: string) => void;
 }
 
-export function Wizard({ seat, status, position, onSelect }: WizardProps) {
+const POSE = FIGURE_POSES.down;
+
+export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProps) {
   const kind = status.kind;
   const style = {
     '--seat-x': `${position.xPct}%`,
     '--seat-y': `${position.yPct}%`,
     '--seat-color': seat.color,
+    '--seat-delay': `${delayMs}ms`,
   } as CSSProperties;
   return (
     <li
@@ -60,7 +59,11 @@ export function Wizard({ seat, status, position, onSelect }: WizardProps) {
           width={FIGURE_SIZE.width}
           height={FIGURE_SIZE.height}
           palette={wizardPalette(seat.color)}
-          layers={[WIZARD_BODY_LAYER, ...FIGURE_LAYERS_STAFF_DOWN]}
+          layers={[
+            WIZARD_BODY_LAYER,
+            ...POSE.staff,
+            { ...POSE.gem, className: kind === 'silent' ? '' : 'anim-twinkle' },
+          ]}
           className={`w-12 md:w-16 ${SPRITE_CLASSES[kind]}`}
         />
         <span

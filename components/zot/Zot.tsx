@@ -1,11 +1,10 @@
-// Zot at the altar. He listens while the council convenes, raises his staff to speak, and
-// shakes his head when something goes wrong.
+// Zot at the altar. He listens while the council convenes (the magic circle at his feet
+// pulses), raises his staff to speak, and shakes his head when something goes wrong.
 import {
   ALTAR_LAYERS,
   ALTAR_PALETTE,
   ALTAR_SIZE,
-  FIGURE_LAYERS_STAFF_DOWN,
-  FIGURE_LAYERS_STAFF_UP,
+  FIGURE_POSES,
   FIGURE_SIZE,
   ZOT_BODY_LAYER,
   ZOT_PALETTE,
@@ -22,21 +21,20 @@ const MOOD_CLASSES: Record<ZotMood, string> = {
 };
 
 export function Zot({ mood }: { mood: ZotMood }) {
+  const pose = FIGURE_POSES[mood === 'speaking' ? 'up' : 'down'];
   return (
     <div
       role="img"
       aria-label={ZOT_TEXT.mood[mood]}
       data-mood={mood}
-      className="flex flex-col items-center"
+      className="relative isolate flex flex-col items-center"
     >
+      <div aria-hidden="true" className="magic-circle" data-active={mood === 'pondering'} />
       <PixelSprite
         width={FIGURE_SIZE.width}
         height={FIGURE_SIZE.height}
         palette={ZOT_PALETTE}
-        layers={[
-          ZOT_BODY_LAYER,
-          ...(mood === 'speaking' ? FIGURE_LAYERS_STAFF_UP : FIGURE_LAYERS_STAFF_DOWN),
-        ]}
+        layers={[ZOT_BODY_LAYER, ...pose.staff, { ...pose.gem, className: 'anim-twinkle' }]}
         className={`relative w-20 md:w-24 ${MOOD_CLASSES[mood]}`}
       />
       {/* Zot stands behind the altar, so it overlaps his robe */}
