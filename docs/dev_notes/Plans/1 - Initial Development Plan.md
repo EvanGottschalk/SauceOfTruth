@@ -1,6 +1,6 @@
 # 1 - Initial Development Plan
 
-**Status:** In progress. Phase 0 ✅ done (2026-11-29). Phase 1 🟡 code complete and unit-tested (2026-11-29), with live verification waiting on API keys. Next up: Phase 2. Decisions are in §7 (settled 2026-11-28).
+**Status:** In progress. Phases 0–3 ✅ done (2026-11-29). In Phase 1, Gemini and Perplexity run on the Anthropic backup until their keys are added. Next up: Phase 4 (the Temple UI). Decisions are in §7 (settled 2026-11-28).
 **Goal:** Ship V1 of The Sauce of Truth. A user asks a question in a pixel-art temple and the wizard Zot answers. Behind the scenes Zot polls a council of LLMs, counts how many back the most popular answer, and gives a short, hedged verdict. Each LLM's own answer and Zot's reasoning can be expanded, but both start collapsed.
 
 Related docs: `App Full Description.md` (what the app does), `App Software Architecture.md` (how it's built), `App UI Architecture.md` (how the screens connect).
@@ -71,8 +71,10 @@ Built on Next 16.4.6, React 19.3 and Tailwind 4.3. `config/oracles.ts`, `zot.ts`
 - Set up Vitest and Playwright.
 - **Done when:** `npm run dev` serves a placeholder temple page, and lint, typecheck and tests all pass.
 
-### Phase 1 — The Council (oracle adapters) 🟡 Code complete
-Built as planned, with 25 passing unit tests. The dev script is `yarn council`, and `yarn council --models` was added to check model IDs. What's left is the live "done when" check, which needs the six keys in `.env.local`. The council system prompt lives in `config/oracles.ts`, not `config/zot.ts`. See `Features/1 - The Council.md`.
+### Phase 1 — The Council (oracle adapters) ✅ Done
+Built as planned. The dev script is `yarn council`, and `yarn council --models` was added to check model IDs. The council system prompt lives in `config/oracles.ts`, not `config/zot.ts`.
+
+Added along the way: **backups** (`ORACLE_BACKUP_ORDER`, currently `['anthropic']`), which answer for any oracle that fails. This lets the council run without Gemini and Perplexity keys. Verified live 2026-11-29: 6/6 answered, 2 of them through the backup. See `Features/1 - The Council.md`.
 - Write an `Oracle` interface, plus one adapter per provider in `lib/oracles/`.
 - Give each adapter its own timeout through `AbortController` and normalize errors into `{ ok: false, reason }`.
 - Use one shared system prompt that forces short answers and the JSON stance format, and validate replies with zod.
@@ -80,7 +82,8 @@ Built as planned, with 25 passing unit tests. The dev script is `yarn council`, 
 - **Done when:** the script gets valid answers from all six providers, for both a yes/no question and an open question. Unit tests cover the parsing of malformed and timed-out replies.
 - **Feature doc:** `Features/1 - The Council.md`
 
-### Phase 2 — Zot (count, grouping, verdict)
+### Phase 2 — Zot (count, grouping, verdict) ✅ Done
+Built as planned. Zot returned hedged verdicts for the yes/no, open, tied and no-quorum fixtures in a live run. A question is treated as open when more than half the answers have stance `open`, and in a yes/no question an `open` stance counts as mixed. The dev CLI is `yarn zot`. See `Features/2 - Zot's Verdict.md`.
 - Write a pure `tally()` function for yes/no questions, with unit tests.
 - Write the grouping step for open questions (`lib/zot/group.ts`): structured output, validation that every oracle is in exactly one group, a retry on invalid output, and a pure `tallyGroups()` that picks the most popular group and detects ties. Unit-test it.
 - Write the Zot synthesizer: prompt from `config/zot.ts`, structured output, the certainty guardrail and the fallback.
@@ -88,7 +91,14 @@ Built as planned, with 25 passing unit tests. The dev script is `yarn council`, 
 - **Done when:** Zot returns brief, hedged verdicts for a set of saved fixture questions (yes/no, open and tied), and the guardrail tests pass.
 - **Feature doc:** `Features/2 - Zot's Verdict.md`
 
-### Phase 3 — The `/api/ask` route
+### Phase 3 — The `/api/ask` route ✅ Done
+Built as planned and verified live with `curl`: events arrive in order, and validation errors return clean 400s. Changes from the plan:
+- The rate-limit store is Upstash Redis over plain REST (no SDK), with an in-memory store for dev.
+- The daily cap has its own error code, `daily_cap`.
+- Pre-stream errors are JSON responses, not stream events.
+- If the client disconnects, Zot is skipped.
+
+This phase got its own feature doc, `Features/3 - The Ask Route.md`, so the Temple's doc becomes `Features/4`.
 - Build the SSE route handler that streams `oracle_start`, `oracle_result`, `oracle_error`, `zot_result`, `error` and `done` events.
 - Add input validation, a per-IP rate limit (Upstash Redis or Vercel KV), a global daily question cap as a cost guard, and structured server logs (with no question text in production logs unless we decide otherwise).
 - **Done when:** `curl` against the route shows events arriving in the right order. Rate-limit and validation errors return clean responses.
@@ -101,7 +111,7 @@ Built as planned, with 25 passing unit tests. The dev script is `yarn council`, 
 - Accessibility: keyboard operable, `aria-expanded` on collapsibles, an `aria-live` region for Zot's answer, and a `prefers-reduced-motion` setting that turns off flicker and typewriter effects.
 - Keep question history in `localStorage`, with a "Past Prophecies" drawer.
 - **Done when:** the full question → answer loop works in the browser on desktop and mobile. The Playwright happy path passes, using mocked oracles.
-- **Feature doc:** `Features/3 - The Temple.md`
+- **Feature doc:** `Features/4 - The Temple.md`
 
 ### Phase 5 — Art, Sound & Polish
 - Replace the CSS placeholder sprites with **original** pixel art: Zot, six wizards, the temple background, torches and UI frames. We get the old-school adventure-game feel without using any existing game's assets, characters or logos.

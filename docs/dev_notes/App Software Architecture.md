@@ -1,8 +1,32 @@
 # App Software Architecture
 
-**Status:** Phase 0 (Scaffold) is complete. Phase 1 (The Council) is built and verified live, with Gemini and Perplexity answered by the Anthropic backup until their keys are added. Phases 2–6 are planned (see `Plans/1 - Initial Development Plan.md`). Update this doc as each phase lands.
+**Status:** Phase 0 (Scaffold) is complete. Phase 1 (The Council) is built and verified live, with Gemini and Perplexity answered by the Anthropic backup until their keys are added. Phase 2 (Zot) and Phase 3 (the `/api/ask` route) are built and verified live. Phases 4–6 are planned (see `Plans/1 - Initial Development Plan.md`). Update this doc as each phase lands.
 
 **Package manager: Yarn 1** (`packageManager` in `package.json`). Yarn 1 doesn't install peer dependencies, so add them explicitly when a package needs one (for example `vite` for Vitest).
+
+## Built So Far (Phase 3 — The Ask Route)
+The full description is in `Features/3 - The Ask Route.md`. Summary:
+- `app/api/ask/route.ts`: a thin HTTP layer.
+- `lib/ask/`:
+  - `run.ts`: council → Zot → events → log line;
+  - `contract.ts`: validation, public payload types, the allowlist that strips server-only fields;
+  - `rateLimit.ts`: per-IP limit plus daily cap. It uses Upstash REST, or an in-memory store in dev;
+  - `sse.ts`: encoder plus incremental parser.
+- `config/api.ts` (route, events, headers, error codes) and `config/limits.ts`.
+
+## Built So Far (Phase 2 — Zot)
+The full description is in `Features/2 - Zot's Verdict.md`. Summary:
+- `config/zot.ts`:
+  - model and step settings;
+  - `MIN_QUORUM`, the open-question threshold, banned certainty phrases;
+  - both prompts, the count description and the fallback templates.
+- `lib/zot/`:
+  - `tally.ts` (pure counting);
+  - `group.ts` (open-question grouping plus validation);
+  - `synthesize.ts` (verdict plus guardrail loop);
+  - `guardrail.ts`, `fallback.ts`, `llm.ts` (Anthropic caller plus `callZotJson`), `text.ts`;
+  - `judge.ts`, the entry point: `judge(question, outcomes) → JudgeResult`.
+- `scripts/zot.ts`: `yarn zot --fixtures` and `yarn zot "<question>"`. The fixtures live in `tests/fixtures/zot.ts`.
 
 ## Built So Far (Phase 1 — The Council)
 The full description is in `Features/1 - The Council.md`. Summary:
@@ -53,11 +77,13 @@ app/api/ask/route.ts
    ├─ validate + rate-limit
    ├─ council.ask(question)  ──► parallel ──► [Gemini] [Claude] [ChatGPT] [Grok] [DeepSeek] [Perplexity]
    │      each result streamed as oracle_result / oracle_error
-   ├─ yes/no question? ── tally(results)                         (pure code)
-   │  open question?   ── zot.group(results) ──► Claude (structured output: groups)
-   │                      └─ tallyGroups(groups)                  (pure code: largest group = "Yes", rest = "No", ties = split)
-   ├─ zot.synthesize(question, results, tally)  ──► Claude (structured output)
-   │      └─ certainty guardrail → retry once → templated fallback
+   ├─ judge(question, outcomes)                                   (lib/zot/judge.ts)
+   │   ├─ fewer than MIN_QUORUM answers? → no_quorum (Zot not called)
+   │   ├─ yes/no question? ── tally(outcomes)                     (pure code)
+   │   │  open question?   ── groupAnswers(results) ──► Claude Opus (structured output: groups)
+   │   │                      └─ tallyGroups(groups)              (pure code: largest group = "Yes", rest = "No", ties = split)
+   │   └─ synthesize(question, results, tally)  ──► Claude Opus (structured output)
+   │          └─ certainty guardrail → retry once → templated fallback
    └─ stream zot_result, done
 ```
 Copilot isn't in V1 because Microsoft has no public API. It stays in `config/oracles.ts` with `enabled: false`.
@@ -105,12 +131,14 @@ Copilot isn't in V1 because Microsoft has no public API. It stays in `config/ora
 | `config/fonts.ts` | next/font loader calls for the display and body fonts (built) |
 | `config/ui_text.ts` | All user-facing copy (placeholders, labels, Zot's fallback lines, error messages) |
 | `config/oracles.ts` (built) | Per-oracle settings: id, display name (the provider name), color, provider, mid-tier model ID, base URL, env var name, JSON mode, timeout, max tokens, token-limit field, effort, `enabled`. Also the council system prompt, answer trimming, retries, question tags and provider protocol constants. |
-| `config/zot.ts` *(Phase 2)* | Zot model ID, effort, Zot system prompt, grouping prompt, `MIN_QUORUM`, overall deadline, banned certainty phrases, fallback templates |
-| `config/limits.ts` *(Phase 3)* | Question max length, per-IP rate limit, global daily cap |
+| `config/zot.ts` (built) | Zot model ID, per-step effort/tokens/timeout, retries, `MIN_QUORUM`, open-question threshold, text limits, banned certainty phrases, both prompts, prompt tags, retry notes, count description, fallback templates, no-quorum message. (The overall council deadline belongs to Phase 3, in `config/limits.ts`.) |
+| `config/limits.ts` (built) | Question length limits, per-IP rate limit, global daily cap, council deadline, rate-limit store settings, IP headers, question-logging switch |
+| `config/api.ts` (built) | `/api/ask` path, SSE event names, SSE and JSON headers, error codes, HTTP statuses, log event name |
 | `config/site_metadata.ts` | Title, description, OG image, robots, sitemap, PWA manifest, 404/error copy |
 | `config/external_links.ts` | Any outbound links |
 
-## Core Types (planned)
+## Core Types
+Built in `lib/oracles/types.ts` and `lib/zot/types.ts`. Simplified here. The binary `mixed` count also includes `open` stances, and `JudgeResult` wraps `{ tally, zot }` or a `no_quorum` result.
 
 ```ts
 // Built in lib/oracles/types.ts (Phase 1). OracleFailure also carries a server-only `detail`,
@@ -154,8 +182,10 @@ interface ZotVerdict {
 | `oracle_result` | `OracleResult` |
 | `oracle_error` | `OracleFailure` |
 | `zot_result` | `{ tally: Tally, zot: ZotVerdict }` |
-| `error` | `{ code: 'rate_limited' \| 'invalid_input' \| 'no_quorum' \| 'internal', message }` |
-| `done` | `{}` |
+| `error` | `{ code: 'no_quorum' \| 'internal', message }` |
+| `done` | `{}` (always last) |
+
+`invalid_input` (400), `rate_limited` (429, with `Retry-After`) and `daily_cap` (429) are **not** stream events. They're plain JSON responses, `{ error: { code, message } }`, sent before the stream starts.
 
 ## Key Rules
 - API keys are read only on the server, from env vars named in `config/oracles.ts`.
