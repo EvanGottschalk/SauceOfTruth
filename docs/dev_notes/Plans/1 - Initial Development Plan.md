@@ -1,6 +1,6 @@
 # 1 - Initial Development Plan
 
-**Status:** In progress. Phases 0–3 ✅ done (2026-11-29). In Phase 1, Gemini and Perplexity run on the Anthropic backup until their keys are added. Next up: Phase 4 (the Temple UI). Decisions are in §7 (settled 2026-11-28).
+**Status:** In progress. Phases 0–3 ✅ done (2026-11-29). Phase 4 ✅ done (2026-11-30). In Phase 1, Gemini and Perplexity run on the Anthropic backup until their keys are added. Next up: Phase 5 (art, sound and polish). Decisions are in §7 (settled 2026-11-28).
 **Goal:** Ship V1 of The Sauce of Truth. A user asks a question in a pixel-art temple and the wizard Zot answers. Behind the scenes Zot polls a council of LLMs, counts how many back the most popular answer, and gives a short, hedged verdict. Each LLM's own answer and Zot's reasoning can be expanded, but both start collapsed.
 
 Related docs: `App Full Description.md` (what the app does), `App Software Architecture.md` (how it's built), `App UI Architecture.md` (how the screens connect).
@@ -103,7 +103,12 @@ This phase got its own feature doc, `Features/3 - The Ask Route.md`, so the Temp
 - Add input validation, a per-IP rate limit (Upstash Redis or Vercel KV), a global daily question cap as a cost guard, and structured server logs (with no question text in production logs unless we decide otherwise).
 - **Done when:** `curl` against the route shows events arriving in the right order. Rate-limit and validation errors return clean responses.
 
-### Phase 4 — The Temple UI
+### Phase 4 — The Temple UI ✅ Done
+Built as planned. Verified with 8 Playwright runs (4 tests × desktop and mobile) and one live question in the browser. Changes from the plan:
+- The placeholder sprites are **pixel art drawn as character grids** in `config/sprites.ts` and rendered as SVG, not plain CSS boxes. Phase 5 can keep, refine or replace them.
+- "The Council's Words" appears as soon as the first wizard speaks, so wizards can be opened while Zot is still thinking.
+- The Playwright tests mock `/api/ask` itself, with a saved council stream, rather than mocking the oracles inside the server.
+- The About modal and the sound toggle in the header stay in Phase 5.
 - Build the main scene: a cave temple background, Zot at the central altar, and six wizards arranged around Zot, each labeled with its provider name.
 - Build the RPG dialogue box for the question input and Zot's answer (typewriter effect).
 - Build the consensus meter: "Yes : No" for yes/no questions, and "<most popular answer> : Alternatives" for open questions. Also build the collapsible "Zot's Reasoning" section, the collapsible "The Council's Words" section (one entry per oracle, showing its stance or group) and the per-wizard states (idle, pondering, answered, silent/failed).

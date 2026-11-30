@@ -1,9 +1,133 @@
 // All user-facing copy for the Temple UI. Components import from here; no strings in components.
+import type { OracleFailureReason, Stance } from '@/lib/oracles/types';
 
 export const TEMPLE_TEXT = {
-  title: 'The Sauce of Truth', // Main heading on the Temple page (app/page.tsx)
-  tagline: 'Where the wise gather to share their wisdom.', // Line beneath the title (app/page.tsx)
-  underConstruction: 'The temple is still being carved from the mountain. Return soon, traveler.', // Phase 0 placeholder (app/page.tsx)
+  title: 'The Sauce of Truth', // Main heading (components/temple/TempleHeader.tsx)
+  tagline: 'Where the wise gather to share their wisdom.', // Line beneath the title
+  // Header button that opens the history drawer, with the number saved
+  pastPropheciesButton: (n: number) => (n > 0 ? `Past Prophecies (${n})` : 'Past Prophecies'),
+  sceneLabel: 'The temple, where Zot and the council of wizards gather', // Scene landmark
+  answerPanelLabel: 'The council’s answer', // Answer panel landmark
+} as const;
+
+// The RPG dialogue box (components/zot/DialogueBox.tsx).
+export const DIALOGUE_TEXT = {
+  questionLabel: 'Your question for the council',
+  placeholder: 'Speak thy question, traveler…',
+  charCount: (used: number, max: number) => `${used} / ${max}`,
+  ask: 'Ask the Council',
+  speaker: 'Zot', // Name tag shown above Zot's lines
+  youAsked: 'You asked:',
+  convening: 'The council convenes…',
+  progress: (spoken: number, total: number) => `${spoken} of ${total} wizards have spoken.`,
+  judging: 'Zot weighs the council’s words…',
+  askAnother: 'Ask another',
+  tryAgain: 'Try again',
+  changeQuestion: 'Change question',
+  restored: 'From your Past Prophecies', // Shown when a saved answer is reopened
+  caret: '▌', // Blinking cursor while Zot's verdict types out
+} as const;
+
+// The client side of /api/ask errors (the server's messages are in ASK_ERROR_TEXT below).
+export const ASK_CLIENT_ERROR_TEXT = {
+  network:
+    'The temple’s messengers could not reach the council. Check your connection and try again.',
+  incomplete: 'The council’s message was cut short. Please try again.',
+} as const;
+
+// Zot's sprite (components/zot/Zot.tsx). Screen-reader descriptions per mood.
+export const ZOT_TEXT = {
+  name: 'Zot',
+  mood: {
+    idle: 'Zot waits at the altar.',
+    pondering: 'Zot listens to the council.',
+    speaking: 'Zot raises his staff and speaks.',
+    troubled: 'Zot shakes his head.',
+  },
+} as const;
+
+// Council wizards in the scene (components/council/Wizard.tsx).
+export const WIZARD_TEXT = {
+  status: {
+    idle: 'Waiting',
+    pondering: 'Pondering',
+    answered: 'Has spoken',
+    silent: 'Silent',
+  },
+  badge: {
+    idle: '',
+    pondering: '…',
+    answered: '✓',
+    silent: 'z',
+  },
+  // Accessible name of a wizard's button in the scene. Choosing it opens that wizard's words.
+  // Kept different from the entry titles in "The Council's Words" ("Grok: Mixed").
+  label: (name: string, status: string) => `${name} the wizard, ${status.toLowerCase()}`,
+  councilLabel: 'The council of wizards',
+} as const;
+
+// The consensus meter (components/zot/ConsensusMeter.tsx, built by lib/temple/meter.ts).
+export const METER_TEXT = {
+  heading: 'The Council’s Count',
+  yes: 'Yes',
+  no: 'No',
+  mixed: 'Mixed',
+  alternatives: 'Alternatives',
+  binaryHeadline: (yes: number, no: number) => `Yes ${yes} : No ${no}`,
+  openHeadline: (label: string, yes: number, no: number) =>
+    `“${label}” ${yes} : Alternatives ${no}`,
+  dividedHeadline: (tiedGroups: number, size: number) =>
+    `The council is divided: ${tiedGroups} answers tied at ${size} each`,
+  mixedNote: (n: number) => `${n} gave a mixed answer`,
+  alternativesNote: (n: number) =>
+    `Alternatives combine ${n} other ${n === 1 ? 'answer' : 'answers'}`,
+  silentNote: (n: number) => `${n} stayed silent`,
+  noteSeparator: ' · ',
+  legendItem: (label: string, count: number) => `${label}: ${count}`,
+} as const;
+
+// The collapsible sections under the verdict.
+export const SECTION_TEXT = {
+  reasoning: 'Zot’s Reasoning',
+  summaryHeading: 'How the council differed',
+  reasoningHeading: 'How Zot weighed it',
+  councilWords: 'The Council’s Words',
+} as const;
+
+// Glyphs on collapsible toggles (components/ui/Collapsible.tsx).
+export const COLLAPSIBLE_ICONS = { open: '▾', closed: '▸' } as const;
+
+// One wizard's entry in "The Council's Words" (components/council/CouncilWords.tsx).
+export const COUNCIL_WORDS_TEXT = {
+  stance: { yes: 'Yes', no: 'No', mixed: 'Mixed', open: 'Open answer' } satisfies Record<
+    Stance,
+    string
+  >,
+  entryTitle: (name: string, position: string) => `${name}: ${position}`,
+  group: (label: string) => `“${label}”`,
+  mostPopular: '(most popular)',
+  confidence: (fraction: number) => `Confidence: ${Math.round(fraction * 100)}%`, // 0–1 in
+  latency: (ms: number) => `Answered in ${(ms / 1000).toFixed(1)}s`,
+  silent: 'Silent',
+  notAskedShort: 'Not asked',
+  detailSeparator: ' · ',
+  failure: {
+    timeout: 'Did not answer in time.',
+    error: 'Could not be reached.',
+    invalid_output: 'Spoke in riddles (its reply could not be read).',
+    refused: 'Declined to answer.',
+    not_configured: 'Is not seated today.',
+  } satisfies Record<OracleFailureReason, string>,
+  notAsked: 'Was not asked this question.',
+} as const;
+
+// The Past Prophecies drawer (components/temple/PastProphecies.tsx).
+export const HISTORY_TEXT = {
+  title: 'Past Prophecies',
+  intro: 'Saved in this browser only.',
+  empty: 'No prophecies yet. Ask the council something, and its answer will be kept here.',
+  close: 'Close',
+  clearAll: 'Forget all',
 } as const;
 
 // Error messages returned by POST /api/ask (lib/ask/). Shown to the user by the Temple UI.

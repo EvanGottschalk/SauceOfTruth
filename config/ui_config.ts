@@ -5,21 +5,79 @@
 
 export const THEME_COLORS = {
   bg: '#0b0a12', // Deep cave darkness behind everything (page background)
+  caveWall: '#1a1626', // Upper cave wall behind the council (scene background)
+  floor: '#141120', // Temple floor at the bottom of the scene
   stone: '#1d1a2b', // Temple stone surfaces (panels, dialogue box fill)
   stoneLight: '#2c2840', // Raised stone (borders, hover states)
   torch: '#f4a340', // Torch flame orange (primary accent, buttons)
   torchGlow: '#ffcf70', // Bright flame highlight (focus rings, glows)
-  gold: '#e8c15a', // Inscription gold (headings)
+  gold: '#e8c15a', // Inscription gold (headings, dialogue frame trim)
   text: '#efe6d2', // Parchment white (body text)
   textDim: '#a79f8f', // Faded parchment (secondary text)
   yes: '#5fbf6a', // Consensus meter: "Yes" / most popular answer
   no: '#d0574e', // Consensus meter: "No" / alternative answers
   mixed: '#c9a64a', // Consensus meter: mixed answers (yes/no questions only)
+  divided: '#8a7fc0', // Consensus meter: tied answer groups (a divided council)
+} as const;
+
+// Motion timings. Every animation is switched off under `prefers-reduced-motion` (globals.css).
+export const MOTION = {
+  flickerMs: 1_400, // One torch flicker cycle
+  ponderMs: 1_100, // One "pondering" bob of a waiting wizard
+  shakeMs: 500, // Zot shaking his head on an error (plays twice)
+  caretMs: 900, // Typewriter caret blink
+  typewriterCharMs: 22, // Delay per character when Zot's verdict types out
+} as const;
+
+// Pixel sizes used by the CSS effects in globals.css.
+export const EFFECT_SIZES = {
+  frameBorderPx: 4, // Outer stone border of framed panels (dialogue box, answer panel)
+  frameTrimPx: 2, // Gold inner trim of framed panels
+  glowPx: 6, // Glow radius around a wizard that has spoken
+  ponderLiftPx: 3, // How far a pondering wizard bobs up
+  shakePx: 3, // How far Zot sways when shaking his head
+} as const;
+
+// Desktop scene geometry (md breakpoint and up). On mobile the council is a 3 + 3 grid instead.
+export const SCENE_LAYOUT = {
+  aspectRatio: '16 / 8', // Width / height of the desktop scene
+  zotBottomPct: 80, // Where Zot's feet stand, from the top of the scene
+  // The council's arc: wizards are spaced evenly from startDeg to endDeg (180 = far left,
+  // 0 = far right) on an ellipse around Zot. Positions mark each wizard's feet.
+  councilArc: {
+    centerXPct: 50,
+    centerYPct: 90,
+    radiusXPct: 42,
+    radiusYPct: 64,
+    startDeg: 165,
+    endDeg: 15,
+  },
+} as const;
+
+// Matches the user's OS-level "reduce motion" setting (hooks/useReducedMotion.ts).
+export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+// "Past Prophecies": questions and verdicts saved in this browser's localStorage only.
+export const HISTORY_CONFIG = {
+  storageKey: 'sot:prophecies:v1', // Bump the version if the saved shape changes
+  maxEntries: 20, // Oldest entries are dropped past this
+  dateFormat: { dateStyle: 'medium', timeStyle: 'short' }, // Intl.DateTimeFormat options
+} as const satisfies {
+  storageKey: string;
+  maxEntries: number;
+  dateFormat: Intl.DateTimeFormatOptions;
+};
+
+// DOM ids the Temple uses to jump between elements (a wizard click opens and focuses its entry).
+export const DOM_IDS = {
+  councilEntry: (oracleId: string) => `council-entry-${oracleId}`,
 } as const;
 
 // CSS custom properties applied to <html> in app/layout.tsx. Keys must match the var() names in globals.css.
 export const THEME_CSS_VARIABLES = {
   '--temple-bg': THEME_COLORS.bg,
+  '--temple-cave-wall': THEME_COLORS.caveWall,
+  '--temple-floor': THEME_COLORS.floor,
   '--temple-stone': THEME_COLORS.stone,
   '--temple-stone-light': THEME_COLORS.stoneLight,
   '--temple-torch': THEME_COLORS.torch,
@@ -30,4 +88,16 @@ export const THEME_CSS_VARIABLES = {
   '--temple-yes': THEME_COLORS.yes,
   '--temple-no': THEME_COLORS.no,
   '--temple-mixed': THEME_COLORS.mixed,
+  '--temple-divided': THEME_COLORS.divided,
+  '--temple-flicker-duration': `${MOTION.flickerMs}ms`,
+  '--temple-ponder-duration': `${MOTION.ponderMs}ms`,
+  '--temple-shake-duration': `${MOTION.shakeMs}ms`,
+  '--temple-caret-duration': `${MOTION.caretMs}ms`,
+  '--temple-frame-border': `${EFFECT_SIZES.frameBorderPx}px`,
+  '--temple-frame-trim': `${EFFECT_SIZES.frameTrimPx}px`,
+  '--temple-glow-radius': `${EFFECT_SIZES.glowPx}px`,
+  '--temple-ponder-lift': `${EFFECT_SIZES.ponderLiftPx}px`,
+  '--temple-shake-distance': `${EFFECT_SIZES.shakePx}px`,
+  '--temple-scene-aspect': SCENE_LAYOUT.aspectRatio,
+  '--temple-zot-y': `${SCENE_LAYOUT.zotBottomPct}%`,
 } as const;

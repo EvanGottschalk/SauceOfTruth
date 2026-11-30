@@ -1,14 +1,14 @@
-import { TEMPLE_TEXT } from '@config/ui_text';
+import { ORACLES } from '@config/oracles';
+import { Temple } from '@/components/temple/Temple';
+import type { Seat } from '@/lib/temple/seats';
 
-// Phase 0 placeholder for the Temple. The real scene is built in Phase 4.
+// The Temple, the only V1 page. A Server Component: it picks the seated oracles' public fields
+// (id, name, color) so the rest of config/oracles.ts never reaches the browser.
 export default function TemplePage() {
-  return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-16 text-center">
-      <h1 className="font-display text-xl leading-relaxed text-temple-gold sm:text-3xl">
-        {TEMPLE_TEXT.title}
-      </h1>
-      <p className="text-lg text-temple-text sm:text-xl">{TEMPLE_TEXT.tagline}</p>
-      <p className="max-w-md text-base text-temple-text-dim">{TEMPLE_TEXT.underConstruction}</p>
-    </main>
-  );
+  const seats: Seat[] = ORACLES.filter((o) => o.enabled).map(({ id, displayName, color }) => ({
+    id,
+    displayName,
+    color,
+  }));
+  return <Temple seats={seats} />;
 }

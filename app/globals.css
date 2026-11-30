@@ -17,6 +17,7 @@
   --color-temple-yes: var(--temple-yes);
   --color-temple-no: var(--temple-no);
   --color-temple-mixed: var(--temple-mixed);
+  --color-temple-divided: var(--temple-divided);
   --font-display: var(--font-pixel-display);
   --font-body: var(--font-pixel-body);
 }
@@ -25,4 +26,152 @@ body {
   background: var(--temple-bg);
   color: var(--temple-text);
   font-family: var(--font-pixel-body), sans-serif;
+}
+
+/* A visible focus ring on everything that can take keyboard focus. */
+:focus-visible {
+  outline: var(--temple-frame-trim) solid var(--temple-torch-glow);
+  outline-offset: var(--temple-frame-trim);
+}
+textarea:focus-visible {
+  outline-offset: 0;
+}
+
+/* ── The cave ─────────────────────────────────────────────────────────────────────────── */
+
+/* Torchlight pools on a dark wall, a floor line, and a faint stone-block pattern. */
+.temple-cave {
+  background:
+    radial-gradient(
+      ellipse at 50% 85%,
+      color-mix(in srgb, var(--temple-torch) 22%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 6% 25%,
+      color-mix(in srgb, var(--temple-torch) 18%, transparent),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 94% 25%,
+      color-mix(in srgb, var(--temple-torch) 18%, transparent),
+      transparent 30%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 31px,
+      color-mix(in srgb, var(--temple-bg) 55%, transparent) 31px 32px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 63px,
+      color-mix(in srgb, var(--temple-bg) 35%, transparent) 63px 64px
+    ),
+    linear-gradient(
+      to bottom,
+      var(--temple-bg) 0%,
+      var(--temple-cave-wall) 30%,
+      var(--temple-cave-wall) 72%,
+      var(--temple-floor) 72%,
+      var(--temple-bg) 100%
+    );
+  border: var(--temple-frame-border) solid var(--temple-stone);
+}
+
+/* Framed stone panels with a gold inner trim (dialogue box, answer panel, drawer). */
+.pixel-frame {
+  border: var(--temple-frame-border) solid var(--temple-stone-light);
+  box-shadow: inset 0 0 0 var(--temple-frame-trim) var(--temple-gold);
+}
+
+/* A chunky pressed-in edge on pixel buttons. */
+.pixel-button {
+  box-shadow: inset calc(-1 * var(--temple-frame-trim)) calc(-1 * var(--temple-frame-trim)) 0
+    color-mix(in srgb, var(--temple-bg) 45%, transparent);
+}
+.pixel-button:active {
+  box-shadow: inset var(--temple-frame-trim) var(--temple-frame-trim) 0
+    color-mix(in srgb, var(--temple-bg) 45%, transparent);
+}
+
+/* ── Glows ────────────────────────────────────────────────────────────────────────────── */
+
+/* A wizard that has spoken glows in its provider's color (--seat-color, set per wizard). */
+.wizard-glow {
+  filter: drop-shadow(0 0 var(--temple-glow-radius) var(--seat-color));
+}
+.zot-glow {
+  filter: drop-shadow(0 0 var(--temple-glow-radius) var(--temple-torch-glow));
+}
+.torch-glow {
+  filter: drop-shadow(0 0 var(--temple-glow-radius) var(--temple-torch));
+}
+
+/* ── Animation (only when the user hasn't asked for reduced motion) ───────────────────── */
+
+@keyframes temple-flicker {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  25% {
+    opacity: 0.8;
+    transform: scaleY(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+  75% {
+    opacity: 0.9;
+    transform: scaleY(0.95);
+  }
+}
+
+@keyframes temple-ponder {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-1 * var(--temple-ponder-lift)));
+  }
+}
+
+@keyframes temple-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(calc(-1 * var(--temple-shake-distance)));
+  }
+  75% {
+    transform: translateX(var(--temple-shake-distance));
+  }
+}
+
+@keyframes temple-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* steps() keeps the motion choppy, like an old sprite animation */
+  .anim-flicker {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: temple-flicker var(--temple-flicker-duration) steps(4) infinite;
+  }
+  .anim-ponder {
+    animation: temple-ponder var(--temple-ponder-duration) steps(2) infinite;
+  }
+  .anim-shake {
+    animation: temple-shake var(--temple-shake-duration) steps(4) 2;
+  }
+  .anim-caret {
+    animation: temple-caret var(--temple-caret-duration) steps(1) infinite;
+  }
 }

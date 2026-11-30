@@ -1,9 +1,144 @@
-import { expect, test } from '@playwright/test';
-import { TEMPLE_TEXT } from '../../config/ui_text';
+// The Temple, end to end, on desktop and mobile (playwright.config.ts projects). /api/ask is
+// mocked with a saved council stream, so no provider is called and no API key is needed.
+// The real route is covered by unit tests (tests/unit/ask) and the live curl run in Features/3.
+import { expect, test, type Page } from '@playwright/test';
+import { ASK_ROUTE, JSON_HEADERS, SSE_EVENTS, SSE_HEADERS } from '../../config/api';
+import { QUESTION_LIMITS } from '../../config/limits';
 import { SITE_TITLE } from '../../config/site_metadata';
+import {
+  ASK_ERROR_TEXT,
+  DIALOGUE_TEXT,
+  HISTORY_TEXT,
+  METER_TEXT,
+  SECTION_TEXT,
+  TEMPLE_TEXT,
+  WIZARD_TEXT,
+} from '../../config/ui_text';
+import { encodeSSE } from '../../lib/ask/sse';
+import { YES_NO_FIXTURE } from '../fixtures/zot';
+
+const ZOT = {
+  verdict: 'The council leans toward no: raw dough carries some risk.',
+  summary: 'Four said no; one said it depends on the dough.',
+  reasoning: 'Raw flour and eggs were the shared concern.',
+};
+const TALLY = { kind: 'binary', yes: 0, no: 4, mixed: 1, failed: 1 } as const;
+
+// The same event order the real route sends (see Features/3 - The Ask Route.md).
+function councilStream(): string {
+  const outcomes = YES_NO_FIXTURE.outcomes.map((o) =>
+    o.ok
+      ? {
+          oracleId: o.oracleId,
+          ok: true,
+          stance: o.stance,
+          answer: o.answer,
+          confidence: o.confidence,
+          latencyMs: o.latencyMs,
+        }
+      : { oracleId: o.oracleId, ok: false, reason: o.reason, latencyMs: o.latencyMs },
+  );
+  return [
+    encodeSSE(SSE_EVENTS.oracleStart, { oracleIds: outcomes.map((o) => o.oracleId) }),
+    ...outcomes.map((o) => encodeSSE(o.ok ? SSE_EVENTS.oracleResult : SSE_EVENTS.oracleError, o)),
+    encodeSSE(SSE_EVENTS.zotResult, { tally: TALLY, zot: ZOT }),
+    encodeSSE(SSE_EVENTS.done, {}),
+  ].join('');
+}
+
+async function askQuestion(page: Page, question: string) {
+  await page.getByLabel(DIALOGUE_TEXT.questionLabel).fill(question);
+  await page.getByRole('button', { name: DIALOGUE_TEXT.ask }).click();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // The verdict appears at once
+});
 
 test('the Temple page loads with its title', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(SITE_TITLE);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEMPLE_TEXT.title);
+});
+
+test('a question goes to the council and Zot answers', async ({ page }) => {
+  let sentBody: unknown;
+  await page.route(ASK_ROUTE, async (route) => {
+    sentBody = route.request().postDataJSON();
+    await route.fulfill({ status: 200, headers: SSE_HEADERS, body: councilStream() });
+  });
+  await page.goto('/');
+  await askQuestion(page, YES_NO_FIXTURE.question);
+
+  // Zot's verdict and the count
+  await expect(page.getByTestId('zot-verdict')).toHaveText(ZOT.verdict);
+  expect(sentBody).toEqual({ question: YES_NO_FIXTURE.question });
+  await expect(
+    page.getByTestId('consensus-meter').getByText(METER_TEXT.binaryHeadline(0, 4)),
+  ).toBeVisible();
+
+  // Zot's Reasoning starts collapsed
+  const reasoning = page.getByRole('button', { name: SECTION_TEXT.reasoning });
+  await expect(reasoning).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByText(ZOT.summary)).toBeHidden();
+  await reasoning.click();
+  await expect(reasoning).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText(ZOT.summary)).toBeVisible();
+
+  // Choosing a wizard opens its words in The Council's Words
+  const council = page.getByRole('list', { name: WIZARD_TEXT.councilLabel });
+  const councilWords = page.getByRole('button', { name: SECTION_TEXT.councilWords });
+  const wizard = (name: string, status: string) =>
+    council.getByRole('button', { name: WIZARD_TEXT.label(name, status) });
+  const grok = YES_NO_FIXTURE.outcomes.find((o) => o.oracleId === 'grok');
+  await expect(councilWords).toHaveAttribute('aria-expanded', 'false');
+  await wizard('Grok', WIZARD_TEXT.status.answered).click();
+  await expect(councilWords).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText(grok?.ok ? grok.answer : 'missing fixture')).toBeVisible();
+  await expect(wizard('Perplexity', WIZARD_TEXT.status.silent)).toHaveAttribute(
+    'data-status',
+    'silent',
+  );
+
+  // The question is saved to Past Prophecies, and reopens from there
+  await page.getByRole('button', { name: DIALOGUE_TEXT.askAnother }).click();
+  await expect(page.getByLabel(DIALOGUE_TEXT.questionLabel)).toBeFocused();
+  await page.getByRole('button', { name: TEMPLE_TEXT.pastPropheciesButton(1) }).click();
+  const drawer = page.getByRole('dialog', { name: HISTORY_TEXT.title });
+  await expect(drawer).toBeVisible();
+  await drawer.getByText(YES_NO_FIXTURE.question).click();
+  await expect(drawer).toBeHidden();
+  await expect(page.getByTestId('zot-verdict')).toHaveText(ZOT.verdict);
+  await expect(page.getByText(DIALOGUE_TEXT.restored)).toBeVisible();
+});
+
+test('a rate-limited question shows Zot’s message and a retry', async ({ page }) => {
+  const message = ASK_ERROR_TEXT.rateLimited(30);
+  await page.route(ASK_ROUTE, (route) =>
+    route.fulfill({
+      status: 429,
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ error: { code: 'rate_limited', message } }),
+    }),
+  );
+  await page.goto('/');
+  await askQuestion(page, 'Is the moon made of cheese?');
+  await expect(page.getByText(message, { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: DIALOGUE_TEXT.tryAgain })).toBeVisible();
+  await page.getByRole('button', { name: DIALOGUE_TEXT.changeQuestion }).click();
+  await expect(page.getByLabel(DIALOGUE_TEXT.questionLabel)).toHaveValue(
+    'Is the moon made of cheese?',
+  );
+});
+
+test('a too-short question is caught before anything is sent', async ({ page }) => {
+  let called = false;
+  await page.route(ASK_ROUTE, (route) => {
+    called = true;
+    return route.abort();
+  });
+  await page.goto('/');
+  await askQuestion(page, 'a');
+  await expect(page.getByText(ASK_ERROR_TEXT.tooShort(QUESTION_LIMITS.minChars))).toBeVisible();
+  expect(called).toBe(false);
 });
