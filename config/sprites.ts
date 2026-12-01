@@ -17,6 +17,11 @@ export interface SpriteLayer {
 
 export const TRANSPARENT_PIXEL = '.';
 
+// Built-in size of a sprite on the page, in screen pixels per art pixel. CSS classes normally set
+// the real size; this only applies if they're missing, so a sprite can never stretch to fill
+// its container.
+export const SPRITE_FALLBACK_SCALE = 4;
+
 // Shared pixel colors.
 const OUTLINE = '#05040a';
 const SKIN = '#e2b48c';

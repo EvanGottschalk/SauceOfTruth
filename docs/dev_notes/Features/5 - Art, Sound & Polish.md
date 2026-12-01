@@ -74,6 +74,9 @@ The finishing layer on the Temple:
 - **Generated images are static.** They're prerendered at build time, and the link-preview text uses `next/og`'s built-in font. The pixel font would need its font file bundled, which can wait.
 - **`SITE_URL` is still `http://localhost:3000`** (a TODO in `config/site_metadata.ts`). The link-preview URL, robots.txt and sitemap.xml all use it, so set the real domain before launch (Phase 6).
 - **The error pages** receive `error: unknown` and `retry()`, which is the Next 16 API, not the older `reset`.
+- **Fallback sprite size (fixed 2026-11-30):** every `PixelSprite` carries a built-in `width` attribute of `SPRITE_FALLBACK_SCALE` (4) screen pixels per art pixel. CSS classes normally override it.
+  - Without it, a sprite whose size classes were missing filled its whole container. A dev server still serving its pre-Phase-5 stylesheet drew the pillar sprite across the scene as large gold and gray rectangles.
+  - If the scene ever looks wrong after an update, restart `yarn dev` and hard-refresh the browser.
 
 ## Verifying
 ```bash

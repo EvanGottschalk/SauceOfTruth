@@ -3,7 +3,7 @@ import type { OracleFailureReason, Stance } from '@/lib/oracles/types';
 
 export const TEMPLE_TEXT = {
   title: 'The Sauce of Truth', // Main heading (components/temple/TempleHeader.tsx)
-  tagline: 'Where the wise gather to share their wisdom.', // Line beneath the title
+  tagline: 'Ask seven LLMs at once. Get one answer.', // Line beneath the title
   // Header button that opens the history drawer, with the number saved
   pastPropheciesButton: (n: number) => (n > 0 ? `Past Prophecies (${n})` : 'Past Prophecies'),
   sceneLabel: 'The temple, where Zot and the council of wizards gather', // Scene landmark

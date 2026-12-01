@@ -1,6 +1,6 @@
 // Renders a character-grid sprite (config/sprites.ts) as crisp SVG pixels. Decorative: hidden
 // from screen readers, so give the surrounding element a label when the sprite carries meaning.
-import type { SpriteLayer, SpritePalette } from '@config/sprites';
+import { SPRITE_FALLBACK_SCALE, type SpriteLayer, type SpritePalette } from '@config/sprites';
 import { spriteRuns } from '@/lib/sprites/svg';
 
 export interface PixelLayer extends SpriteLayer {
@@ -19,6 +19,8 @@ export function PixelSprite({ width, height, palette, layers, className }: Pixel
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
+      // A built-in width (the height follows from the viewBox). CSS width classes override it.
+      width={width * SPRITE_FALLBACK_SCALE}
       className={className}
       shapeRendering="crispEdges"
       aria-hidden="true"
