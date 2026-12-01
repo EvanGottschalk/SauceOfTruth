@@ -41,7 +41,7 @@ export const SOUND_EFFECTS: Record<SoundName, readonly SoundNote[]> = {
   ],
   // A wizard stayed silent: a low, soft thud
   silent: [{ freq: NOTE.G3, atMs: 0, durMs: 180, wave: 'triangle', gain: 0.8 }],
-  // Zot speaks: a short fanfare
+  // The Sauce speaks its verdict: a short fanfare
   verdict: [
     { freq: NOTE.C5, atMs: 0, durMs: 90, wave: 'square' },
     { freq: NOTE.E5, atMs: 90, durMs: 90, wave: 'square' },

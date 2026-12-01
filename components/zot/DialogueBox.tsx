@@ -1,6 +1,6 @@
 'use client';
 // The RPG dialogue box. Idle: the question input. Convening: the council's progress.
-// Answered: Zot's verdict, typed out. Error: Zot's explanation, with retry options.
+// Answered: the Sauce's verdict, typed out. Error: the Sauce's explanation, with retry options.
 // Screen readers get each new line at once through the aria-live region.
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { QUESTION_LIMITS } from '@config/limits';
@@ -145,7 +145,7 @@ export function DialogueBox({
           {state.phase === 'answered' && state.result && (
             <>
               <SpeakerTag />
-              <p className="text-xl leading-relaxed" data-testid="zot-verdict">
+              <p className="text-xl leading-relaxed" data-testid="sauce-verdict">
                 <Typewriter
                   key={state.result.zot.verdict}
                   text={state.result.zot.verdict}

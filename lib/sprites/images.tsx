@@ -3,14 +3,10 @@
 // styles, with every value coming from config.
 import { OG_IMAGE, ICON_FILL, SITE_NAME } from '@config/site_metadata';
 import {
-  ALTAR_LAYERS,
-  ALTAR_PALETTE,
-  ALTAR_SIZE,
+  CAULDRON_ICON,
   FIGURE_SIZE,
+  GOLDEN_CAULDRON_PALETTE,
   WIZARD_STILL_LAYERS,
-  ZOT_PALETTE,
-  ZOT_PORTRAIT,
-  ZOT_STILL_LAYERS,
   wizardPalette,
   type SpriteLayer,
   type SpritePalette,
@@ -38,9 +34,22 @@ function Sprite(props: {
   );
 }
 
-// Zot's portrait centered on the cave color, scaled by whole pixels so it stays crisp.
-export function PortraitIcon({ size }: { size: number }) {
-  const scale = Math.max(1, Math.floor((size * ICON_FILL) / ZOT_PORTRAIT.width));
+function GoldenCauldron({ scale }: { scale: number }) {
+  return (
+    <Sprite
+      width={CAULDRON_ICON.width}
+      height={CAULDRON_ICON.height}
+      palette={GOLDEN_CAULDRON_PALETTE}
+      layers={CAULDRON_ICON.layers}
+      scale={scale}
+    />
+  );
+}
+
+// The cauldron of golden sauce centered on the cave color, scaled by whole pixels so it
+// stays crisp.
+export function CauldronIcon({ size }: { size: number }) {
+  const scale = Math.max(1, Math.floor((size * ICON_FILL) / CAULDRON_ICON.width));
   return (
     <div
       style={{
@@ -52,20 +61,16 @@ export function PortraitIcon({ size }: { size: number }) {
         background: THEME_COLORS.bg,
       }}
     >
-      <Sprite
-        width={ZOT_PORTRAIT.width}
-        height={ZOT_PORTRAIT.height}
-        palette={ZOT_PALETTE}
-        layers={ZOT_PORTRAIT.layers}
-        scale={scale}
-      />
+      <GoldenCauldron scale={scale} />
     </div>
   );
 }
 
-// The link-preview card: title, tagline, and Zot at his altar between the council's wizards.
+// The link-preview card: title, tagline, and the cauldron between the council's wizards.
+// With an odd number of wizards, the middle one stands behind the cauldron.
 export function TempleCard({ wizardColors }: { wizardColors: readonly string[] }) {
-  const half = Math.ceil(wizardColors.length / 2);
+  const sideCount = Math.floor(wizardColors.length / 2);
+  const middle = wizardColors.length % 2 === 1 ? wizardColors[sideCount] : undefined;
   const wizard = (color: string, i: number) => (
     <Sprite
       key={i}
@@ -114,35 +119,21 @@ export function TempleCard({ wizardColors }: { wizardColors: readonly string[] }
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: OG_IMAGE.figureGapPx }}>
-        {wizardColors.slice(0, half).map(wizard)}
+        {wizardColors.slice(0, sideCount).map(wizard)}
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            margin: `0 ${OG_IMAGE.zotMarginPx}px`,
+            margin: `0 ${OG_IMAGE.cauldronMarginPx}px`,
           }}
         >
-          <Sprite
-            width={FIGURE_SIZE.width}
-            height={FIGURE_SIZE.height}
-            palette={ZOT_PALETTE}
-            layers={ZOT_STILL_LAYERS}
-            scale={OG_IMAGE.zotScale}
-          />
-          <div
-            style={{ display: 'flex', marginTop: -OG_IMAGE.altarOverlapRows * OG_IMAGE.zotScale }}
-          >
-            <Sprite
-              width={ALTAR_SIZE.width}
-              height={ALTAR_SIZE.height}
-              palette={ALTAR_PALETTE}
-              layers={ALTAR_LAYERS}
-              scale={OG_IMAGE.zotScale}
-            />
-          </div>
+          {middle && wizard(middle, sideCount)}
+          <GoldenCauldron scale={OG_IMAGE.cauldronScale} />
         </div>
-        {wizardColors.slice(half).map((c, i) => wizard(c, i + half))}
+        {wizardColors
+          .slice(wizardColors.length - sideCount)
+          .map((c, i) => wizard(c, i + wizardColors.length - sideCount))}
       </div>
     </div>
   );

@@ -1,0 +1,114 @@
+# 7 - The Sauce, Copilot & Header
+
+**Status:** Built on 2026-11-30 (`Plans/2 - The Cauldron, Copilot & Header.md`).
+- Verified by 125 unit tests and 18 Playwright runs (9 tests × desktop and mobile).
+- Screenshots were checked for every sauce color, the link preview and the 404 page.
+
+## What It Is
+Three changes to the Temple:
+1. **The Sauce of Truth replaces Zot.** A cauldron of bubbling sauce sits on a fire at the center of the council. The sauce itself speaks the verdict. It has no face or mouth; it's magic. Its color shows the council's answer at a glance.
+2. **Copilot is the seventh wizard** on the council.
+3. **A new top-right corner:** a sound icon, **Sign Up** and **Log In**.
+
+## How It Works for Users
+
+### The cauldron
+- **Animation:**
+  - The fire cycles through three frames.
+  - Glints shimmer on the sauce.
+  - Three bubbles rise, swell and pop out of step.
+  - Wisps of steam drift up and fade.
+  - The motion is choppy on purpose, like an old sprite sheet.
+  - Under `prefers-reduced-motion`, it all holds still on one frame.
+- **Moods:**
+  | When | The sauce |
+  |---|---|
+  | Waiting for a question | Simmers gently, in molten gold |
+  | The council convenes | Comes to a rolling boil (bubbles pop more than twice as fast), and its glow brightens |
+  | It speaks its verdict | Turns the answer's color, with a stronger glow |
+  | Something goes wrong | Rattles (a short shake) and stays gold |
+- **Colors:**
+  - The sauce eases into a new color over about 1.4s.
+  - It returns to gold for the next question.
+  - A reopened Past Prophecy shows that answer's color.
+  | Council | Color |
+  |---|---|
+  | No answer yet, or an error | Molten gold |
+  | Leans yes | Green: pale, then green, then brilliant as the majority grows |
+  | Leans no | Red: pale, then red, then blazing as the majority grows |
+  | Unclear (close to even, mostly "it depends", or an open question without a clear favorite) | Orange |
+- **The dialogue box** names the speaker **The Sauce**. Every line Zot used to say is now the Sauce's: the verdict, "the council is silent", and the errors. The collapsed section is now **The Sauce's Reasoning**.
+- **Screen readers** hear the cauldron described with its color, for example "The Sauce of Truth glows brilliant green as it speaks."
+- **About the Temple** explains what the colors mean.
+- **Elsewhere:** the cauldron of golden sauce is also on the 404 and error pages, the app icons and the link-preview image. In the link preview, the seventh wizard stands behind the cauldron.
+
+### Copilot
+- A purple wizard labeled **Copilot** joins the arc. On mobile the council is three per row, with Copilot centered on the last row.
+- Microsoft has no public Copilot chat API, so Copilot's seat is answered through **Azure OpenAI**, Microsoft's hosting of the models behind Copilot.
+- Until its Azure keys are set, the backup model (Claude) answers in Copilot's seat, like any other seat without a key. Visitors see no difference.
+
+### The top-right corner
+- Left to right: the **sound icon**, **Sign Up**, then **Log In**.
+- **Sound icon:**
+  - A pixel speaker with sound waves. While sound is off (the default), a red slash is drawn through it.
+  - Hovering shows "Sound is on" or "Sound is off". Screen readers hear "Sound" and whether it's pressed.
+  - The choice is remembered in this browser, as before.
+  - The old "Sound: On / Off" text button is gone.
+- **Sign Up / Log In:** accounts don't exist yet, so each opens a small "coming soon" notice. It says that anyone may still ask and that Past Prophecies stay in the browser. Escape, Close or a click outside closes it.
+- **About** and **Past Prophecies** are still beside the title.
+
+## Technical Description
+
+### Files
+| File | Role |
+|---|---|
+| `config/sauce.ts` | `SAUCE_SHADES` (gold, unclear, and yes/no × slight/strong/overwhelming; each is five colors: deep, surface, shine, bubble, foam), `SAUCE_LEAN_THRESHOLDS`, `SAUCE_MOTION`, `SAUCE_EFFECTS` |
+| `config/sprites.ts` | The cauldron is a 32 × 32 canvas: `CAULDRON_POT_LAYER`, `CAULDRON_LOGS_LAYER`, 3 `CAULDRON_FIRE_FRAMES`, 2 `CAULDRON_SHIMMER_FRAMES`, 3 `CAULDRON_BUBBLES` × 3 frames, `CAULDRON_STEAM`. `cauldronPalette(shade)` maps the sauce's pixels to the shade. Also `CAULDRON_STILL_LAYERS` / `CAULDRON_ICON` (images), `SPEAKER_*` (the sound icon) and `WIZARD_POSE`. Zot's sprites and the altar are removed. |
+| `lib/temple/sauce.ts` | `councilLean(tally)`, `sauceLook(tally)` → `{tone, strength}`, `sauceLookOf(state)`, `sauceShade(look)`. Pure and unit-tested. |
+| `lib/temple/askState.ts` | `sauceMood(state)` (was `zotMood`) |
+| `components/sauce/Cauldron.tsx` | Builds the layer list once, giving each frame its animation class and delay. Sets `--sauce-color` and `--sauce-glow-radius`, and has `data-mood` / `data-tone` for CSS and tests. |
+| `components/ui/PixelSprite.tsx` | Layers can now carry a `style` (the per-bubble animation delays) |
+| `app/globals.css` | Frame-swap keyframes (`frame-N-of-3/2`, `bubble-*`, `steam-rise`, all with `steps(1)`), `.sauce-glow`, `.sauce-aura`, the rolling boil (`[data-mood='pondering']` shortens `--sauce-bubble-duration`), and the color transition on the cauldron's pixels. Non-first frames are hidden when motion is reduced. |
+| `components/temple/TempleHeader.tsx` | The corner group (`role="group"`, labeled "Sound and account"), with `SoundToggle` inside. Then the title row with About and Past Prophecies. |
+| `components/temple/AccountNotice.tsx` | The Sign Up / Log In "coming soon" modal (the centered `Drawer`) |
+| `config/ui_text.ts` | `SAUCE_TEXT` (color names, mood descriptions), `ACCOUNT_TEXT`, new `TEMPLE_TEXT` keys, `ABOUT_TEXT.sauceColors`; every "Zot" in the copy is now the Sauce |
+| `config/zot.ts` | The judge's persona in both prompts, and the fallback and no-quorum lines, are now the Sauce |
+| `config/oracles.ts` | Copilot enabled. The new `baseURLEnv` field reads a per-account base URL from env. |
+| `lib/oracles/council.ts` | Resolves `baseURLEnv`. A missing URL counts as `not_configured`, so backups answer. |
+| `config/costs.ts` | Price for `gpt-5.4` (Copilot's model) |
+| `lib/sprites/images.tsx`, `app/icon.tsx`, `app/apple-icon.tsx` | `CauldronIcon` (was `PortraitIcon`), and a `TempleCard` with the cauldron |
+| `tests/unit/temple/sauce.test.ts` | Colors and thresholds, the art staying on its canvas, every pixel being in the palette, the seven seats, and every seated model being priced |
+| `tests/e2e/temple.spec.ts` | The sauce goes from gold to red on a "no" verdict; the corner's order, position and coming-soon notices; seven wizards including Copilot |
+
+### How the color is chosen
+- **Lean** = (yes − no) ÷ wizards who answered. Mixed answers count in the total, which softens the lean.
+  | Lean | Result |
+  |---|---|
+  | Less than 0.2 either way | Unclear (orange) |
+  | 0.2 to under 0.5 | Slight |
+  | 0.5 to under 0.85 | Strong |
+  | 0.85 and up | Overwhelming |
+- **Examples with seven wizards:** 4–3 is orange; 5–2 is pale green; 6–1 is green; 7–0 is brilliant green.
+- **Open questions:** the most popular answer counts as yes. A tie, a favorite that's less than half, or a lean under 0.2 is orange. It never turns red, because "alternatives" aren't a "no".
+- **Silent wizards** don't count.
+
+### Copilot setup (needed before Copilot answers as itself)
+1. In Azure AI Foundry (https://ai.azure.com/), create an Azure OpenAI resource.
+2. Deploy **gpt-5.4** with the deployment name **`gpt-5.4`**. The name must match `model` in `config/oracles.ts`.
+3. Set these in `.env.local` (and in Vercel):
+   - `AZURE_OPENAI_API_KEY`: the resource's key.
+   - `AZURE_OPENAI_BASE_URL`: the v1 endpoint, `https://YOUR-RESOURCE-NAME.openai.azure.com/openai/v1/`.
+4. Run `yarn council --models` and ask a test question. The server log should show no backup for `copilot`.
+
+### Kept on purpose
+- **The judge keeps its name in code:** `lib/zot/`, `config/zot.ts`, `ZotVerdict`, and the SSE event `zot_result`. Renaming them would change the API contract and break saved Past Prophecies, for no visible gain.
+- **The `components/zot/` folder** (the dialogue box, meter, reasoning and typewriter) keeps its name. Moving files would need shell commands.
+- **The sound effects are unchanged.** The verdict fanfare now plays for the Sauce.
+
+## Verifying
+```bash
+yarn test && yarn test:e2e
+yarn dev   # ask a question; the sauce boils, then turns green / red / orange
+```
+- Open `/opengraph-image`, `/icon/large` and `/no-such-chamber` to see the cauldron in the generated images and on the 404 page.
+- Turn on your OS's "reduce motion" setting: the cauldron should hold still.

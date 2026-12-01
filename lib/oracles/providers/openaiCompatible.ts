@@ -1,5 +1,5 @@
 // Oracles that speak the OpenAI Chat Completions API: OpenAI (ChatGPT), xAI (Grok),
-// DeepSeek and Perplexity. Only the base URL, key, and JSON mode differ.
+// DeepSeek, Perplexity and Azure OpenAI (Copilot). Only the base URL, key, and JSON mode differ.
 import OpenAI from 'openai';
 import { PROVIDER_PROTOCOL, type OracleBackupConfig } from '@config/oracles';
 import type { UsageMeter } from '@/lib/usage/meter';

@@ -7,6 +7,7 @@ import { QUESTION_LIMITS } from '../../config/limits';
 import { NOT_FOUND_TEXT, SITE_TITLE } from '../../config/site_metadata';
 import {
   ABOUT_TEXT,
+  ACCOUNT_TEXT,
   ASK_ERROR_TEXT,
   DIALOGUE_TEXT,
   HISTORY_TEXT,
@@ -62,23 +63,29 @@ test('the Temple page loads with its title', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEMPLE_TEXT.title);
 });
 
-test('a question goes to the council and Zot answers', async ({ page }) => {
+test('a question goes to the council and the Sauce answers', async ({ page }) => {
   let sentBody: unknown;
   await page.route(ASK_ROUTE, async (route) => {
     sentBody = route.request().postDataJSON();
     await route.fulfill({ status: 200, headers: SSE_HEADERS, body: councilStream() });
   });
   await page.goto('/');
+  const cauldron = page.getByTestId('cauldron');
+  await expect(cauldron).toHaveAttribute('data-tone', 'gold'); // Molten gold by default
   await askQuestion(page, YES_NO_FIXTURE.question);
 
-  // Zot's verdict and the count
-  await expect(page.getByTestId('zot-verdict')).toHaveText(ZOT.verdict);
+  // The Sauce's verdict and the count
+  await expect(page.getByTestId('sauce-verdict')).toHaveText(ZOT.verdict);
   expect(sentBody).toEqual({ question: YES_NO_FIXTURE.question });
   await expect(
     page.getByTestId('consensus-meter').getByText(METER_TEXT.binaryHeadline(0, 4)),
   ).toBeVisible();
 
-  // Zot's Reasoning starts collapsed
+  // Four of five say no, so the sauce turns red
+  await expect(cauldron).toHaveAttribute('data-tone', 'no');
+  await expect(cauldron).toHaveAttribute('data-mood', 'speaking');
+
+  // The Sauce's Reasoning starts collapsed
   const reasoning = page.getByRole('button', { name: SECTION_TEXT.reasoning });
   await expect(reasoning).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByText(ZOT.summary)).toBeHidden();
@@ -109,11 +116,11 @@ test('a question goes to the council and Zot answers', async ({ page }) => {
   await expect(drawer).toBeVisible();
   await drawer.getByText(YES_NO_FIXTURE.question).click();
   await expect(drawer).toBeHidden();
-  await expect(page.getByTestId('zot-verdict')).toHaveText(ZOT.verdict);
+  await expect(page.getByTestId('sauce-verdict')).toHaveText(ZOT.verdict);
   await expect(page.getByText(DIALOGUE_TEXT.restored)).toBeVisible();
 });
 
-test('a rate-limited question shows Zot’s message and a retry', async ({ page }) => {
+test('a rate-limited question shows the Sauce’s message and a retry', async ({ page }) => {
   const message = ASK_ERROR_TEXT.rateLimited(30);
   await page.route(ASK_ROUTE, (route) =>
     route.fulfill({
@@ -144,15 +151,48 @@ test('About the Temple opens, explains the count, and closes with Escape', async
 
 test('sound starts off, and the choice is remembered', async ({ page }) => {
   await page.goto('/');
-  const sound = page.getByRole('button', { name: TEMPLE_TEXT.soundLabel });
+  const corner = page.getByRole('group', { name: TEMPLE_TEXT.accountBarLabel });
+  const sound = corner.getByRole('button', { name: TEMPLE_TEXT.soundLabel });
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await expect(sound).toHaveAttribute('title', TEMPLE_TEXT.soundTooltip(false));
   await sound.click();
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
-  await expect(page.getByRole('button', { name: TEMPLE_TEXT.soundLabel })).toHaveAttribute(
+  await expect(corner.getByRole('button', { name: TEMPLE_TEXT.soundLabel })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
+});
+
+test('the top-right corner holds Sound, Sign Up and Log In, in that order', async ({ page }) => {
+  await page.goto('/');
+  const corner = page.getByRole('group', { name: TEMPLE_TEXT.accountBarLabel });
+  await expect(corner.getByRole('button')).toHaveText(['', TEMPLE_TEXT.signUp, TEMPLE_TEXT.logIn]);
+
+  // The corner sits at the top right of the page
+  const box = await corner.boundingBox();
+  const viewport = page.viewportSize();
+  expect(box && viewport && box.x + box.width > viewport.width * 0.8).toBe(true);
+  expect(box && box.y < 60).toBe(true);
+
+  // Until accounts exist, each opens a "coming soon" notice
+  await corner.getByRole('button', { name: TEMPLE_TEXT.logIn }).click();
+  const notice = page.getByRole('dialog', { name: ACCOUNT_TEXT.logInTitle });
+  await expect(notice.getByText(ACCOUNT_TEXT.body)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(notice).toBeHidden();
+  await corner.getByRole('button', { name: TEMPLE_TEXT.signUp }).click();
+  await expect(page.getByRole('dialog', { name: ACCOUNT_TEXT.signUpTitle })).toBeVisible();
+});
+
+test('seven wizards sit around the cauldron, Copilot among them', async ({ page }) => {
+  await page.goto('/');
+  const council = page.getByRole('list', { name: WIZARD_TEXT.councilLabel });
+  await expect(council.getByRole('listitem')).toHaveCount(7);
+  await expect(
+    council.getByRole('button', { name: WIZARD_TEXT.label('Copilot', WIZARD_TEXT.status.idle) }),
+  ).toBeVisible();
+  await expect(page.getByTestId('cauldron')).toBeVisible();
 });
 
 test('an unknown path shows the 404 page with a way back', async ({ page }) => {

@@ -1,7 +1,8 @@
-// A full-page notice in the temple's style, with Zot: used by the 404 and error pages.
+// A full-page notice in the temple's style, with the simmering cauldron of golden sauce: used
+// by the 404 and error pages.
 import type { ReactNode } from 'react';
-import { FIGURE_POSES, FIGURE_SIZE, ZOT_BODY_LAYER, ZOT_PALETTE } from '@config/sprites';
-import { PixelSprite } from '@/components/ui/PixelSprite';
+import { Cauldron } from '@/components/sauce/Cauldron';
+import { GOLDEN_SAUCE } from '@/lib/temple/sauce';
 
 interface TempleNoticeProps {
   heading: string;
@@ -9,19 +10,11 @@ interface TempleNoticeProps {
   children: ReactNode; // The actions (links / buttons)
 }
 
-const POSE = FIGURE_POSES.down;
-
 export function TempleNotice({ heading, body, children }: TempleNoticeProps) {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12">
       <div className="pixel-frame flex max-w-lg flex-col items-center gap-5 bg-temple-stone p-8 text-center">
-        <PixelSprite
-          width={FIGURE_SIZE.width}
-          height={FIGURE_SIZE.height}
-          palette={ZOT_PALETTE}
-          layers={[ZOT_BODY_LAYER, ...POSE.staff, { ...POSE.gem, className: 'anim-twinkle' }]}
-          className="w-20"
-        />
+        <Cauldron mood="idle" look={GOLDEN_SAUCE} />
         <h1 className="font-display text-base leading-relaxed text-temple-gold sm:text-lg">
           {heading}
         </h1>

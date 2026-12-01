@@ -1,7 +1,8 @@
-// App icons: Zot's portrait, generated at build time in each size listed in APP_ICONS.
+// App icons: the cauldron of golden sauce, generated at build time in each size listed in
+// APP_ICONS.
 import { ImageResponse } from 'next/og';
 import { APP_ICONS, ICON_CONTENT_TYPE } from '@config/site_metadata';
-import { PortraitIcon } from '@/lib/sprites/images';
+import { CauldronIcon } from '@/lib/sprites/images';
 
 export function generateImageMetadata() {
   return APP_ICONS.map(({ id, size }) => ({
@@ -14,5 +15,5 @@ export function generateImageMetadata() {
 export default async function Icon({ id }: { id: Promise<string | number> }) {
   const iconId = await id;
   const { size } = APP_ICONS.find((icon) => icon.id === iconId) ?? APP_ICONS[0];
-  return new ImageResponse(<PortraitIcon size={size} />, { width: size, height: size });
+  return new ImageResponse(<CauldronIcon size={size} />, { width: size, height: size });
 }

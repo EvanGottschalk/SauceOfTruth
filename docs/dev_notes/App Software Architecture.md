@@ -64,7 +64,8 @@ The full description is in `Features/2 - Zot's Verdict.md`. Summary:
 
 ## Built So Far (Phase 1 — The Council)
 The full description is in `Features/1 - The Council.md`. Summary:
-- `config/oracles.ts`: the six oracles (plus disabled Copilot), each provider's mid-tier model ID, `COUNCIL_SYSTEM_PROMPT` and protocol constants.
+- `config/oracles.ts`: the seven oracles (Copilot through Azure OpenAI since 2026-11-30), each provider's model ID, `COUNCIL_SYSTEM_PROMPT` and protocol constants.
+- `config/sauce.ts`: the Sauce's colors, color thresholds and animation timings (`Features/7`). The judge is still `config/zot.ts` / `lib/zot/` in code; users meet it as the Sauce.
 - `lib/oracles/`: `types.ts`, `schema.ts` (zod reply schema and tolerant parser), `providers/` (`anthropic.ts`, `gemini.ts`, `openaiCompatible.ts`) and `council.ts` (`askOracle`, `askCouncil`).
 - **Backups:** when an oracle fails, `ORACLE_BACKUPS` and `ORACLE_BACKUP_ORDER` (currently `['anthropic']`) are tried in order. The answer keeps the original oracle's id, so this is backend-only.
 - `scripts/council.ts`: `yarn council "<question>"` and `yarn council --models`.
@@ -120,7 +121,7 @@ app/api/ask/route.ts
    │          └─ certainty guardrail → retry once → templated fallback
    └─ stream zot_result, done
 ```
-Copilot isn't in V1 because Microsoft has no public API. It stays in `config/oracles.ts` with `enabled: false`.
+Microsoft has no public Copilot chat API, so since 2026-11-30 Copilot's seat is answered through Azure OpenAI (`AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_BASE_URL`; the URL is read through the oracle's `baseURLEnv`). Without those keys, the backup answers in its seat.
 
 ## Planned Directory Layout
 

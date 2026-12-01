@@ -1,4 +1,4 @@
-// The link-preview image (Open Graph; X/Twitter falls back to it): Zot and the council.
+// The link-preview image (Open Graph; X/Twitter falls back to it): the cauldron and the council.
 import { ImageResponse } from 'next/og';
 import { ORACLES } from '@config/oracles';
 import { OG_IMAGE } from '@config/site_metadata';

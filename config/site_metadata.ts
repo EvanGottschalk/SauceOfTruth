@@ -18,7 +18,7 @@ export const SITE_TITLE_TEMPLATE = `%s | ${SITE_NAME}`;
 
 // One-to-two sentence pitch for search results and link previews (~150–160 characters).
 export const SITE_DESCRIPTION =
-  'Ask one question, hear from many AI minds. Zot polls a council of LLMs and tells you where they agree — and where they don’t.';
+  'Ask one question, hear from many AI minds. The Sauce of Truth polls a council of LLMs and tells you where they agree — and where they don’t.';
 
 // Default OpenGraph locale.
 export const SITE_LOCALE = 'en_US';
@@ -35,26 +35,27 @@ export const SITE_COLOR_SCHEME: 'dark' | 'light' | 'normal' | 'dark light' | 'li
 // The Temple's path (links back from the 404 and error pages; the sitemap's only entry).
 export const HOME_PATH = '/';
 
-// Link-preview image (app/opengraph-image.tsx): Zot and the council, drawn from the sprites.
+// Link-preview image (app/opengraph-image.tsx): the cauldron and the council, drawn from the
+// sprites. With an odd number of wizards, the middle one stands behind the cauldron.
 export const OG_IMAGE = {
-  alt: 'Zot the wizard at his altar, with the council of AI wizards on either side',
+  alt: 'A cauldron of golden sauce bubbling on a fire, with the council of AI wizards around it',
   size: { width: 1200, height: 630 },
   contentType: 'image/png',
-  zotScale: 12, // Pixel size of Zot's sprite in the image
-  wizardScale: 7, // Pixel size of each council wizard
+  cauldronScale: 8, // Pixel size of the cauldron sprite in the image
+  wizardScale: 6, // Pixel size of each council wizard
   titleSize: 64, // Font size of the title, in px
   taglineSize: 30,
   titleSpacing: 2, // Letter spacing of the title, in px
   paddingPx: 48, // Space inside the frame
   framePx: 12, // Stone border around the card
   textGapPx: 12, // Between title and tagline
-  figureGapPx: 20, // Between neighboring wizards
-  zotMarginPx: 24, // Extra space on each side of Zot
-  altarOverlapRows: 7, // How many of Zot's pixel rows the altar covers (bottoms line up)
-  torchGlowAlpha: '44', // Hex alpha of the torchlight pool behind Zot
+  figureGapPx: 16, // Between neighboring wizards
+  cauldronMarginPx: 24, // Extra space on each side of the cauldron
+  torchGlowAlpha: '44', // Hex alpha of the golden glow behind the cauldron
 } as const;
 
-// App icons (app/icon.tsx, app/apple-icon.tsx): Zot's portrait on the cave background.
+// App icons (app/icon.tsx, app/apple-icon.tsx): the cauldron of golden sauce on the cave
+// background.
 // Each `id` becomes a URL: /icon/<id>.
 export const APP_ICONS = [
   { id: 'small', size: 32 }, // Browser tab
@@ -62,7 +63,7 @@ export const APP_ICONS = [
   { id: 'large', size: 512 }, // Installed app splash screen
 ] as const;
 export const APPLE_ICON_SIZE = 180;
-export const ICON_FILL = 0.85; // How much of the icon's width the portrait fills
+export const ICON_FILL = 0.85; // How much of the icon's width the cauldron fills
 export const ICON_CONTENT_TYPE = 'image/png';
 
 // PWA manifest (app/manifest.ts).

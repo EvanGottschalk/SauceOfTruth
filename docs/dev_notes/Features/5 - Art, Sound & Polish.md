@@ -1,5 +1,9 @@
 # 5 - Art, Sound & Polish
 
+> **Update (2026-11-30):** see `Features/7 - The Sauce, Copilot & Header.md`.
+> - Zot's sprites (portrait, raised-staff pose, altar) and the magic circle are gone. The cauldron of golden sauce now appears in the icons, the link preview and the 404/error pages (`CauldronIcon` replaces `PortraitIcon`).
+> - The sound toggle is a speaker icon (slashed when off), not "Sound: On/Off".
+
 **Status:** Built (Phase 5) on 2026-11-30.
 - Verified by 98 unit tests and 14 Playwright runs (7 tests × desktop and mobile).
 - The generated images and the new pages were checked against a production build (`next build` + `next start`).

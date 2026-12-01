@@ -1,17 +1,29 @@
 // All user-facing copy for the Temple UI. Components import from here; no strings in components.
 import type { OracleFailureReason, Stance } from '@/lib/oracles/types';
+import type { SauceStrength } from './sauce';
 
 export const TEMPLE_TEXT = {
   title: 'The Sauce of Truth', // Main heading (components/temple/TempleHeader.tsx)
   tagline: 'Ask seven LLMs at once. Get one answer.', // Line beneath the title
   // Header button that opens the history drawer, with the number saved
   pastPropheciesButton: (n: number) => (n > 0 ? `Past Prophecies (${n})` : 'Past Prophecies'),
-  sceneLabel: 'The temple, where Zot and the council of wizards gather', // Scene landmark
+  // Scene landmark
+  sceneLabel: 'The temple, where the council of wizards gathers around the Sauce of Truth',
   answerPanelLabel: 'The council’s answer', // Answer panel landmark
   about: 'About', // Header button that opens "About the Temple"
-  soundLabel: 'Sound', // Accessible name of the sound toggle (its on/off state is aria-pressed)
-  soundOn: 'Sound: On', // Visible text of the sound toggle
-  soundOff: 'Sound: Off',
+  accountBarLabel: 'Sound and account', // The top-right group of buttons
+  soundLabel: 'Sound', // Accessible name of the sound icon button (its on/off state is aria-pressed)
+  soundTooltip: (on: boolean) => (on ? 'Sound is on' : 'Sound is off'), // Hover text
+  signUp: 'Sign Up',
+  logIn: 'Log In',
+} as const;
+
+// Shown by Sign Up and Log In until accounts exist (components/temple/AccountNotice.tsx).
+export const ACCOUNT_TEXT = {
+  signUpTitle: 'Sign Up',
+  logInTitle: 'Log In',
+  body: 'The temple’s ledger isn’t open yet. Accounts are coming soon. Until then, anyone may ask the council, and your Past Prophecies are kept in this browser.',
+  close: 'Close',
 } as const;
 
 // The "About the Temple" modal (components/temple/AboutTemple.tsx).
@@ -19,16 +31,18 @@ export const ABOUT_TEXT = {
   title: 'About the Temple',
   close: 'Close',
   intro:
-    'Ask a question, and Zot, keeper of the temple, puts it to a council of AI models. Each one answers on its own, without seeing the others. Zot then counts how many agree and gives a brief, careful verdict.',
+    'Ask a question, and the Sauce of Truth, bubbling in its cauldron at the heart of the temple, puts it to a council of AI models. Each one answers on its own, without seeing the others. The Sauce then counts how many agree and gives a brief, careful verdict.',
+  sauceColors:
+    'Watch the sauce: it simmers molten gold, turns green when the council leans yes and red when it leans no (deeper as more agree), and orange when the answer is unclear.',
   councilHeading: 'The council',
   councilIntro: 'Each wizard is one AI model, named for the company that makes it:',
   countHeading: 'How the count works',
   countRules: (minQuorum: number) => [
     'Yes-or-no questions: the meter shows how many wizards said yes and how many said no. Mixed answers are shown separately.',
-    'Other questions: Zot groups the answers that mean the same thing. The biggest group is the council’s most popular answer, and every other answer counts as an alternative.',
+    'Other questions: the Sauce groups the answers that mean the same thing. The biggest group is the council’s most popular answer, and every other answer counts as an alternative.',
     'When the biggest groups are the same size, the council is divided.',
     'Wizards that don’t answer in time stay silent and aren’t counted.',
-    `Zot counts with plain arithmetic and never changes the count. If fewer than ${minQuorum} wizards answer, he declines to judge.`,
+    `The Sauce counts with plain arithmetic and never changes the count. If fewer than ${minQuorum} wizards answer, it declines to judge.`,
   ],
   cautionHeading: 'A word of caution',
   caution:
@@ -44,16 +58,16 @@ export const DIALOGUE_TEXT = {
   placeholder: 'Speak thy question, traveler…',
   charCount: (used: number, max: number) => `${used} / ${max}`,
   ask: 'Ask the Council',
-  speaker: 'Zot', // Name tag shown above Zot's lines
+  speaker: 'The Sauce', // Name tag shown above the Sauce's lines
   youAsked: 'You asked:',
   convening: 'The council convenes…',
   progress: (spoken: number, total: number) => `${spoken} of ${total} wizards have spoken.`,
-  judging: 'Zot weighs the council’s words…',
+  judging: 'The Sauce stirs the council’s words together…',
   askAnother: 'Ask another',
   tryAgain: 'Try again',
   changeQuestion: 'Change question',
   restored: 'From your Past Prophecies', // Shown when a saved answer is reopened
-  caret: '▌', // Blinking cursor while Zot's verdict types out
+  caret: '▌', // Blinking cursor while the Sauce's verdict types out
 } as const;
 
 // The client side of /api/ask errors (the server's messages are in ASK_ERROR_TEXT below).
@@ -63,14 +77,29 @@ export const ASK_CLIENT_ERROR_TEXT = {
   incomplete: 'The council’s message was cut short. Please try again.',
 } as const;
 
-// Zot's sprite (components/zot/Zot.tsx). Screen-reader descriptions per mood.
-export const ZOT_TEXT = {
-  name: 'Zot',
-  mood: {
-    idle: 'Zot waits at the altar.',
-    pondering: 'Zot listens to the council.',
-    speaking: 'Zot raises his staff and speaks.',
-    troubled: 'Zot shakes his head.',
+// The cauldron (components/sauce/Cauldron.tsx). Screen-reader descriptions of the sauce.
+type SauceLookName = { tone: 'gold' | 'unclear' } | { tone: 'yes' | 'no'; strength: SauceStrength };
+const SAUCE_COLOR_NAMES = {
+  gold: 'molten gold',
+  unclear: 'a murky orange',
+  yes: { slight: 'pale green', strong: 'green', overwhelming: 'brilliant green' },
+  no: { slight: 'pale red', strong: 'red', overwhelming: 'blazing red' },
+} as const;
+
+export const SAUCE_TEXT = {
+  colorName: (look: SauceLookName): string =>
+    'strength' in look ? SAUCE_COLOR_NAMES[look.tone][look.strength] : SAUCE_COLOR_NAMES[look.tone],
+  describe: (mood: 'idle' | 'pondering' | 'speaking' | 'troubled', color: string): string => {
+    switch (mood) {
+      case 'idle':
+        return `The Sauce of Truth simmers in its cauldron, ${color}.`;
+      case 'pondering':
+        return 'The Sauce of Truth boils as the council speaks.';
+      case 'speaking':
+        return `The Sauce of Truth glows ${color} as it speaks.`;
+      case 'troubled':
+        return 'The Sauce of Truth sputters and hisses.';
+    }
   },
 } as const;
 
@@ -95,6 +124,7 @@ export const WIZARD_TEXT = {
 } as const;
 
 // The consensus meter (components/zot/ConsensusMeter.tsx, built by lib/temple/meter.ts).
+// (components/zot/ holds the verdict's UI pieces; the name predates the Sauce.)
 export const METER_TEXT = {
   heading: 'The Council’s Count',
   yes: 'Yes',
@@ -116,9 +146,9 @@ export const METER_TEXT = {
 
 // The collapsible sections under the verdict.
 export const SECTION_TEXT = {
-  reasoning: 'Zot’s Reasoning',
+  reasoning: 'The Sauce’s Reasoning',
   summaryHeading: 'How the council differed',
-  reasoningHeading: 'How Zot weighed it',
+  reasoningHeading: 'How the Sauce weighed it',
   councilWords: 'The Council’s Words',
 } as const;
 

@@ -82,15 +82,22 @@ async function attemptModel(
 ): Promise<AttemptResult> {
   const env = deps.env ?? process.env;
   const apiKey = env[config.apiKeyEnv];
-  if (!apiKey || !config.model) {
+  // A per-account base URL (Azure) comes from env and takes the place of `baseURL`.
+  const baseURL = config.baseURLEnv ? env[config.baseURLEnv] : config.baseURL;
+  if (!apiKey || !config.model || (config.baseURLEnv && !baseURL)) {
     return {
       ok: false,
       reason: 'not_configured',
-      detail: !apiKey ? `${config.apiKeyEnv} is not set` : 'no model configured',
+      detail: !apiKey
+        ? `${config.apiKeyEnv} is not set`
+        : !config.model
+          ? 'no model configured'
+          : `${config.baseURLEnv} is not set`,
     };
   }
 
-  const caller = (deps.createCaller ?? defaultCallerFactory)(config, apiKey, meter);
+  const resolved = baseURL === config.baseURL ? config : { ...config, baseURL };
+  const caller = (deps.createCaller ?? defaultCallerFactory)(resolved, apiKey, meter);
   let lastParseError = '';
 
   for (let attempt = 0; attempt <= ORACLE_INVALID_OUTPUT_RETRIES; attempt++) {

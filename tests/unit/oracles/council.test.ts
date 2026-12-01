@@ -73,6 +73,25 @@ describe('askOracle', () => {
     expect(caller).not.toHaveBeenCalled();
   });
 
+  it('reads a per-account base URL from env (Azure), and is not configured without it', async () => {
+    const caller = vi.fn<OracleCaller>().mockResolvedValue(reply());
+    const createCaller = vi.fn<NonNullable<CouncilDeps['createCaller']>>(() => caller);
+    const config = oracle({ baseURLEnv: 'TEST_URL' });
+
+    const missing = await askOracle(config, 'Q?', {
+      deps: { createCaller, env: { TEST_KEY: 'k' } },
+    });
+    expect(missing).toMatchObject({ ok: false, reason: 'not_configured' });
+    expect(createCaller).not.toHaveBeenCalled();
+
+    const url = 'https://example-resource.openai.azure.com/openai/v1/';
+    const outcome = await askOracle(config, 'Q?', {
+      deps: { createCaller, env: { TEST_KEY: 'k', TEST_URL: url } },
+    });
+    expect(outcome).toMatchObject({ ok: true, oracleId: 'test' });
+    expect(createCaller.mock.calls[0]![0]).toMatchObject({ baseURL: url });
+  });
+
   it('retries once after invalid output, then succeeds', async () => {
     const caller = vi
       .fn<OracleCaller>()

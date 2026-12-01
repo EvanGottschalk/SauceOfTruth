@@ -26,6 +26,7 @@ export function AboutTemple({ open, onClose, seats, minQuorum }: AboutTempleProp
       placement="center"
     >
       <p>{ABOUT_TEXT.intro}</p>
+      <p>{ABOUT_TEXT.sauceColors}</p>
 
       <Heading>{ABOUT_TEXT.councilHeading}</Heading>
       <p>{ABOUT_TEXT.councilIntro}</p>

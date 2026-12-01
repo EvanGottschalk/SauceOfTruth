@@ -5,6 +5,7 @@
 // How to read a grid: each string is one row of pixels and each character is one pixel.
 // '.' is transparent. Every other character is looked up in the sprite's palette.
 // Palette colors are plain hex, so the same art works in browsers and in image generation.
+import { SAUCE_SHADES, type SauceShade } from './sauce';
 import { THEME_COLORS } from './ui_config';
 
 export type SpritePalette = Readonly<Record<string, string>>;
@@ -28,8 +29,8 @@ const SKIN = '#e2b48c';
 const EYES = '#1a1020';
 const BEARD = '#e8e2d4';
 const WOOD = '#7a5532';
+const WOOD_DARK = '#5a3d22';
 const GEM_CORE = '#ffffff';
-const ZOT_ROBE = '#4b2a7a'; // Zot's deep violet robe
 const ROBE_SHADE_KEEP = 0.6; // Share of the robe color kept in its shadow pixels (the rest is black)
 
 // Darkens a #rrggbb color toward black (robe shadows).
@@ -42,8 +43,8 @@ function shade(hex: string, keep = ROBE_SHADE_KEEP): string {
   return `#${channel(16)}${channel(8)}${channel(0)}`;
 }
 
-// ── Wizards and Zot ──────────────────────────────────────────────────────────────────────
-// Canvas: 15 × 21. The body sits 3 pixels down, leaving room above for Zot's raised staff.
+// ── Council wizards ──────────────────────────────────────────────────────────────────────
+// Canvas: 15 × 21. The body sits 3 pixels down, leaving headroom above the hat.
 export const FIGURE_SIZE = { width: 15, height: 21 } as const;
 const BODY_TOP = 3;
 
@@ -68,28 +69,6 @@ const WIZARD_BODY = [
   '.DDDDDDDDDDDD.',
 ] as const;
 
-// Zot: the same build, with stars on his hat and robe, sideburns and a longer beard.
-const ZOT_BODY = [
-  '......DD......',
-  '.....DHHD.....',
-  '.....DH*HD....',
-  '....DHHHHD....',
-  '....DHHH*HD...',
-  '...DhhhhhhhD..',
-  '.DDDDDDDDDDDD.',
-  '...DSSSSSSD...',
-  '...DSESSESD...',
-  '...DBSSSSBD...',
-  '..DRBBBBBBRD..',
-  '.DRRBBBBBBRRD.',
-  '.DR*RBBBBR*RD.',
-  '.DRrRRBBRRrRD.',
-  '.DRrR*BBRRrRD.',
-  '.DRrRRRR*RrRD.',
-  '.DRRRRRRRRRRD.',
-  '.DDDDDDDDDDDD.',
-] as const;
-
 // The staff is split so its gem can twinkle on its own.
 const STAFF_GEM = ['.G.', 'GgG', '.G.'] as const;
 const STAFF_POLE = Array.from({ length: 15 }, () => '.W.');
@@ -103,26 +82,16 @@ export interface FigurePose {
   staff: readonly SpriteLayer[]; // Pole and hand
 }
 
-// Staff at rest (wizards, and Zot while idle or listening) and raised (Zot while he speaks).
-export const FIGURE_POSES: Record<'down' | 'up', FigurePose> = {
-  down: {
-    gem: { rows: STAFF_GEM, dx: STAFF_X, dy: BODY_TOP },
-    staff: [
-      { rows: STAFF_POLE, dx: STAFF_X, dy: BODY_TOP + GEM_ROWS },
-      { rows: HAND, dx: HAND_X, dy: BODY_TOP + 11 },
-    ],
-  },
-  up: {
-    gem: { rows: STAFF_GEM, dx: STAFF_X, dy: 0 },
-    staff: [
-      { rows: STAFF_POLE, dx: STAFF_X, dy: GEM_ROWS },
-      { rows: HAND, dx: HAND_X, dy: 8 },
-    ],
-  },
+// A wizard holding its staff at rest.
+export const WIZARD_POSE: FigurePose = {
+  gem: { rows: STAFF_GEM, dx: STAFF_X, dy: BODY_TOP },
+  staff: [
+    { rows: STAFF_POLE, dx: STAFF_X, dy: BODY_TOP + GEM_ROWS },
+    { rows: HAND, dx: HAND_X, dy: BODY_TOP + 11 },
+  ],
 };
 
 export const WIZARD_BODY_LAYER: SpriteLayer = { rows: WIZARD_BODY, dy: BODY_TOP };
-export const ZOT_BODY_LAYER: SpriteLayer = { rows: ZOT_BODY, dy: BODY_TOP };
 
 // A council wizard wears its provider's color (config/oracles.ts), and its staff gem glows in it.
 // `color` must be #rrggbb.
@@ -140,54 +109,190 @@ export const wizardPalette = (color: string): SpritePalette => ({
   g: GEM_CORE,
 });
 
-export const ZOT_PALETTE: SpritePalette = {
-  ...wizardPalette(ZOT_ROBE),
-  '*': THEME_COLORS.gold,
-  G: THEME_COLORS.torchGlow,
-};
-
-// Zot with his staff at rest, as one layer list (icons and the link-preview image).
-export const ZOT_STILL_LAYERS: readonly SpriteLayer[] = [
-  ZOT_BODY_LAYER,
-  ...FIGURE_POSES.down.staff,
-  FIGURE_POSES.down.gem,
-];
-
-// Zot's head and hat only (app icons, where the full figure would be too small to read).
-const PORTRAIT_ROWS = 11; // Down to the top of his beard and shoulders
-export const ZOT_PORTRAIT = {
-  width: 14,
-  height: PORTRAIT_ROWS,
-  layers: [{ rows: ZOT_BODY.slice(0, PORTRAIT_ROWS) }] as readonly SpriteLayer[],
-} as const;
-
 // A council wizard at rest, as one layer list (the link-preview image).
 export const WIZARD_STILL_LAYERS: readonly SpriteLayer[] = [
   WIZARD_BODY_LAYER,
-  ...FIGURE_POSES.down.staff,
-  FIGURE_POSES.down.gem,
+  ...WIZARD_POSE.staff,
+  WIZARD_POSE.gem,
 ];
 
-// ── The altar Zot stands behind ──────────────────────────────────────────────────────────
-export const ALTAR_SIZE = { width: 20, height: 7 } as const;
-export const ALTAR_LAYERS: readonly SpriteLayer[] = [
-  {
-    rows: [
-      'DDDDDDDDDDDDDDDDDDDD',
-      'DggggggggggggggggggD',
-      'DLLLLLLLLLLLLLLLLLLD',
-      '.DssssssssssssssssD.',
-      '.DssssLLssssLLssssD.',
-      '.DssssssssssssssssD.',
-      '.DDDDDDDDDDDDDDDDDD.',
-    ],
-  },
+// ── The cauldron of sauce (the centerpiece) ──────────────────────────────────────────────
+// Canvas: 32 × 32. Top to bottom: room for steam, the cauldron's mouth full of sauce, its iron
+// belly, legs, and the fire on its logs. The fire is drawn first, so the belly hides its middle
+// and the flames lick up around the sides.
+export const CAULDRON_SIZE = { width: 32, height: 32 } as const;
+const STEAM_ROOM = 6; // Empty rows above the rim where steam rises
+const SURFACE_Y = STEAM_ROOM + 4; // The row the bubbles sit on
+const FIRE_Y = 24;
+const LOGS_Y = 30;
+
+export const CAULDRON_POT_LAYER: SpriteLayer = {
+  dy: STEAM_ROOM,
+  rows: [
+    // The mouth: the rim's back edge, the sauce, and the rim's front lip
+    '.....DDDDDDDDDDDDDDDDDDDDDD.....',
+    '...DDrrrrrrrrrrrrrrrrrrrrrrDD...',
+    '..DrrDkkkkkkkkkkkkkkkkkkkkDrrD..',
+    '.DrrDkLLLLLLLLLLLLLLLLLLLLkDrrD.',
+    '.DrrDLLLLLLLLLLLLLLLLLLLLLLDrrD.',
+    '.DRrrDDLLLLLLLLLLLLLLLLLLDDrrxD.',
+    '.DRRRRRDDDDDDDDDDDDDDDDDDRRRRxD.',
+    '.DRRRRRRRRRRRRRRRRRRRRRRRRRRRxD.',
+    '..DDDDDDDDDDDDDDDDDDDDDDDDDDDD..',
+    // The iron belly, with a brass band and the fire's glow underneath
+    '..DIIIIIIIIIIIIIIIIIIIIIIIxxxD..',
+    '.DIiIIIIIIIIIIIIIIIIIIIIIIIxxxD.',
+    'DhhghhhhhhhhhhhgghhhhhhhhhhhghhD',
+    'DIiIIIIIIIIIIIIIIIIIIIIIIIIIxxxD',
+    'DIiiIIIIIIIIIIIIIIIIIIIIIIIIxxxD',
+    'DIiiIIIIIIIIIIIIIIIIIIIIIIIIxxxD',
+    '.DIiiIIIIIIIIIIIIIIIIIIIIIIxxxD.',
+    '.DIiIIIIIIIIIIIIIIIIIIIIIIIxxxD.',
+    '..DIiIIIIIIIIIIIIIIIIIIIIIxxxD..',
+    '...DxxeeeeeeeeeeeeeeeeeeeexxD...',
+    '.....DeeeeeeeeeeeeeeeeeeeeD.....',
+    '........DDDDDDDDDDDDDDDD........',
+    // Legs
+    '.....DxxD..............DxxD.....',
+    '.....DxxD..............DxxD.....',
+    '....DDDDDD............DDDDDD....',
+  ],
+};
+
+export const CAULDRON_LOGS_LAYER: SpriteLayer = {
+  dy: LOGS_Y,
+  rows: ['...nnNnnnnnNnnnnnnNnnnnnNnnnn...', '..DDDDDDDDDDDDDDDDDDDDDDDDDDDD..'],
+};
+
+// Three frames of fire, shown one after another.
+export const CAULDRON_FIRE_FRAMES: readonly SpriteLayer[] = [
+  [
+    '.Y..........................Y...',
+    '.OY........................YO...',
+    'YOEY.O..................O.YEOY..',
+    'OEEOYOY..Y...Y...Y...Y.YOYOEEO..',
+    '.OEEOOOYYOY.YOY.YOY.YOYOOOEEO...',
+    '..OEEEOOOYOOYEYOOEYOYOOOEEEO....',
+  ],
+  [
+    '..Y........................Y....',
+    '.YO.........................YO..',
+    '.OEOY..................Y.OYEO...',
+    'YOEEOO.Y...Y...Y...Y..YOOOEEOY..',
+    '.OEEOOYOYYOY.YOYYOY.YOYOOEEEO...',
+    '..OEEEOOOYOEYOOYEOOYOYOOEEEO....',
+  ],
+  [
+    'Y............................Y..',
+    'OY..........................YO..',
+    'OEO.Y..................Y...OEO..',
+    '.OEEOOY..Y...Y...Y...Y..YOOEEO..',
+    '..OEEOOYOYYOYYOY.YOYOYOYOOEEO...',
+    '..OEEEOOYOOYOEYOOYEOYOOOEEEO....',
+  ],
+].map((rows) => ({ rows, dy: FIRE_Y }));
+
+// Two frames of glints moving on the sauce's surface.
+export const CAULDRON_SHIMMER_FRAMES: readonly SpriteLayer[] = [
+  { rows: ['ll.........ll'], dx: 9, dy: SURFACE_Y },
+  { rows: ['ll.....ll'], dx: 12, dy: SURFACE_Y + 1 },
 ];
-export const ALTAR_PALETTE: SpritePalette = {
+
+// Each bubble has three frames: it rises, swells, then pops.
+const BUBBLE_X = [8, 15, 21];
+const BUBBLE_SMALL = ['.l'];
+const BUBBLE_BIG = ['.bb.', 'bwLb', '.bb.'];
+const BUBBLE_POP = ['w..w', '.ww.'];
+export const CAULDRON_BUBBLES: readonly (readonly SpriteLayer[])[] = BUBBLE_X.map((dx) => [
+  { rows: BUBBLE_SMALL, dx, dy: SURFACE_Y },
+  { rows: BUBBLE_BIG, dx, dy: SURFACE_Y - BUBBLE_BIG.length + 1 },
+  { rows: BUBBLE_POP, dx, dy: SURFACE_Y - BUBBLE_POP.length },
+]);
+
+// Wisps of steam that rise from the sauce and fade.
+export const CAULDRON_STEAM: readonly SpriteLayer[] = [
+  { rows: ['.s', 's.', 's.', '.s'], dx: 10, dy: 1 },
+  { rows: ['s.', '.s', '.s', 's.'], dx: 16, dy: 0 },
+  { rows: ['.s', 's.', 's.', '.s'], dx: 21, dy: 1 },
+];
+
+// The cauldron's colors. The sauce's five colors come from its current shade (config/sauce.ts).
+export const cauldronPalette = (sauce: SauceShade): SpritePalette => ({
   D: OUTLINE,
-  g: THEME_COLORS.gold,
-  L: THEME_COLORS.stoneLight,
-  s: THEME_COLORS.stone,
+  r: '#4a4458', // Rim
+  R: '#6a6380', // Rim, lit
+  I: '#2d2a3a', // Iron
+  i: '#4a4560', // Iron, lit
+  x: '#1b1824', // Iron, in shadow
+  e: '#5a2e1c', // Iron, warmed by the fire beneath
+  h: '#5c4a2a', // Brass band
+  g: THEME_COLORS.gold, // Brass rivets
+  n: WOOD_DARK,
+  N: WOOD,
+  Y: THEME_COLORS.torchGlow,
+  O: THEME_COLORS.torch,
+  E: '#c2410c', // Deep red embers in the flames
+  s: '#d8d2e6', // Steam
+  k: sauce.deep,
+  L: sauce.surface,
+  l: sauce.shine,
+  b: sauce.bubble,
+  w: sauce.foam,
+});
+
+// The cauldron of golden sauce holding still, as one layer list (icons, link preview, the
+// 404 and error pages).
+export const CAULDRON_STILL_LAYERS: readonly SpriteLayer[] = [
+  CAULDRON_FIRE_FRAMES[0]!,
+  CAULDRON_LOGS_LAYER,
+  CAULDRON_POT_LAYER,
+  CAULDRON_SHIMMER_FRAMES[0]!,
+  CAULDRON_BUBBLES[1]![1]!,
+];
+export const GOLDEN_CAULDRON_PALETTE = cauldronPalette(SAUCE_SHADES.gold);
+
+// The cauldron without its steam room, for square app icons.
+export const CAULDRON_ICON = {
+  width: CAULDRON_SIZE.width,
+  height: CAULDRON_SIZE.height - STEAM_ROOM + 1,
+  layers: CAULDRON_STILL_LAYERS.map((l) => ({ ...l, dy: (l.dy ?? 0) - STEAM_ROOM + 1 })),
+} as const;
+
+// ── The sound toggle's icon (header) ─────────────────────────────────────────────────────
+// A speaker with sound waves. While sound is off, a slash is drawn across it.
+// 'T' uses the button's text color (currentColor), so it turns gold on hover like the text.
+export const SPEAKER_SIZE = { width: 12, height: 10 } as const;
+export const SPEAKER_LAYER: SpriteLayer = {
+  rows: [
+    '....T.......',
+    '...TT...T...',
+    'TTTTT....T..',
+    'TTTTT..T..T.',
+    'TTTTT...T.T.',
+    'TTTTT...T.T.',
+    'TTTTT..T..T.',
+    'TTTTT....T..',
+    '...TT...T...',
+    '....T.......',
+  ],
+};
+export const SPEAKER_SLASH_LAYER: SpriteLayer = {
+  rows: [
+    '..........XX',
+    '.........XX.',
+    '........XX..',
+    '.......XX...',
+    '......XX....',
+    '....XX......',
+    '...XX.......',
+    '..XX........',
+    '.XX.........',
+    'XX..........',
+  ],
+};
+export const SPEAKER_PALETTE: SpritePalette = {
+  T: 'currentColor',
+  X: THEME_COLORS.no,
 };
 
 // ── Wall torches (the flame layer flickers) ─────────────────────────────────────────────

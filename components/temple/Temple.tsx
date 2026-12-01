@@ -8,10 +8,12 @@ import { useAsk } from '@/hooks/useAsk';
 import { useHistory } from '@/hooks/useHistory';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useAskSounds, useSoundSetting } from '@/hooks/useSound';
-import { councilProgress, isJudging, seatOutcomes, zotMood } from '@/lib/temple/askState';
+import { councilProgress, isJudging, sauceMood, seatOutcomes } from '@/lib/temple/askState';
 import type { Prophecy } from '@/lib/temple/history';
+import { sauceLookOf } from '@/lib/temple/sauce';
 import type { Seat } from '@/lib/temple/seats';
 import { AboutTemple } from './AboutTemple';
+import { AccountNotice, type AccountAction } from './AccountNotice';
 import { AnswerPanel } from './AnswerPanel';
 import { PastProphecies } from './PastProphecies';
 import { TempleHeader } from './TempleHeader';
@@ -32,6 +34,12 @@ export function Temple({ seats, minQuorum }: TempleProps) {
   const sound = useSoundSetting();
   useAskSounds(state, sound.enabled);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [accountAction, setAccountAction] = useState<AccountAction>('signUp');
+  const openAccount = (action: AccountAction) => {
+    setAccountAction(action);
+    setAccountOpen(true);
+  };
 
   const [reasoningOpen, setReasoningOpen] = useState(false);
   const [councilOpen, setCouncilOpen] = useState(false);
@@ -76,14 +84,17 @@ export function Temple({ seats, minQuorum }: TempleProps) {
       <TempleHeader
         savedCount={history.prophecies.length}
         soundOn={sound.enabled}
-        onOpenAbout={() => setAboutOpen(true)}
         onToggleSound={sound.toggle}
+        onSignUp={() => openAccount('signUp')}
+        onLogIn={() => openAccount('logIn')}
+        onOpenAbout={() => setAboutOpen(true)}
         onOpenHistory={() => setHistoryOpen(true)}
       />
       <TempleScene
         seats={seats}
         statuses={state.seats}
-        mood={zotMood(state)}
+        mood={sauceMood(state)}
+        look={sauceLookOf(state)}
         onSelectWizard={selectWizard}
       />
       <DialogueBox
@@ -124,6 +135,11 @@ export function Temple({ seats, minQuorum }: TempleProps) {
         onClose={() => setAboutOpen(false)}
         seats={seats}
         minQuorum={minQuorum}
+      />
+      <AccountNotice
+        open={accountOpen}
+        action={accountAction}
+        onClose={() => setAccountOpen(false)}
       />
     </main>
   );

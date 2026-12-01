@@ -100,33 +100,54 @@ textarea:focus-visible {
 .wizard-glow {
   filter: drop-shadow(0 0 var(--temple-glow-radius) var(--seat-color));
 }
-.zot-glow {
-  filter: drop-shadow(0 0 var(--temple-glow-radius) var(--temple-torch-glow));
-}
 .torch-glow {
   filter: drop-shadow(0 0 var(--temple-glow-radius) var(--temple-torch));
 }
 
-/* The rune circle at Zot's feet: faint at rest, bright (and pulsing) while the council convenes. */
-.magic-circle {
+/* ── The cauldron of sauce ────────────────────────────────────────────────────────────── */
+
+/* The cauldron glows in the sauce's color (--sauce-color, set by components/sauce/Cauldron.tsx). */
+.sauce-glow {
+  filter: drop-shadow(0 0 var(--sauce-glow-radius) var(--sauce-color));
+}
+
+/* A pool of the sauce's light on the floor and wall around the cauldron. */
+.sauce-aura {
   position: absolute;
   z-index: -1;
   left: 50%;
-  bottom: 12%;
-  width: 190%;
-  aspect-ratio: 4 / 1;
-  translate: -50% 0;
+  top: 50%;
+  width: 230%;
+  aspect-ratio: 2 / 1;
+  translate: -50% -50%;
   border-radius: 50%;
-  border: var(--temple-frame-trim) dashed color-mix(in srgb, var(--temple-gold) 55%, transparent);
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--temple-torch-glow) 30%, transparent),
+    color-mix(in srgb, var(--sauce-color) 32%, transparent),
     transparent
   );
-  opacity: 0.3;
+  opacity: 0.55;
 }
-.magic-circle[data-active='true'] {
+.cauldron[data-mood='speaking'] .sauce-aura,
+.cauldron[data-mood='pondering'] .sauce-aura {
   opacity: 1;
+}
+
+/* Frames that aren't the first are hidden when nothing animates (reduced motion). */
+.anim-fire-1,
+.anim-fire-2,
+.anim-shimmer-1,
+.anim-bubble-0,
+.anim-bubble-2 {
+  opacity: 0;
+}
+.sauce-steam {
+  opacity: 0.45;
+}
+
+/* While the council convenes, the sauce comes to a rolling boil. */
+.cauldron[data-mood='pondering'] {
+  --sauce-bubble-duration: var(--sauce-boil-duration);
 }
 
 /* ── Animation (only when the user hasn't asked for reduced motion) ───────────────────── */
@@ -191,15 +212,98 @@ textarea:focus-visible {
   }
 }
 
-@keyframes temple-pulse {
-  0%,
-  100% {
-    scale: 1;
+/* Frame swaps: each frame is shown for its own slice of the cycle (with steps(1), so the
+   swaps are instant, like a sprite sheet). */
+@keyframes frame-1-of-3 {
+  0% {
     opacity: 1;
   }
+  33.333%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes frame-2-of-3 {
+  0%,
+  66.666%,
+  100% {
+    opacity: 0;
+  }
+  33.333% {
+    opacity: 1;
+  }
+}
+@keyframes frame-3-of-3 {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  66.666% {
+    opacity: 1;
+  }
+}
+@keyframes frame-1-of-2 {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes frame-2-of-2 {
+  0%,
+  100% {
+    opacity: 0;
+  }
   50% {
-    scale: 1.08;
+    opacity: 1;
+  }
+}
+
+/* A bubble: a glint rises (0–25%), swells (25–50%), pops (50–62%), then rests. */
+@keyframes bubble-rise {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bubble-swell {
+  0%,
+  50%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes bubble-pop {
+  0%,
+  62%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* A wisp of steam drifts up and fades. */
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  25% {
     opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--sauce-steam-rise)));
   }
 }
 
@@ -218,8 +322,59 @@ textarea:focus-visible {
     animation: temple-twinkle var(--temple-twinkle-duration) steps(1) infinite;
     animation-delay: var(--seat-delay, 0ms);
   }
-  .magic-circle[data-active='true'] {
-    animation: temple-pulse var(--temple-pulse-duration) steps(3) infinite;
+  .anim-fire-0,
+  .anim-fire-1,
+  .anim-fire-2,
+  .anim-shimmer-0,
+  .anim-shimmer-1,
+  .anim-bubble-0,
+  .anim-bubble-1,
+  .anim-bubble-2 {
+    animation-timing-function: steps(1, end);
+    animation-iteration-count: infinite;
+    animation-fill-mode: backwards; /* Show the first keyframe while a delay counts down */
+  }
+  .anim-fire-0 {
+    animation-name: frame-1-of-3;
+    animation-duration: var(--sauce-fire-duration);
+  }
+  .anim-fire-1 {
+    animation-name: frame-2-of-3;
+    animation-duration: var(--sauce-fire-duration);
+  }
+  .anim-fire-2 {
+    animation-name: frame-3-of-3;
+    animation-duration: var(--sauce-fire-duration);
+  }
+  .anim-shimmer-0 {
+    animation-name: frame-1-of-2;
+    animation-duration: var(--sauce-shimmer-duration);
+  }
+  .anim-shimmer-1 {
+    animation-name: frame-2-of-2;
+    animation-duration: var(--sauce-shimmer-duration);
+  }
+  .anim-bubble-0 {
+    animation-name: bubble-rise;
+    animation-duration: var(--sauce-bubble-duration);
+  }
+  .anim-bubble-1 {
+    animation-name: bubble-swell;
+    animation-duration: var(--sauce-bubble-duration);
+  }
+  .anim-bubble-2 {
+    animation-name: bubble-pop;
+    animation-duration: var(--sauce-bubble-duration);
+  }
+  .sauce-steam {
+    animation: steam-rise var(--sauce-steam-duration) steps(5) infinite backwards;
+  }
+  /* The sauce eases into its new color instead of snapping. */
+  .cauldron rect {
+    transition: fill var(--sauce-color-duration) ease;
+  }
+  .sauce-glow {
+    transition: filter var(--sauce-color-duration) ease;
   }
   .anim-shake {
     animation: temple-shake var(--temple-shake-duration) steps(4) 2;

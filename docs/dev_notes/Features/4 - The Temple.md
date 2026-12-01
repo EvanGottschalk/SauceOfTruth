@@ -1,5 +1,10 @@
 # 4 - The Temple (the UI)
 
+> **Update (2026-11-30):** see `Features/7 - The Sauce, Copilot & Header.md`.
+> - Zot and his altar are replaced by the cauldron of sauce (`components/sauce/Cauldron.tsx`). `zotMood` is now `sauceMood`, and the verdict's test id is `sauce-verdict`.
+> - The council has seven wizards.
+> - The header's text Sound button is replaced by a sound icon, plus Sign Up and Log In in the top-right corner.
+
 **Status:** Built (Phase 4) on 2026-11-30. Verified by:
 - unit tests for its logic;
 - 8 Playwright runs (4 tests, each on desktop Chrome and a Pixel 7) against a mocked `/api/ask`;

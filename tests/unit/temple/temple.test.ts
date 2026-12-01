@@ -7,7 +7,7 @@ import {
   initialAskState,
   isJudging,
   seatOutcomes,
-  zotMood,
+  sauceMood,
   type AskAction,
   type AskState,
 } from '@/lib/temple/askState';
@@ -45,7 +45,7 @@ describe('askReducer', () => {
   it('walks idle → convening → answered as events arrive', () => {
     let s = run({ type: 'ask', question: 'Q?', seatIds: SEATS });
     expect(s.phase).toBe('convening');
-    expect(zotMood(s)).toBe('pondering');
+    expect(sauceMood(s)).toBe('pondering');
     expect(councilProgress(s)).toEqual({ spoken: 0, total: 3 });
 
     const events: AskAction[] = [
@@ -59,11 +59,11 @@ describe('askReducer', () => {
 
     s = askReducer(s, { type: 'outcome', outcome: SILENT });
     expect(s.seats.grok).toEqual({ kind: 'silent', outcome: SILENT });
-    expect(isJudging(s)).toBe(true); // Everyone has spoken; Zot is up
+    expect(isJudging(s)).toBe(true); // Everyone has spoken; the Sauce is up
 
     s = askReducer(s, { type: 'verdict', tally: TALLY, zot: ZOT });
     expect(s.phase).toBe('answered');
-    expect(zotMood(s)).toBe('speaking');
+    expect(sauceMood(s)).toBe('speaking');
     expect(seatOutcomes(s).map((o) => o.oracleId)).toEqual(['gemini', 'claude', 'grok']);
 
     // The stream's closing `done` doesn't disturb the answer.
@@ -91,7 +91,7 @@ describe('askReducer', () => {
     );
     expect(s.phase).toBe('error');
     expect(s.error).toEqual({ code: 'incomplete', message: 'Cut.' });
-    expect(zotMood(s)).toBe('troubled');
+    expect(sauceMood(s)).toBe('troubled');
   });
 
   it('keeps a server error and ignores what comes after it', () => {

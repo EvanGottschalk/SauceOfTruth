@@ -118,15 +118,17 @@ export function councilProgress(state: AskState): { spoken: number; total: numbe
   };
 }
 
-// Every asked oracle has finished, and Zot is now judging.
+// Every asked oracle has finished, and the Sauce is now judging.
 export function isJudging(state: AskState): boolean {
   const { spoken, total } = councilProgress(state);
   return state.phase === 'convening' && total > 0 && spoken === total;
 }
 
-export type ZotMood = 'idle' | 'pondering' | 'speaking' | 'troubled';
+// What the Sauce is doing: simmering, boiling while the council speaks, speaking its verdict,
+// or sputtering after an error.
+export type SauceMood = 'idle' | 'pondering' | 'speaking' | 'troubled';
 
-export function zotMood(state: AskState): ZotMood {
+export function sauceMood(state: AskState): SauceMood {
   if (state.phase === 'convening') return 'pondering';
   if (state.phase === 'answered') return 'speaking';
   if (state.phase === 'error') return 'troubled';

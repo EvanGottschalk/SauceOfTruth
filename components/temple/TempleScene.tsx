@@ -1,18 +1,20 @@
-// The cave temple: pillars and torches on the walls, Zot at the central altar, and the
-// council around him.
+// The cave temple: pillars and torches on the walls, the cauldron of sauce at the center, and
+// the council of wizards around it.
 import { PILLAR_LAYERS, PILLAR_PALETTE, PILLAR_SIZE } from '@config/sprites';
 import { TEMPLE_TEXT } from '@config/ui_text';
 import { CouncilCircle } from '@/components/council/CouncilCircle';
+import { Cauldron } from '@/components/sauce/Cauldron';
 import { PixelSprite } from '@/components/ui/PixelSprite';
-import { Zot } from '@/components/zot/Zot';
-import type { AskState, ZotMood } from '@/lib/temple/askState';
+import type { AskState, SauceMood } from '@/lib/temple/askState';
+import type { SauceLook } from '@/lib/temple/sauce';
 import type { Seat } from '@/lib/temple/seats';
 import { Torch } from './Torch';
 
 interface TempleSceneProps {
   seats: readonly Seat[];
   statuses: AskState['seats'];
-  mood: ZotMood;
+  mood: SauceMood;
+  look: SauceLook;
   onSelectWizard: (oracleId: string) => void;
 }
 
@@ -28,7 +30,7 @@ function Pillar({ className }: { className: string }) {
   );
 }
 
-export function TempleScene({ seats, statuses, mood, onSelectWizard }: TempleSceneProps) {
+export function TempleScene({ seats, statuses, mood, look, onSelectWizard }: TempleSceneProps) {
   return (
     <section
       aria-label={TEMPLE_TEXT.sceneLabel}
@@ -38,8 +40,8 @@ export function TempleScene({ seats, statuses, mood, onSelectWizard }: TempleSce
       <Pillar className="right-0" />
       <Torch className="absolute top-4 left-4 w-4 md:top-20 md:left-14 md:w-6" />
       <Torch className="absolute top-4 right-4 w-4 md:top-20 md:right-14 md:w-6" />
-      <div className="relative md:absolute md:top-(--temple-zot-y) md:left-1/2 md:-translate-x-1/2 md:-translate-y-full">
-        <Zot mood={mood} />
+      <div className="relative md:absolute md:top-(--temple-centerpiece-y) md:left-1/2 md:-translate-x-1/2 md:-translate-y-full">
+        <Cauldron mood={mood} look={look} />
       </div>
       <CouncilCircle seats={seats} statuses={statuses} onSelect={onSelectWizard} />
     </section>

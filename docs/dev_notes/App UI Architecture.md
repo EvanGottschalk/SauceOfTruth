@@ -2,6 +2,11 @@
 
 **Status:** Built (Phases 4–5, 2026-11-30). See `Features/4 - The Temple.md` and `Features/5 - Art, Sound & Polish.md` for exactly what exists, including the About modal, the sound toggle and the 404/error pages. The art is the original pixel art in `config/sprites.ts`. Differences from the plan below: the wizard sprites are placeholder pixel art from `config/sprites.ts`; the UI states live in `lib/temple/askState.ts` (reducer), which `hooks/useAsk.ts` drives; and "The Council's Words" appears as soon as the first wizard speaks.
 
+**Update (2026-11-30, `Features/7`):**
+- Zot is gone from the UI. The center of the scene is a **cauldron of bubbling sauce on a fire**. The sauce speaks every line below that says "Zot" ("The Sauce" in the dialogue box). Its color shows the answer: gold, green, red or orange.
+- The council has **seven** wizards (Copilot added). On mobile they sit three per row, with the last row centered.
+- The header's top-right corner holds a **sound icon** (slashed when off), **Sign Up** and **Log In** (a "coming soon" modal). About and Past Prophecies are beside the title.
+
 **Look and feel:** an old-school top-down adventure game. You stand in a hidden temple deep in a remote cave, lit by torches, where wise wizards gather. All art is original pixel art. We use no existing game's assets, characters or logos.
 
 ## Screen Map

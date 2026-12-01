@@ -2,6 +2,7 @@
 // Every color is exposed to CSS as a custom property by app/layout.tsx (via THEME_CSS_VARIABLES),
 // and mapped to Tailwind color utilities in app/globals.css (e.g. `bg-temple-bg`, `text-temple-text`).
 // To add a color: add it to THEME_COLORS, then add a matching `--color-*` line in globals.css @theme.
+import { SAUCE_EFFECTS, SAUCE_MOTION } from './sauce';
 
 export const THEME_COLORS = {
   bg: '#0b0a12', // Deep cave darkness behind everything (page background)
@@ -24,11 +25,10 @@ export const THEME_COLORS = {
 export const MOTION = {
   flickerMs: 1_400, // One torch flicker cycle
   ponderMs: 1_100, // One "pondering" bob of a waiting wizard
-  shakeMs: 500, // Zot shaking his head on an error (plays twice)
+  shakeMs: 500, // The cauldron rattling on an error (plays twice)
   caretMs: 900, // Typewriter caret blink
-  typewriterCharMs: 22, // Delay per character when Zot's verdict types out
+  typewriterCharMs: 22, // Delay per character when the Sauce's verdict types out
   twinkleMs: 2_400, // One twinkle cycle of a staff gem
-  pulseMs: 1_200, // One pulse of the magic circle while the council convenes
   seatStaggerMs: 170, // Animation offset between neighboring wizards
 } as const;
 
@@ -38,16 +38,17 @@ export const EFFECT_SIZES = {
   frameTrimPx: 2, // Gold inner trim of framed panels
   glowPx: 6, // Glow radius around a wizard that has spoken
   ponderLiftPx: 3, // How far a pondering wizard bobs up
-  shakePx: 3, // How far Zot sways when shaking his head
+  shakePx: 3, // How far the cauldron rattles on an error
 } as const;
 
-// Desktop scene geometry (md breakpoint and up). On mobile the council is a 3 + 3 grid instead.
+// Desktop scene geometry (md breakpoint and up). On mobile the council is a grid of three
+// across instead, with the last row centered.
 export const SCENE_LAYOUT = {
   aspectRatio: '16 / 8', // Width / height of the desktop scene
-  zotBottomPct: 80, // Where Zot's feet stand, from the top of the scene
+  centerpieceBottomPct: 84, // Where the cauldron's base sits, from the top of the scene
   floorLinePct: 72, // Where the back wall meets the floor, from the top (pillars stand on it)
   // The council's arc: wizards are spaced evenly from startDeg to endDeg (180 = far left,
-  // 0 = far right) on an ellipse around Zot. Positions mark each wizard's feet.
+  // 0 = far right) on an ellipse around the cauldron. Positions mark each wizard's feet.
   councilArc: {
     centerXPct: 50,
     centerYPct: 90,
@@ -98,14 +99,20 @@ export const THEME_CSS_VARIABLES = {
   '--temple-shake-duration': `${MOTION.shakeMs}ms`,
   '--temple-caret-duration': `${MOTION.caretMs}ms`,
   '--temple-twinkle-duration': `${MOTION.twinkleMs}ms`,
-  '--temple-pulse-duration': `${MOTION.pulseMs}ms`,
+  '--sauce-fire-duration': `${SAUCE_MOTION.fireMs}ms`,
+  '--sauce-shimmer-duration': `${SAUCE_MOTION.shimmerMs}ms`,
+  '--sauce-bubble-duration': `${SAUCE_MOTION.bubbleMs}ms`,
+  '--sauce-boil-duration': `${SAUCE_MOTION.boilMs}ms`,
+  '--sauce-steam-duration': `${SAUCE_MOTION.steamMs}ms`,
+  '--sauce-color-duration': `${SAUCE_MOTION.colorChangeMs}ms`,
+  '--sauce-steam-rise': `${SAUCE_EFFECTS.steamRisePx}px`,
   '--temple-frame-border': `${EFFECT_SIZES.frameBorderPx}px`,
   '--temple-frame-trim': `${EFFECT_SIZES.frameTrimPx}px`,
   '--temple-glow-radius': `${EFFECT_SIZES.glowPx}px`,
   '--temple-ponder-lift': `${EFFECT_SIZES.ponderLiftPx}px`,
   '--temple-shake-distance': `${EFFECT_SIZES.shakePx}px`,
   '--temple-scene-aspect': SCENE_LAYOUT.aspectRatio,
-  '--temple-zot-y': `${SCENE_LAYOUT.zotBottomPct}%`,
+  '--temple-centerpiece-y': `${SCENE_LAYOUT.centerpieceBottomPct}%`,
   '--temple-floor-top': `${SCENE_LAYOUT.floorLinePct}%`,
   '--temple-floor-bottom': `${100 - SCENE_LAYOUT.floorLinePct}%`,
 } as const;

@@ -2,6 +2,11 @@
 
 **Status:** Built (Phase 1) and verified live on 2026-11-29 with Claude, ChatGPT, Grok and DeepSeek. Gemini and Perplexity have no keys yet, so the Anthropic **backup** answers for them (see "Backups").
 
+**Update (2026-11-30):** **Copilot** is now the seventh oracle.
+- It's answered through Azure OpenAI (`gpt-5.4`), using `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_BASE_URL`.
+- The new optional `baseURLEnv` config field reads a per-account base URL from env. When it's unset, the seat counts as `not_configured` and the backup answers.
+- Text below that says "six wizards" or "Copilot is switched off" predates this. Setup is in `Features/7 - The Sauce, Copilot & Header.md`.
+
 ## What It Is
 
 The Council is the group of AI models Zot consults for every question. Each model appears in the Temple as a wizard labeled with its provider name: **Gemini, Claude, ChatGPT, Grok, DeepSeek and Perplexity**. Copilot has a seat in config but is switched off, because Microsoft offers no public API.

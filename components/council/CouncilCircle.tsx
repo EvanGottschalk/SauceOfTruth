@@ -1,4 +1,5 @@
-// The council: a semicircle around Zot on desktop, a 3 + 3 grid on mobile.
+// The council: a semicircle around the cauldron on desktop. On mobile, rows of three, with a
+// short last row centered (seven wizards: 3 + 3 + 1).
 import { MOTION, SCENE_LAYOUT } from '@config/ui_config';
 import { WIZARD_TEXT } from '@config/ui_text';
 import type { AskState, SeatStatus } from '@/lib/temple/askState';
@@ -18,7 +19,7 @@ export function CouncilCircle({ seats, statuses, onSelect }: CouncilCircleProps)
   return (
     <ul
       aria-label={WIZARD_TEXT.councilLabel}
-      className="grid w-full grid-cols-3 gap-x-2 gap-y-3 md:absolute md:inset-0 md:block"
+      className="flex w-full flex-wrap justify-center gap-y-3 md:absolute md:inset-0 md:block"
     >
       {seats.map((seat, i) => (
         <Wizard

@@ -12,9 +12,12 @@ export interface ModelPrice {
 }
 
 export const MODEL_PRICES: Record<string, ModelPrice> = {
-  'claude-opus-5-5': { inputPerMTok: 4, outputPerMTok: 20 }, // Zot
+  'claude-opus-5-5': { inputPerMTok: 4, outputPerMTok: 20 }, // The Sauce (the judge, lib/zot)
   'claude-sonnet-5-5': { inputPerMTok: 2, outputPerMTok: 10 }, // Claude seat + backup
   'gpt-5.4-mini': { inputPerMTok: 0.75, outputPerMTok: 4.5 },
+  // Copilot's seat (Azure OpenAI). This is OpenAI's list price; check your Azure deployment's.
+  // Longer IDs win when matching, so this never prices gpt-5.4-mini.
+  'gpt-5.4': { inputPerMTok: 2.5, outputPerMTok: 15 },
   // Sources list $1.25 / $2.50 and $2 / $6; the higher is used
   'grok-4.20-0309-non-reasoning': { inputPerMTok: 2, outputPerMTok: 6 },
   // Sources list $0.14 / $0.28 up to $0.30 / $1.20 (peak hours); the higher is used

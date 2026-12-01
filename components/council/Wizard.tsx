@@ -1,7 +1,7 @@
 // One council wizard: its sprite in its provider's color, a status badge and its name.
 // Once it has spoken (or stayed silent), choosing it opens its entry in "The Council's Words".
 import type { CSSProperties } from 'react';
-import { FIGURE_POSES, FIGURE_SIZE, WIZARD_BODY_LAYER, wizardPalette } from '@config/sprites';
+import { FIGURE_SIZE, WIZARD_BODY_LAYER, WIZARD_POSE, wizardPalette } from '@config/sprites';
 import { WIZARD_TEXT } from '@config/ui_text';
 import { PixelSprite } from '@/components/ui/PixelSprite';
 import type { SeatStatus } from '@/lib/temple/askState';
@@ -29,7 +29,7 @@ interface WizardProps {
   onSelect: (oracleId: string) => void;
 }
 
-const POSE = FIGURE_POSES.down;
+const POSE = WIZARD_POSE;
 
 export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProps) {
   const kind = status.kind;
@@ -41,7 +41,7 @@ export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProp
   } as CSSProperties;
   return (
     <li
-      className="flex justify-center md:absolute md:top-(--seat-y) md:left-(--seat-x) md:-translate-x-1/2 md:-translate-y-full"
+      className="flex w-1/3 justify-center md:absolute md:w-auto md:top-(--seat-y) md:left-(--seat-x) md:-translate-x-1/2 md:-translate-y-full"
       style={style}
     >
       <button

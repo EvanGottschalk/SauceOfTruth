@@ -1,4 +1,4 @@
-// The Council: every LLM "oracle" Zot consults, plus the prompt they all receive.
+// The Council: every LLM "oracle" the Sauce (lib/zot) consults, plus the prompt they all receive.
 // Consumed by lib/oracles/council.ts (server-side only) and, for names/colors, by the Temple UI.
 //
 // MODEL IDs: each provider's mid-tier model (Plan 1, decision Q2). Run `yarn council --models`
@@ -19,6 +19,10 @@ export interface OracleConfig {
   provider: OracleProvider;
   model: string; // Provider model ID
   baseURL?: string; // Only for 'openai-compatible' providers
+  // 'openai-compatible' only: name of an env var holding the base URL, for providers whose URL
+  // is per-account (Azure). It takes the place of `baseURL`; while it's unset, the oracle counts
+  // as not configured (and its backups answer).
+  baseURLEnv?: string;
   apiKeyEnv: string; // Name of the env var holding this provider's key (see .env.example)
   jsonMode: OracleJsonMode;
   timeoutMs: number; // Per-attempt timeout
@@ -111,16 +115,21 @@ export const ORACLES: readonly OracleConfig[] = [
     enabled: true,
   },
   {
+    // Microsoft has no public Copilot chat API, so Copilot's seat is answered through Azure
+    // OpenAI: Microsoft's hosting of the models behind Copilot (Plan 2, decision D1).
+    // `model` is the Azure DEPLOYMENT name: deploy gpt-5.4 under this name in Azure AI Foundry.
     id: 'copilot',
     displayName: 'Copilot',
     color: '#7f5af0',
     provider: 'openai-compatible',
-    model: '', // Microsoft offers no public Copilot API (Plan 1, decision Q1)
-    apiKeyEnv: 'COPILOT_API_KEY',
-    jsonMode: 'prompt',
+    model: 'gpt-5.4', // A step above ChatGPT's mini model, so the two seats don't echo each other
+    baseURLEnv: 'AZURE_OPENAI_BASE_URL',
+    apiKeyEnv: 'AZURE_OPENAI_API_KEY',
+    jsonMode: 'json_schema',
     timeoutMs: 20_000,
     maxOutputTokens: 2_000,
-    enabled: false,
+    tokenLimitParam: 'max_completion_tokens',
+    enabled: true,
   },
 ];
 

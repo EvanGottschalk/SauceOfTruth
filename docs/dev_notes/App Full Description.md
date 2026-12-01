@@ -1,10 +1,17 @@
 # App Full Description
 
-**Status:** Describes the planned V1 (see `Plans/1 - Initial Development Plan.md`). Update it as features ship.
+**Status:** Describes V1 as built.
+- The 2026-11-30 update (`Plans/2`, `Features/7`) replaced the wizard Zot with **the Sauce of Truth**, a cauldron of bubbling sauce. Copilot was added as the seventh wizard.
+- Further down, "Zot" means the Sauce: the same voice and the same verdict.
 
 ## What It Is
 
-**The Sauce of Truth** is a web app where you ask one question and get the collective wisdom of several leading AI models at once. You enter a hidden temple in a cave, where the wise wizard **Zot** presides over a council of wizards. Each wizard is a different LLM, labeled by provider name: Gemini, Claude, ChatGPT, Grok, DeepSeek and Perplexity. (Copilot isn't included because Microsoft offers no public API.) You ask your question, the council deliberates, and Zot gives you a brief, honest summary of what they collectively think.
+**The Sauce of Truth** is a web app where you ask one question and get the collective wisdom of several leading AI models at once. You enter a hidden temple in a cave, where a council of wizards stands around a cauldron of magical, bubbling **sauce**: the Sauce of Truth. Each wizard is a different LLM, labeled by provider name: Gemini, Claude, ChatGPT, Grok, DeepSeek, Perplexity and Copilot. You ask your question, the council deliberates, and the Sauce gives you a brief, honest summary of what they collectively think. It has no face; it simply speaks. As it speaks, it changes color:
+- green when the council leans yes;
+- red when the council leans no;
+- deeper in either case as more agree;
+- orange when the answer is unclear;
+- molten gold while it waits.
 
 ## Why People Use It
 
@@ -40,7 +47,7 @@ A collapsible list with each LLM's actual answer, its stance (yes, no or mixed) 
 Your previous questions and answers are saved on your device only, and you can open them again from a drawer.
 
 ### Access
-Anyone can ask questions without signing in. Usage is limited per visitor, plus a daily cap across the whole site.
+Anyone can ask questions without signing in. Usage is limited per visitor, plus a daily cap across the whole site. The top-right corner has a sound icon (slashed when off), **Sign Up** and **Log In**. Until accounts exist, Sign Up and Log In show a "coming soon" notice.
 
 ### Future (not in V1)
 On-chain records of questions and verdicts, and a possible crypto rewards system. See `App Future Features To-do List.md`.
@@ -49,8 +56,8 @@ On-chain records of questions and verdicts, and a possible crypto rewards system
 A short explanation of how the app works, how the yes:no count is calculated, and a disclaimer that answers come from AI models and may be wrong.
 
 ## Typical Session
-1. You arrive at the temple. The torches flicker, and Zot and the council wait.
+1. You arrive at the temple. The torches flicker, golden sauce simmers in the cauldron, and the council waits.
 2. You type "Is it safe to eat raw cookie dough?" and press Ask.
-3. The wizards ponder, then light up one by one.
-4. Zot says: *"Most of the council leans no. 5 of 6 wizards warn against it, citing raw flour and eggs. One says small amounts carry low risk. Tread carefully, traveler."*
+3. The sauce comes to a boil while the wizards ponder, then light up one by one.
+4. The sauce turns red and says: *"Most of the council leans no. 6 of 7 wizards warn against it, citing raw flour and eggs. One says small amounts carry low risk. Tread carefully, traveler."*
 5. You expand **The Council's Words** to read the dissenting wizard's answer, then ask another question.

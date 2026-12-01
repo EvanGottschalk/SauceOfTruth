@@ -2,6 +2,10 @@
 
 **Status:** Built (Phase 2), unit-tested, and verified live on 2026-11-29. Zot isn't wired to the web page yet: the `/api/ask` route comes in Phase 3 and the Temple UI in Phase 4.
 
+**Update (2026-11-30):** users now meet the judge as **the Sauce of Truth**, the bubbling sauce in the cauldron (`Features/7`).
+- Both prompts' persona and the fallback and no-quorum lines say "the Sauce".
+- The code keeps the name Zot (`lib/zot/`, `config/zot.ts`, `ZotVerdict`, the `zot_result` event). Everything below still applies.
+
 ## What It Is
 
 Zot is the wise wizard at the center of the Temple. After the Council (Feature 1) answers, Zot:
