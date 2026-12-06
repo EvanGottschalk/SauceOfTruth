@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react';
 import { DOM_IDS } from '@config/ui_config';
 import { DialogueBox } from '@/components/zot/DialogueBox';
+import { useAccount } from '@/hooks/useAccount';
 import { useAsk } from '@/hooks/useAsk';
 import { useHistory } from '@/hooks/useHistory';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -28,6 +29,7 @@ interface TempleProps {
 
 export function Temple({ seats, minQuorum }: TempleProps) {
   const seatIds = useMemo(() => seats.map((s) => s.id), [seats]);
+  const account = useAccount();
   const history = useHistory();
   const { state, ask, reset, restore } = useAsk(seatIds, { onVerdict: history.add });
   const reducedMotion = useReducedMotion();
@@ -86,12 +88,11 @@ export function Temple({ seats, minQuorum }: TempleProps) {
         onToggleSound={sound.toggle}
         onSignUp={() => openAccount('signUp')}
         onLogIn={() => openAccount('logIn')}
-      />
-      <TempleHeader
+        loggedIn={account.loggedIn}
         savedCount={history.prophecies.length}
-        onOpenAbout={() => setAboutOpen(true)}
         onOpenHistory={() => setHistoryOpen(true)}
       />
+      <TempleHeader loggedIn={account.loggedIn} onOpenAbout={() => setAboutOpen(true)} />
       <TempleScene
         seats={seats}
         statuses={state.seats}

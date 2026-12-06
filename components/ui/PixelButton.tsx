@@ -1,11 +1,11 @@
 // The Temple's chunky pixel button. 'primary' glows like torchlight; 'quiet' is stone.
-// Shape: 'square' (the default, pixel-sharp corners), 'pill' (fully rounded ends) or 'circle'
-// (a round icon button).
+// Shape: 'square' (the default, pixel-sharp corners), 'pill' (fully rounded ends), 'circle'
+// (a round icon button) or 'circleSmall' (a smaller round icon, set inline with text).
 import type { ButtonHTMLAttributes } from 'react';
 
 interface PixelButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'quiet';
-  shape?: 'square' | 'pill' | 'circle';
+  shape?: keyof typeof SHAPE_CLASSES;
 }
 
 const VARIANT_CLASSES = {
@@ -19,6 +19,7 @@ const SHAPE_CLASSES = {
   square: 'min-h-11 px-4 py-2',
   pill: 'min-h-11 rounded-full px-5 py-2',
   circle: 'flex size-11 items-center justify-center rounded-full',
+  circleSmall: 'flex size-7 shrink-0 items-center justify-center rounded-full',
 } as const;
 
 export function PixelButton({

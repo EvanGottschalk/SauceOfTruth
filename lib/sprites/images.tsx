@@ -46,9 +46,9 @@ function GoldenCauldron({ scale }: { scale: number }) {
   );
 }
 
-// The cauldron of golden sauce centered on the cave color, scaled by whole pixels so it
-// stays crisp.
-export function CauldronIcon({ size }: { size: number }) {
+// The cauldron of golden sauce, centered and scaled by whole pixels so it stays crisp. With
+// `background`, it sits on the cave color; without, the rest of the icon is transparent.
+export function CauldronIcon({ size, background }: { size: number; background: boolean }) {
   const scale = Math.max(1, Math.floor((size * ICON_FILL) / CAULDRON_ICON.width));
   return (
     <div
@@ -58,7 +58,7 @@ export function CauldronIcon({ size }: { size: number }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: THEME_COLORS.bg,
+        ...(background && { background: THEME_COLORS.bg }),
       }}
     >
       <GoldenCauldron scale={scale} />

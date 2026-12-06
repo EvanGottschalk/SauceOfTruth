@@ -66,7 +66,7 @@ The finishing layer on the Temple:
 | `lib/temple/askSounds.ts` | `soundsForTransition(prev, next)`: pure, deduplicated, silent for restores |
 | `lib/temple/localStore.ts` | `createLocalStore()`: the localStorage + `useSyncExternalStore` store, now shared by history and sound |
 | `hooks/useSound.ts` | `useSoundSetting()` (on/off) and `useAskSounds(state, enabled)` (plays effects when the state changes) |
-| `config/site_metadata.ts` | `HOME_PATH`, `OG_IMAGE`, `APP_ICONS`, `APPLE_ICON_SIZE`, `ICON_FILL`, `MANIFEST`, `ROBOTS`, `NOT_FOUND_TEXT`, `ERROR_PAGE_TEXT` |
+| `config/site_metadata.ts` | `HOME_PATH`, `OG_IMAGE`, `APP_ICONS` (each with `background` on or off; the tab icon is transparent since 2026-12-05), `APPLE_ICON_SIZE`, `APPLE_ICON_BACKGROUND`, `ICON_FILL`, `MANIFEST`, `ROBOTS`, `NOT_FOUND_TEXT`, `ERROR_PAGE_TEXT` |
 | `config/ui_config.ts` | New motion timings (`twinkleMs`, `pulseMs`, `seatStaggerMs`) and `SCENE_LAYOUT.floorLinePct` |
 | `config/ui_text.ts` | Header button text and `ABOUT_TEXT` |
 | `tests/unit/temple/polish.test.ts` | Sprite runs and SVG, hex robe shading, sound transitions |

@@ -14,6 +14,9 @@ export function generateImageMetadata() {
 
 export default async function Icon({ id }: { id: Promise<string | number> }) {
   const iconId = await id;
-  const { size } = APP_ICONS.find((icon) => icon.id === iconId) ?? APP_ICONS[0];
-  return new ImageResponse(<CauldronIcon size={size} />, { width: size, height: size });
+  const { size, background } = APP_ICONS.find((icon) => icon.id === iconId) ?? APP_ICONS[0];
+  return new ImageResponse(<CauldronIcon size={size} background={background} />, {
+    width: size,
+    height: size,
+  });
 }

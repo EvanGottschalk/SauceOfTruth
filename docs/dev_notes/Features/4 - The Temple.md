@@ -5,6 +5,7 @@
 > - The council has seven wizards.
 > - The header's text Sound button is replaced by a sound icon, plus Sign Up and Log In in the top-right corner.
 > - Torches and pillars can be switched on or off (`SCENE_DECOR`). Both are off since 2026-12-01.
+> - Since 2026-12-05, the Past Prophecies button sits in the corner below Log In and shows only while logged in. Accounts don't exist yet, so it's hidden for everyone. The About button is replaced by a small round "?" (Learn More) beside the tagline.
 
 **Status:** Built (Phase 4) on 2026-11-30. Verified by:
 - unit tests for its logic;
@@ -78,7 +79,7 @@ The single page of V1. The visitor stands in a torch-lit cave temple. Zot waits 
 |---|---|
 | `app/page.tsx` | Server Component. Maps the enabled oracles to `Seat { id, displayName, color }` and renders `<Temple>`. The rest of `config/oracles.ts`, including prompts and model IDs, never reaches the browser. |
 | `components/temple/Temple.tsx` | Client root. Wires `useAsk`, `useHistory` and `useReducedMotion`. Owns which sections and entries are open, and whether the drawer is open. Collapses everything on each new answer. |
-| `components/temple/TempleHeader.tsx` | Title, tagline, and the About, Sound (since Phase 5) and Past Prophecies buttons |
+| `components/temple/TempleHeader.tsx` | Title and tagline with the "?" Learn More button; the top-right corner (sound, Sign Up, Log In, and Past Prophecies while logged in). See Features/7. |
 | `components/temple/TempleScene.tsx`, `Torch.tsx` | The cave panel, torches, Zot, the council |
 | `components/temple/AnswerPanel.tsx` | Meter + Reasoning (after the verdict) + Council's Words (from the first answer) |
 | `components/temple/PastProphecies.tsx` | The history drawer |

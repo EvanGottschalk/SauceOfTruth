@@ -54,15 +54,16 @@ export const OG_IMAGE = {
   torchGlowAlpha: '44', // Hex alpha of the golden glow behind the cauldron
 } as const;
 
-// App icons (app/icon.tsx, app/apple-icon.tsx): the cauldron of golden sauce on the cave
-// background.
+// App icons (app/icon.tsx, app/apple-icon.tsx): the cauldron of golden sauce. `background`
+// puts it on the cave color; without it, the area around the cauldron is transparent.
 // Each `id` becomes a URL: /icon/<id>.
 export const APP_ICONS = [
-  { id: 'small', size: 32 }, // Browser tab
-  { id: 'pwa', size: 192 }, // Installed app
-  { id: 'large', size: 512 }, // Installed app splash screen
+  { id: 'small', size: 32, background: false }, // Browser tab
+  { id: 'pwa', size: 192, background: true }, // Installed app
+  { id: 'large', size: 512, background: true }, // Installed app splash screen
 ] as const;
 export const APPLE_ICON_SIZE = 180;
+export const APPLE_ICON_BACKGROUND = true; // Keep on: iOS fills transparent areas with black
 export const ICON_FILL = 0.85; // How much of the icon's width the cauldron fills
 export const ICON_CONTENT_TYPE = 'image/png';
 

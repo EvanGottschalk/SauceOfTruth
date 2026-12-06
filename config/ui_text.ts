@@ -10,7 +10,8 @@ export const TEMPLE_TEXT = {
   // Scene landmark
   sceneLabel: 'The temple, where the council of wizards gathers around the Sauce of Truth',
   answerPanelLabel: 'The council’s answer', // Answer panel landmark
-  about: 'About', // Header button that opens "About the Temple"
+  learnMore: 'Learn More', // Hover text and name of the round "?" beside the tagline (opens "About the Temple")
+  learnMoreIcon: '?', // What the round button shows
   accountBarLabel: 'Sound and account', // The top-right group of buttons
   soundLabel: 'Sound', // Accessible name of the sound icon button (its on/off state is aria-pressed)
   soundTooltip: (on: boolean) => (on ? 'Sound is on' : 'Sound is off'), // Hover text

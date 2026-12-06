@@ -108,16 +108,13 @@ test('a question goes to the council and the Sauce answers', async ({ page }) =>
     'silent',
   );
 
-  // The question is saved to Past Prophecies, and reopens from there
+  // Ask Another clears the way for the next question. Past Prophecies shows only while logged
+  // in, and accounts don't exist yet, so its button stays hidden.
   await page.getByRole('button', { name: DIALOGUE_TEXT.askAnother }).click();
   await expect(page.getByLabel(DIALOGUE_TEXT.questionLabel)).toBeFocused();
-  await page.getByRole('button', { name: TEMPLE_TEXT.pastPropheciesButton(1) }).click();
-  const drawer = page.getByRole('dialog', { name: HISTORY_TEXT.title });
-  await expect(drawer).toBeVisible();
-  await drawer.getByText(YES_NO_FIXTURE.question).click();
-  await expect(drawer).toBeHidden();
-  await expect(page.getByTestId('sauce-verdict')).toHaveText(ZOT.verdict);
-  await expect(page.getByText(DIALOGUE_TEXT.restored)).toBeVisible();
+  const pastProphecies = TEMPLE_TEXT.pastPropheciesButton(1);
+  await expect(page.getByRole('button', { name: pastProphecies })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: HISTORY_TEXT.title })).toBeHidden();
 });
 
 test('a rate-limited question shows the Sauce’s message and a retry', async ({ page }) => {
@@ -139,9 +136,31 @@ test('a rate-limited question shows the Sauce’s message and a retry', async ({
   );
 });
 
-test('About the Temple opens, explains the count, and closes with Escape', async ({ page }) => {
+test('the "?" beside the tagline opens About the Temple, which closes with Escape', async ({
+  page,
+}) => {
   await page.goto('/');
-  await page.getByRole('button', { name: TEMPLE_TEXT.about }).click();
+  const learnMore = page.getByRole('button', { name: TEMPLE_TEXT.learnMore });
+  await expect(learnMore).toHaveText(TEMPLE_TEXT.learnMoreIcon);
+  await expect(learnMore).toHaveAttribute('title', TEMPLE_TEXT.learnMore);
+
+  // Round, and smaller than the sound button
+  const sound = page.getByRole('button', { name: TEMPLE_TEXT.soundLabel });
+  const [box, soundBox] = [await learnMore.boundingBox(), await sound.boundingBox()];
+  expect(box && Math.abs(box.width - box.height)).toBeLessThanOrEqual(1);
+  expect(box && soundBox && box.width).toBeLessThan(soundBox?.width ?? 0);
+
+  // It sits to the right of the tagline, on the same line
+  const tagline = page.getByText(TEMPLE_TEXT.tagline);
+  const taglineBox = await tagline.boundingBox();
+  expect(box && taglineBox && box.x).toBeGreaterThanOrEqual(
+    (taglineBox?.x ?? 0) + (taglineBox?.width ?? 0),
+  );
+
+  // The old rectangular About button is gone
+  await expect(page.getByRole('button', { name: 'About', exact: true })).toHaveCount(0);
+
+  await learnMore.click();
   const about = page.getByRole('dialog', { name: ABOUT_TEXT.title });
   await expect(about).toBeVisible();
   await expect(about.getByText(ABOUT_TEXT.countHeading)).toBeVisible();

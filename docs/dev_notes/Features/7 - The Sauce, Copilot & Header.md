@@ -41,6 +41,7 @@ Three changes to the Temple:
 - **Screen readers** hear the cauldron described with its color, for example "The Sauce of Truth glows brilliant green as it speaks."
 - **About the Temple** explains what the colors mean.
 - **Elsewhere:** the cauldron of golden sauce is also on the 404 and error pages, the app icons and the link-preview image. In the link preview, the seventh wizard stands behind the cauldron.
+- **Icon backgrounds (updated 2026-12-05):** the browser-tab icon is the cauldron alone on a transparent background. The installed-app icons (192 and 512px) and the Apple icon keep the dark cave background, because iOS fills transparent areas with black. Each is set by `background` in `APP_ICONS` and `APPLE_ICON_BACKGROUND` (`config/site_metadata.ts`).
 
 ### Copilot
 - A purple wizard labeled **Copilot** joins the arc. On mobile the council is three per row, with Copilot centered on the last row.
@@ -60,7 +61,14 @@ Three changes to the Temple:
   - The choice is remembered in this browser, as before.
   - The old "Sound: On / Off" text button is gone.
 - **Sign Up / Log In:** accounts don't exist yet, so each opens a small "coming soon" notice. It says that anyone may still ask and that Past Prophecies stay in the browser. Escape, Close or a click outside closes it.
-- **About** and **Past Prophecies** are still beside the title.
+- **Past Prophecies (updated 2026-12-05):** moved into the corner, on its own row beneath Log In, flush with the right edge. It shows **only while logged in**.
+  - Accounts don't exist yet, so `hooks/useAccount.ts` always reports logged out, and the button is hidden for everyone. Questions are still saved in the browser; there's just no way to open them until sign-in exists.
+  - While logged in on narrow screens, the centered title is pushed down further (`pt-28` instead of `pt-12`) to clear the corner's second row.
+
+### Learn More (added 2026-12-05)
+- A small round **"?"** button sits just right of the tagline. It's smaller than the sound button (28px vs 44px).
+- Hovering shows **"Learn More"**, which is also its name for screen readers. Clicking it opens **About the Temple**.
+- It replaces the old rectangular **About** button, which is gone.
 
 ### Optional scenery (added 2026-12-01)
 - The wall torches and the stone pillars can each be switched on or off with `SCENE_DECOR` in `config/ui_config.ts`. **Both are off.**
@@ -78,8 +86,9 @@ Three changes to the Temple:
 | `components/sauce/Cauldron.tsx` | Builds the layer list once, giving each frame its animation class and delay. Sets `--sauce-color` and `--sauce-glow-radius`, and has `data-mood` / `data-tone` for CSS and tests. |
 | `components/ui/PixelSprite.tsx` | Layers can now carry a `style` (the per-bubble animation delays) |
 | `app/globals.css` | Frame-swap keyframes (`frame-N-of-3/2`, `bubble-*`, `steam-rise`, all with `steps(1)`), `.sauce-glow`, `.sauce-aura`, the rolling boil (`[data-mood='pondering']` shortens `--sauce-bubble-duration`), and the color transition on the cauldron's pixels. Non-first frames are hidden when motion is reduced. |
-| `components/temple/TempleHeader.tsx` | `TempleCorner`: the corner group (`role="group"`, labeled "Sound and account"), absolutely positioned against the page. `TempleHeader`: the title row with About and Past Prophecies. |
-| `components/ui/PixelButton.tsx` | New `shape` prop: `'square'` (default), `'pill'` or `'circle'` |
+| `components/temple/TempleHeader.tsx` | `TempleCorner`: absolutely positioned against the page. Row 1 is the group labeled "Sound and account" (`role="group"`); row 2 is Past Prophecies, while logged in. `TempleHeader`: the title, and the tagline with the "?" Learn More button. |
+| `hooks/useAccount.ts` | `useAccount()` → `{ loggedIn }`. Always logged out until accounts are built; the real session goes here. |
+| `components/ui/PixelButton.tsx` | New `shape` prop: `'square'` (default), `'pill'`, `'circle'` or `'circleSmall'` (the "?") |
 | `config/ui_config.ts` | `SCENE_DECOR` (`torches`, `pillars`), used by `components/temple/TempleScene.tsx` |
 | `components/temple/AccountNotice.tsx` | The Sign Up / Log In "coming soon" modal (the centered `Drawer`) |
 | `config/ui_text.ts` | `SAUCE_TEXT` (color names, mood descriptions), `ACCOUNT_TEXT`, new `TEMPLE_TEXT` keys, `ABOUT_TEXT.sauceColors`; every "Zot" in the copy is now the Sauce |
@@ -89,7 +98,7 @@ Three changes to the Temple:
 | `config/costs.ts` | Price for `gpt-5.4` (Copilot's model) |
 | `lib/sprites/images.tsx`, `app/icon.tsx`, `app/apple-icon.tsx` | `CauldronIcon` (was `PortraitIcon`), and a `TempleCard` with the cauldron |
 | `tests/unit/temple/sauce.test.ts` | Colors and thresholds, the art staying on its canvas, every pixel being in the palette, the seven seats, and every seated model being priced |
-| `tests/e2e/temple.spec.ts` | The sauce goes from gold to red on a "no" verdict; the corner's order, position and coming-soon notices; seven wizards including Copilot |
+| `tests/e2e/temple.spec.ts` | The sauce goes from gold to red on a "no" verdict; the corner's order, position and coming-soon notices; Past Prophecies hidden while logged out; the "?" (round, smaller than the sound button, right of the tagline) opens About; seven wizards including Copilot |
 
 ### How the color is chosen
 - **Lean** = (yes − no) ÷ wizards who answered. Mixed answers count in the total, which softens the lean.
