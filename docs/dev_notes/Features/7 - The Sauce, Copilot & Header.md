@@ -48,6 +48,11 @@ Three changes to the Temple:
 - Until its Azure keys are set, the backup model (Claude) answers in Copilot's seat, like any other seat without a key. Visitors see no difference.
 
 ### The top-right corner
+- **Placement (updated 2026-12-01):** pinned to the top-right corner of the **page itself**, not of the centered content column.
+  - It scrolls away with the page; it isn't fixed to the screen.
+  - The title and the rest of the page moved up into the space the corner row used to take.
+  - On narrow screens (below `md`), the centered title is pushed down just enough to clear it.
+- **Shapes:** the sound button is a circle, and Sign Up and Log In are pills.
 - Left to right: the **sound icon**, **Sign Up**, then **Log In**.
 - **Sound icon:**
   - A pixel speaker with sound waves. While sound is off (the default), a red slash is drawn through it.
@@ -56,6 +61,10 @@ Three changes to the Temple:
   - The old "Sound: On / Off" text button is gone.
 - **Sign Up / Log In:** accounts don't exist yet, so each opens a small "coming soon" notice. It says that anyone may still ask and that Past Prophecies stay in the browser. Escape, Close or a click outside closes it.
 - **About** and **Past Prophecies** are still beside the title.
+
+### Optional scenery (added 2026-12-01)
+- The wall torches and the stone pillars can each be switched on or off with `SCENE_DECOR` in `config/ui_config.ts`. **Both are off.**
+- Turning the torches off also removes the two pools of torchlight they cast on the cave wall. The CSS variable `--cave-torchlight` drops to 0% through the scene's `data-torches` attribute.
 
 ## Technical Description
 
@@ -69,7 +78,9 @@ Three changes to the Temple:
 | `components/sauce/Cauldron.tsx` | Builds the layer list once, giving each frame its animation class and delay. Sets `--sauce-color` and `--sauce-glow-radius`, and has `data-mood` / `data-tone` for CSS and tests. |
 | `components/ui/PixelSprite.tsx` | Layers can now carry a `style` (the per-bubble animation delays) |
 | `app/globals.css` | Frame-swap keyframes (`frame-N-of-3/2`, `bubble-*`, `steam-rise`, all with `steps(1)`), `.sauce-glow`, `.sauce-aura`, the rolling boil (`[data-mood='pondering']` shortens `--sauce-bubble-duration`), and the color transition on the cauldron's pixels. Non-first frames are hidden when motion is reduced. |
-| `components/temple/TempleHeader.tsx` | The corner group (`role="group"`, labeled "Sound and account"), with `SoundToggle` inside. Then the title row with About and Past Prophecies. |
+| `components/temple/TempleHeader.tsx` | `TempleCorner`: the corner group (`role="group"`, labeled "Sound and account"), absolutely positioned against the page. `TempleHeader`: the title row with About and Past Prophecies. |
+| `components/ui/PixelButton.tsx` | New `shape` prop: `'square'` (default), `'pill'` or `'circle'` |
+| `config/ui_config.ts` | `SCENE_DECOR` (`torches`, `pillars`), used by `components/temple/TempleScene.tsx` |
 | `components/temple/AccountNotice.tsx` | The Sign Up / Log In "coming soon" modal (the centered `Drawer`) |
 | `config/ui_text.ts` | `SAUCE_TEXT` (color names, mood descriptions), `ACCOUNT_TEXT`, new `TEMPLE_TEXT` keys, `ABOUT_TEXT.sauceColors`; every "Zot" in the copy is now the Sauce |
 | `config/zot.ts` | The judge's persona in both prompts, and the fallback and no-quorum lines, are now the Sauce |

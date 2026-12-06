@@ -16,7 +16,7 @@ import { AboutTemple } from './AboutTemple';
 import { AccountNotice, type AccountAction } from './AccountNotice';
 import { AnswerPanel } from './AnswerPanel';
 import { PastProphecies } from './PastProphecies';
-import { TempleHeader } from './TempleHeader';
+import { TempleCorner, TempleHeader } from './TempleHeader';
 import { TempleScene } from './TempleScene';
 
 const NO_ENTRIES: ReadonlySet<string> = new Set();
@@ -81,12 +81,14 @@ export function Temple({ seats, minQuorum }: TempleProps) {
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 py-4 sm:px-6 md:gap-0 md:py-6">
-      <TempleHeader
-        savedCount={history.prophecies.length}
+      <TempleCorner
         soundOn={sound.enabled}
         onToggleSound={sound.toggle}
         onSignUp={() => openAccount('signUp')}
         onLogIn={() => openAccount('logIn')}
+      />
+      <TempleHeader
+        savedCount={history.prophecies.length}
         onOpenAbout={() => setAboutOpen(true)}
         onOpenHistory={() => setHistoryOpen(true)}
       />

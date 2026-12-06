@@ -39,8 +39,10 @@ textarea:focus-visible {
 
 /* ── The cave ─────────────────────────────────────────────────────────────────────────── */
 
-/* Torchlight pools on a dark wall, a floor line, and a faint stone-block pattern. */
+/* Torchlight pools on a dark wall, a floor line, and a faint stone-block pattern. The pools by
+   the wall torches only show while the torches are on (SCENE_DECOR in config/ui_config.ts). */
 .temple-cave {
+  --cave-torchlight: 18%;
   background:
     radial-gradient(
       ellipse at 50% 85%,
@@ -49,12 +51,12 @@ textarea:focus-visible {
     ),
     radial-gradient(
       circle at 6% 20%,
-      color-mix(in srgb, var(--temple-torch) 18%, transparent),
+      color-mix(in srgb, var(--temple-torch) var(--cave-torchlight), transparent),
       transparent 30%
     ),
     radial-gradient(
       circle at 94% 20%,
-      color-mix(in srgb, var(--temple-torch) 18%, transparent),
+      color-mix(in srgb, var(--temple-torch) var(--cave-torchlight), transparent),
       transparent 30%
     ),
     repeating-linear-gradient(
@@ -76,6 +78,9 @@ textarea:focus-visible {
       var(--temple-bg) 100%
     );
   border: var(--temple-frame-border) solid var(--temple-stone);
+}
+.temple-cave[data-torches='false'] {
+  --cave-torchlight: 0%;
 }
 
 /* Framed stone panels with a gold inner trim (dialogue box, answer panel, drawer). */

@@ -169,11 +169,23 @@ test('the top-right corner holds Sound, Sign Up and Log In, in that order', asyn
   const corner = page.getByRole('group', { name: TEMPLE_TEXT.accountBarLabel });
   await expect(corner.getByRole('button')).toHaveText(['', TEMPLE_TEXT.signUp, TEMPLE_TEXT.logIn]);
 
-  // The corner sits at the top right of the page
+  // The corner sits in the top-right corner of the page itself, not of the content column
   const box = await corner.boundingBox();
   const viewport = page.viewportSize();
-  expect(box && viewport && box.x + box.width > viewport.width * 0.8).toBe(true);
-  expect(box && box.y < 60).toBe(true);
+  expect(box && viewport && viewport.width - (box.x + box.width)).toBeLessThanOrEqual(24);
+  expect(box && box.y).toBeLessThanOrEqual(24);
+
+  // A round sound button and two pill-shaped buttons
+  const [sound, signUp] = [corner.getByRole('button').first(), corner.getByRole('button').nth(1)];
+  const soundBox = await sound.boundingBox();
+  expect(soundBox && Math.abs(soundBox.width - soundBox.height)).toBeLessThanOrEqual(1);
+  for (const button of [sound, signUp]) {
+    const radius = await button.evaluate((el) =>
+      parseFloat(getComputedStyle(el).borderTopLeftRadius),
+    );
+    const height = (await button.boundingBox())?.height ?? 0;
+    expect(radius).toBeGreaterThanOrEqual(height / 2);
+  }
 
   // Until accounts exist, each opens a "coming soon" notice
   await corner.getByRole('button', { name: TEMPLE_TEXT.logIn }).click();

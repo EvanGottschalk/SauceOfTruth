@@ -1,6 +1,7 @@
-// The cave temple: pillars and torches on the walls, the cauldron of sauce at the center, and
-// the council of wizards around it.
+// The cave temple: the cauldron of sauce at the center, the council of wizards around it, and
+// optional pillars and wall torches (switched on or off in SCENE_DECOR, config/ui_config.ts).
 import { PILLAR_LAYERS, PILLAR_PALETTE, PILLAR_SIZE } from '@config/sprites';
+import { SCENE_DECOR } from '@config/ui_config';
 import { TEMPLE_TEXT } from '@config/ui_text';
 import { CouncilCircle } from '@/components/council/CouncilCircle';
 import { Cauldron } from '@/components/sauce/Cauldron';
@@ -34,12 +35,21 @@ export function TempleScene({ seats, statuses, mood, look, onSelectWizard }: Tem
   return (
     <section
       aria-label={TEMPLE_TEXT.sceneLabel}
+      data-torches={SCENE_DECOR.torches}
       className="temple-cave relative flex flex-col items-center gap-5 overflow-hidden px-3 pt-6 pb-6 md:block md:aspect-(--temple-scene-aspect) md:p-0"
     >
-      <Pillar className="left-0" />
-      <Pillar className="right-0" />
-      <Torch className="absolute top-4 left-4 w-4 md:top-20 md:left-14 md:w-6" />
-      <Torch className="absolute top-4 right-4 w-4 md:top-20 md:right-14 md:w-6" />
+      {SCENE_DECOR.pillars && (
+        <>
+          <Pillar className="left-0" />
+          <Pillar className="right-0" />
+        </>
+      )}
+      {SCENE_DECOR.torches && (
+        <>
+          <Torch className="absolute top-4 left-4 w-4 md:top-20 md:left-14 md:w-6" />
+          <Torch className="absolute top-4 right-4 w-4 md:top-20 md:right-14 md:w-6" />
+        </>
+      )}
       <div className="relative md:absolute md:top-(--temple-centerpiece-y) md:left-1/2 md:-translate-x-1/2 md:-translate-y-full">
         <Cauldron mood={mood} look={look} />
       </div>

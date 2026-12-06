@@ -4,6 +4,7 @@
 > - Zot and his altar are replaced by the cauldron of sauce (`components/sauce/Cauldron.tsx`). `zotMood` is now `sauceMood`, and the verdict's test id is `sauce-verdict`.
 > - The council has seven wizards.
 > - The header's text Sound button is replaced by a sound icon, plus Sign Up and Log In in the top-right corner.
+> - Torches and pillars can be switched on or off (`SCENE_DECOR`). Both are off since 2026-12-01.
 
 **Status:** Built (Phase 4) on 2026-11-30. Verified by:
 - unit tests for its logic;

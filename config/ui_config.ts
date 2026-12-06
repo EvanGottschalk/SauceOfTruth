@@ -59,6 +59,14 @@ export const SCENE_LAYOUT = {
   },
 } as const;
 
+// Optional scenery in the temple scene. Set to true to show it.
+//  - torches: the two wall torches, and the pools of torchlight they cast on the cave wall
+//  - pillars: the stone pillars at the scene's left and right edges (desktop only)
+export const SCENE_DECOR = {
+  torches: false,
+  pillars: false,
+} as const satisfies Record<string, boolean>;
+
 // Matches the user's OS-level "reduce motion" setting (hooks/useReducedMotion.ts).
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
