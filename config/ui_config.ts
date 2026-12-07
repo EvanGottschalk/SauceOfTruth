@@ -41,23 +41,42 @@ export const EFFECT_SIZES = {
   shakePx: 3, // How far the cauldron rattles on an error
 } as const;
 
-// Desktop scene geometry (md breakpoint and up). On mobile the council is a grid of three
-// across instead, with the last row centered.
-export const SCENE_LAYOUT = {
-  aspectRatio: '16 / 8', // Width / height of the desktop scene
-  centerpieceBottomPct: 84, // Where the cauldron's base sits, from the top of the scene
-  floorLinePct: 72, // Where the back wall meets the floor, from the top (pillars stand on it)
-  // The council's arc: wizards are spaced evenly from startDeg to endDeg (180 = far left,
-  // 0 = far right) on an ellipse around the cauldron. Positions mark each wizard's feet.
-  councilArc: {
-    centerXPct: 50,
-    centerYPct: 90,
-    radiusXPct: 42,
-    radiusYPct: 64,
-    startDeg: 165,
-    endDeg: 15,
+// Which version of each sprite to draw (config/sprites.ts):
+//  - 'classic': the original art and sizes
+//  - 'detailed' (added 2026-12-05): wizards redrawn to match the cauldron's style, and both
+//    drawn at the same on-screen pixel size, so their pixels match. The detailed cauldron is
+//    the same art as the classic one, drawn slightly smaller.
+export type SpriteVersion = 'classic' | 'detailed';
+export const SPRITE_VERSIONS = {
+  wizards: 'classic',
+  cauldron: 'detailed',
+} as const satisfies Record<'wizards' | 'cauldron', SpriteVersion>;
+
+// Desktop scene geometry (md breakpoint and up), for each version of the wizards. The detailed
+// wizards are taller, so their scene is taller and their arc lower, keeping the back row's hats
+// inside the scene. On mobile the council is a grid of three across instead, with the last row
+// centered.
+//  - aspectRatio: width / height of the desktop scene
+//  - centerpieceBottomPct: where the cauldron's base sits, from the top of the scene
+//  - floorLinePct: where the back wall meets the floor, from the top (pillars stand on it)
+//  - councilArc: wizards are spaced evenly from startDeg to endDeg (180 = far left, 0 = far
+//    right) on an ellipse around the cauldron. Positions mark each wizard's feet.
+const COUNCIL_ARC = { centerXPct: 50, centerYPct: 90, radiusXPct: 42, startDeg: 165, endDeg: 15 };
+const SCENE_LAYOUTS = {
+  classic: {
+    aspectRatio: '16 / 8',
+    centerpieceBottomPct: 84,
+    floorLinePct: 72,
+    councilArc: { ...COUNCIL_ARC, radiusYPct: 64 },
+  },
+  detailed: {
+    aspectRatio: '16 / 9',
+    centerpieceBottomPct: 84,
+    floorLinePct: 72,
+    councilArc: { ...COUNCIL_ARC, radiusYPct: 50 },
   },
 } as const;
+export const SCENE_LAYOUT = SCENE_LAYOUTS[SPRITE_VERSIONS.wizards];
 
 // Optional scenery in the temple scene. Set to true to show it.
 //  - torches: the two wall torches, and the pools of torchlight they cast on the cave wall

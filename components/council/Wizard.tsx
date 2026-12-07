@@ -1,7 +1,8 @@
 // One council wizard: its sprite in its provider's color, a status badge and its name.
 // Once it has spoken (or stayed silent), choosing it opens its entry in "The Council's Words".
 import type { CSSProperties } from 'react';
-import { FIGURE_SIZE, WIZARD_BODY_LAYER, WIZARD_POSE, wizardPalette } from '@config/sprites';
+import { WIZARD_ART } from '@config/sprites';
+import { SPRITE_VERSIONS } from '@config/ui_config';
 import { WIZARD_TEXT } from '@config/ui_text';
 import { PixelSprite } from '@/components/ui/PixelSprite';
 import type { SeatStatus } from '@/lib/temple/askState';
@@ -29,7 +30,7 @@ interface WizardProps {
   onSelect: (oracleId: string) => void;
 }
 
-const POSE = WIZARD_POSE;
+const ART = WIZARD_ART[SPRITE_VERSIONS.wizards]; // Classic or detailed (config/ui_config.ts)
 
 export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProps) {
   const kind = status.kind;
@@ -38,6 +39,7 @@ export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProp
     '--seat-y': `${position.yPct}%`,
     '--seat-color': seat.color,
     '--seat-delay': `${delayMs}ms`,
+    zIndex: Math.round(position.yPct), // Wizards nearer the front of the arc overlap those behind
   } as CSSProperties;
   return (
     <li
@@ -56,15 +58,16 @@ export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProp
           {WIZARD_TEXT.badge[kind]}
         </span>
         <PixelSprite
-          width={FIGURE_SIZE.width}
-          height={FIGURE_SIZE.height}
-          palette={wizardPalette(seat.color)}
+          width={ART.size.width}
+          height={ART.size.height}
+          palette={ART.palette(seat.color)}
           layers={[
-            WIZARD_BODY_LAYER,
-            ...POSE.staff,
-            { ...POSE.gem, className: kind === 'silent' ? '' : 'anim-twinkle' },
+            ART.body,
+            ...ART.pose.staff,
+            { ...ART.pose.gem, className: kind === 'silent' ? '' : 'anim-twinkle' },
           ]}
-          className={`w-12 md:w-16 ${SPRITE_CLASSES[kind]}`}
+          widths={ART.widths}
+          className={SPRITE_CLASSES[kind]}
         />
         <span
           aria-hidden="true"

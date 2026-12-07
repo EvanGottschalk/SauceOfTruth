@@ -11,6 +11,9 @@ import {
   CAULDRON_SHIMMER_FRAMES,
   CAULDRON_SIZE,
   CAULDRON_STEAM,
+  CAULDRON_WIDTHS,
+  WIZARD_ART,
+  wizardStillLayers,
   SPEAKER_LAYER,
   SPEAKER_SIZE,
   SPEAKER_SLASH_LAYER,
@@ -150,6 +153,42 @@ describe('cauldron art', () => {
 
   it('draws the pot with full-width rows', () => {
     for (const row of CAULDRON_POT_LAYER.rows) expect(row).toHaveLength(CAULDRON_SIZE.width);
+  });
+});
+
+describe('wizard art', () => {
+  const fits = (layer: SpriteLayer, width: number, height: number) => {
+    expect(layer.dy ?? 0).toBeGreaterThanOrEqual(0);
+    expect((layer.dy ?? 0) + layer.rows.length).toBeLessThanOrEqual(height);
+    for (const row of layer.rows) expect((layer.dx ?? 0) + row.length).toBeLessThanOrEqual(width);
+  };
+
+  for (const version of ['classic', 'detailed'] as const) {
+    it(`${version}: keeps every layer on the canvas, with every pixel in the palette`, () => {
+      const art = WIZARD_ART[version];
+      const palette = art.palette('#5b8def');
+      for (const layer of wizardStillLayers(art)) {
+        fits(layer, art.size.width, art.size.height);
+        for (const ch of layer.rows.join('').replaceAll('.', '')) {
+          expect(palette[ch], `pixel "${ch}"`).toMatch(/^#[0-9a-f]{6}$/);
+        }
+      }
+    });
+  }
+
+  it('detailed: the body rows are all one width', () => {
+    const rows = WIZARD_ART.detailed.body.rows;
+    for (const row of rows) expect(row).toHaveLength(rows[0]!.length);
+  });
+
+  it('detailed: draws the wizards and the cauldron with pixels of the same size', () => {
+    const wizard = WIZARD_ART.detailed;
+    const cauldron = CAULDRON_WIDTHS.detailed;
+    for (const screen of ['base', 'md', 'lg'] as const) {
+      expect(wizard.widths[screen] / wizard.size.width).toBe(
+        cauldron[screen] / CAULDRON_SIZE.width,
+      );
+    }
   });
 });
 

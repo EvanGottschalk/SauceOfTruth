@@ -12,8 +12,10 @@ import {
   CAULDRON_SHIMMER_FRAMES,
   CAULDRON_SIZE,
   CAULDRON_STEAM,
+  CAULDRON_WIDTHS,
   cauldronPalette,
 } from '@config/sprites';
+import { SPRITE_VERSIONS } from '@config/ui_config';
 import { SAUCE_TEXT } from '@config/ui_text';
 import { PixelSprite, type PixelLayer } from '@/components/ui/PixelSprite';
 import type { SauceMood } from '@/lib/temple/askState';
@@ -64,7 +66,8 @@ export function Cauldron({ mood, look }: { mood: SauceMood; look: SauceLook }) {
         height={CAULDRON_SIZE.height}
         palette={cauldronPalette(shade)}
         layers={LAYERS}
-        className={`sauce-glow relative w-36 md:w-52 ${mood === 'troubled' ? 'anim-shake' : ''}`}
+        widths={CAULDRON_WIDTHS[SPRITE_VERSIONS.cauldron]}
+        className={`sauce-glow relative ${mood === 'troubled' ? 'anim-shake' : ''}`}
       />
     </div>
   );

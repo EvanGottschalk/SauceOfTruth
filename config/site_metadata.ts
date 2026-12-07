@@ -41,8 +41,12 @@ export const OG_IMAGE = {
   alt: 'A cauldron of golden sauce bubbling on a fire, with the council of AI wizards around it',
   size: { width: 1200, height: 630 },
   contentType: 'image/png',
-  cauldronScale: 8, // Pixel size of the cauldron sprite in the image
-  wizardScale: 6, // Pixel size of each council wizard
+  // Pixel size of the cauldron and of each wizard in the image, for each sprite version
+  // (SPRITE_VERSIONS, config/ui_config.ts). The detailed versions share one size.
+  scales: {
+    classic: { cauldron: 8, wizard: 6 },
+    detailed: { cauldron: 6, wizard: 6 },
+  },
   titleSize: 64, // Font size of the title, in px
   taglineSize: 30,
   titleSpacing: 2, // Letter spacing of the title, in px

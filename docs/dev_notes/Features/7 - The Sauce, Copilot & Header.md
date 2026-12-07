@@ -70,6 +70,24 @@ Three changes to the Temple:
 - Hovering shows **"Learn More"**, which is also its name for screen readers. Clicking it opens **About the Temple**.
 - It replaces the old rectangular **About** button, which is gone.
 
+### Detailed sprites (added 2026-12-05)
+- **Why:** the original wizards were flat and small next to the cauldron, so the two art styles clashed. Their pixels were also drawn smaller on screen than the cauldron's.
+- **The detailed wizard** is redrawn in the cauldron's style, on a 20 × 28 canvas (was 15 × 21):
+  - the same dark outline, with 3–4 tones per material, lit from the upper left like the cauldron;
+  - a hat with a gold band and a wide brim that shades the face;
+  - brows, eyes and a nose; a shaded mustache and beard down to a gold belt;
+  - a robe with folds and a hem warmed by the fire's light, plus boots;
+  - a fist gripping a two-tone staff topped by an outlined gem.
+  - It's still one sprite tinted per provider. The light, base, shadow and deep-shadow robe tones are all computed from the provider's color, so a new wizard still needs only a color.
+- **Matched pixels:** the detailed wizards and the cauldron share one pixel size: 4 screen px per art pixel on phones and mid-width screens, 5 from 1024px up.
+  - Cauldron: 128px wide (160px on large screens). The classic cauldron is 144px (208px).
+  - Wizards: 80px wide (100px on large screens). The classic wizards are 48px (64px).
+- **The detailed cauldron** is the same art as the classic one, drawn smaller to match.
+- **Scene:** the detailed wizards are taller, so the desktop scene is 16 : 9 (was 16 : 8), and the arc sits lower so the back row's hats stay inside it. Wizards nearer the front of the arc overlap those behind.
+- **Link preview:** draws whichever versions are switched on. The detailed ones share a 6px pixel size.
+- **Toggle:** `SPRITE_VERSIONS` in `config/ui_config.ts` sets `wizards` and `cauldron` each to `'classic'` or `'detailed'`. Both are `'detailed'`. Classic restores the original art, sizes and scene exactly; the scene layout follows the wizards' setting.
+  - Mixing them works, but the pixel sizes won't match.
+
 ### Optional scenery (added 2026-12-01)
 - The wall torches and the stone pillars can each be switched on or off with `SCENE_DECOR` in `config/ui_config.ts`. **Both are off.**
 - Turning the torches off also removes the two pools of torchlight they cast on the cave wall. The CSS variable `--cave-torchlight` drops to 0% through the scene's `data-torches` attribute.
@@ -80,7 +98,10 @@ Three changes to the Temple:
 | File | Role |
 |---|---|
 | `config/sauce.ts` | `SAUCE_SHADES` (gold, unclear, and yes/no × slight/strong/overwhelming; each is five colors: deep, surface, shine, bubble, foam), `SAUCE_LEAN_THRESHOLDS`, `SAUCE_MOTION`, `SAUCE_EFFECTS` |
-| `config/sprites.ts` | The cauldron is a 32 × 32 canvas: `CAULDRON_POT_LAYER`, `CAULDRON_LOGS_LAYER`, 3 `CAULDRON_FIRE_FRAMES`, 2 `CAULDRON_SHIMMER_FRAMES`, 3 `CAULDRON_BUBBLES` × 3 frames, `CAULDRON_STEAM`. `cauldronPalette(shade)` maps the sauce's pixels to the shade. Also `CAULDRON_STILL_LAYERS` / `CAULDRON_ICON` (images), `SPEAKER_*` (the sound icon) and `WIZARD_POSE`. Zot's sprites and the altar are removed. |
+| `config/sprites.ts` | The cauldron is a 32 × 32 canvas: `CAULDRON_POT_LAYER`, `CAULDRON_LOGS_LAYER`, 3 `CAULDRON_FIRE_FRAMES`, 2 `CAULDRON_SHIMMER_FRAMES`, 3 `CAULDRON_BUBBLES` × 3 frames, `CAULDRON_STEAM`. `cauldronPalette(shade)` maps the sauce's pixels to the shade. Also `CAULDRON_STILL_LAYERS` / `CAULDRON_ICON` (images) and `SPEAKER_*` (the sound icon). Zot's sprites and the altar are removed. Since 2026-12-05: `WIZARD_ART` (classic and detailed: size, body, pose, palette and on-screen `widths`), `wizardStillLayers(art)`, `CAULDRON_WIDTHS`, and the shared `DETAILED_PIXEL_SCALE`. |
+| `config/ui_config.ts` (sprites) | `SPRITE_VERSIONS` (the classic/detailed toggle), and `SCENE_LAYOUT`, now chosen from a classic and a detailed layout by the wizards' version |
+| `components/ui/PixelSprite.tsx` | New `widths` prop: sets the sprite's width on phones, from `md` and from `lg`, through CSS variables |
+| `config/site_metadata.ts` (sprites) | `OG_IMAGE.scales`: the link preview's pixel sizes for each version |
 | `lib/temple/sauce.ts` | `councilLean(tally)`, `sauceLook(tally)` → `{tone, strength}`, `sauceLookOf(state)`, `sauceShade(look)`. Pure and unit-tested. |
 | `lib/temple/askState.ts` | `sauceMood(state)` (was `zotMood`) |
 | `components/sauce/Cauldron.tsx` | Builds the layer list once, giving each frame its animation class and delay. Sets `--sauce-color` and `--sauce-glow-radius`, and has `data-mood` / `data-tone` for CSS and tests. |
@@ -97,7 +118,7 @@ Three changes to the Temple:
 | `lib/oracles/council.ts` | Resolves `baseURLEnv`. A missing URL counts as `not_configured`, so backups answer. |
 | `config/costs.ts` | Price for `gpt-5.4` (Copilot's model) |
 | `lib/sprites/images.tsx`, `app/icon.tsx`, `app/apple-icon.tsx` | `CauldronIcon` (was `PortraitIcon`), and a `TempleCard` with the cauldron |
-| `tests/unit/temple/sauce.test.ts` | Colors and thresholds, the art staying on its canvas, every pixel being in the palette, the seven seats, and every seated model being priced |
+| `tests/unit/temple/sauce.test.ts` | Colors and thresholds, the art staying on its canvas, every pixel being in the palette (cauldron and both wizard versions), the detailed wizard and cauldron sharing one pixel size, the seven seats, and every seated model being priced |
 | `tests/e2e/temple.spec.ts` | The sauce goes from gold to red on a "no" verdict; the corner's order, position and coming-soon notices; Past Prophecies hidden while logged out; the "?" (round, smaller than the sound button, right of the tagline) opens About; seven wizards including Copilot |
 
 ### How the color is chosen

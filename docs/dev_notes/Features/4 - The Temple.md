@@ -5,6 +5,7 @@
 > - The council has seven wizards.
 > - The header's text Sound button is replaced by a sound icon, plus Sign Up and Log In in the top-right corner.
 > - Torches and pillars can be switched on or off (`SCENE_DECOR`). Both are off since 2026-12-01.
+> - Since 2026-12-05, the wizards are redrawn in a detailed style that matches the cauldron, with a toggle back to the classic art (`SPRITE_VERSIONS`). `SCENE_LAYOUT` now depends on that toggle: the detailed scene is 16 : 9 with a lower arc.
 > - Since 2026-12-05, the Past Prophecies button sits in the corner below Log In and shows only while logged in. Accounts don't exist yet, so it's hidden for everyone. The About button is replaced by a small round "?" (Learn More) beside the tagline.
 
 **Status:** Built (Phase 4) on 2026-11-30. Verified by:

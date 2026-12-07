@@ -36,7 +36,7 @@ export function TempleScene({ seats, statuses, mood, look, onSelectWizard }: Tem
     <section
       aria-label={TEMPLE_TEXT.sceneLabel}
       data-torches={SCENE_DECOR.torches}
-      className="temple-cave relative flex flex-col items-center gap-5 overflow-hidden px-3 pt-6 pb-6 md:block md:aspect-(--temple-scene-aspect) md:p-0"
+      className="temple-cave relative isolate flex flex-col items-center gap-5 overflow-hidden px-3 pt-6 pb-6 md:block md:aspect-(--temple-scene-aspect) md:p-0"
     >
       {SCENE_DECOR.pillars && (
         <>

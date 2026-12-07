@@ -4,15 +4,14 @@
 import { OG_IMAGE, ICON_FILL, SITE_NAME } from '@config/site_metadata';
 import {
   CAULDRON_ICON,
-  FIGURE_SIZE,
   GOLDEN_CAULDRON_PALETTE,
-  WIZARD_STILL_LAYERS,
-  wizardPalette,
+  WIZARD_ART,
+  wizardStillLayers,
   type SpriteLayer,
   type SpritePalette,
 } from '@config/sprites';
 import { TEMPLE_TEXT } from '@config/ui_text';
-import { THEME_COLORS } from '@config/ui_config';
+import { SPRITE_VERSIONS, THEME_COLORS } from '@config/ui_config';
 import { spriteSvg, svgDataUri } from './svg';
 
 function Sprite(props: {
@@ -71,14 +70,15 @@ export function CauldronIcon({ size, background }: { size: number; background: b
 export function TempleCard({ wizardColors }: { wizardColors: readonly string[] }) {
   const sideCount = Math.floor(wizardColors.length / 2);
   const middle = wizardColors.length % 2 === 1 ? wizardColors[sideCount] : undefined;
+  const art = WIZARD_ART[SPRITE_VERSIONS.wizards];
   const wizard = (color: string, i: number) => (
     <Sprite
       key={i}
-      width={FIGURE_SIZE.width}
-      height={FIGURE_SIZE.height}
-      palette={wizardPalette(color)}
-      layers={WIZARD_STILL_LAYERS}
-      scale={OG_IMAGE.wizardScale}
+      width={art.size.width}
+      height={art.size.height}
+      palette={art.palette(color)}
+      layers={wizardStillLayers(art)}
+      scale={OG_IMAGE.scales[SPRITE_VERSIONS.wizards].wizard}
     />
   );
   return (
@@ -129,7 +129,7 @@ export function TempleCard({ wizardColors }: { wizardColors: readonly string[] }
           }}
         >
           {middle && wizard(middle, sideCount)}
-          <GoldenCauldron scale={OG_IMAGE.cauldronScale} />
+          <GoldenCauldron scale={OG_IMAGE.scales[SPRITE_VERSIONS.cauldron].cauldron} />
         </div>
         {wizardColors
           .slice(wizardColors.length - sideCount)

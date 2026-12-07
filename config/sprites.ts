@@ -6,7 +6,7 @@
 // '.' is transparent. Every other character is looked up in the sprite's palette.
 // Palette colors are plain hex, so the same art works in browsers and in image generation.
 import { SAUCE_SHADES, type SauceShade } from './sauce';
-import { THEME_COLORS } from './ui_config';
+import { THEME_COLORS, type SpriteVersion } from './ui_config';
 
 export type SpritePalette = Readonly<Record<string, string>>;
 
@@ -43,9 +43,9 @@ function shade(hex: string, keep = ROBE_SHADE_KEEP): string {
   return `#${channel(16)}${channel(8)}${channel(0)}`;
 }
 
-// ── Council wizards ──────────────────────────────────────────────────────────────────────
+// ── Council wizards, classic ─────────────────────────────────────────────────────────────
 // Canvas: 15 × 21. The body sits 3 pixels down, leaving headroom above the hat.
-export const FIGURE_SIZE = { width: 15, height: 21 } as const;
+const FIGURE_SIZE = { width: 15, height: 21 } as const;
 const BODY_TOP = 3;
 
 const WIZARD_BODY = [
@@ -83,7 +83,7 @@ export interface FigurePose {
 }
 
 // A wizard holding its staff at rest.
-export const WIZARD_POSE: FigurePose = {
+const WIZARD_POSE: FigurePose = {
   gem: { rows: STAFF_GEM, dx: STAFF_X, dy: BODY_TOP },
   staff: [
     { rows: STAFF_POLE, dx: STAFF_X, dy: BODY_TOP + GEM_ROWS },
@@ -91,7 +91,7 @@ export const WIZARD_POSE: FigurePose = {
   ],
 };
 
-export const WIZARD_BODY_LAYER: SpriteLayer = { rows: WIZARD_BODY, dy: BODY_TOP };
+const WIZARD_BODY_LAYER: SpriteLayer = { rows: WIZARD_BODY, dy: BODY_TOP };
 
 // A council wizard wears its provider's color (config/oracles.ts), and its staff gem glows in it.
 // `color` must be #rrggbb.
@@ -109,11 +109,159 @@ export const wizardPalette = (color: string): SpritePalette => ({
   g: GEM_CORE,
 });
 
-// A council wizard at rest, as one layer list (the link-preview image).
-export const WIZARD_STILL_LAYERS: readonly SpriteLayer[] = [
-  WIZARD_BODY_LAYER,
-  ...WIZARD_POSE.staff,
-  WIZARD_POSE.gem,
+// ── Council wizards, detailed (added 2026-12-05) ─────────────────────────────────────────
+// Drawn to match the cauldron: the same dark outline, 3–4 tones per material, light from the
+// upper left (shadow on the right), and a warm glow on the hem from the fire. Canvas: 20 × 28;
+// the figure fills the left 16 columns and the staff stands at its right.
+const DETAILED_FIGURE_SIZE = { width: 20, height: 28 } as const;
+
+const DETAILED_WIZARD_BODY = [
+  // The hat, its gold band and brim
+  '...DD...........',
+  '...D1DD.........',
+  '...D112D........',
+  '....D122D.......',
+  '....D1223D......',
+  '....D12233D.....',
+  '...D122233D.....',
+  '...D1222333D....',
+  '..DyYYYYYYYYzD..',
+  'D11222222233334D',
+  '.DDDDttttttDDDD.',
+  // Face: brows, eyes and nose in the brim's shadow
+  '....DBBttBBD....',
+  '....DSeSSeSD....',
+  '....DsSttSSD....',
+  // Mustache and beard over the robe, down to the belt
+  '..DD1wBBBBbbDD..',
+  '.D11wBBBBBBb33D.',
+  'D112wBBBBBBb33D.',
+  'D1122wBBBBb2334D',
+  'D11222wBBb22334D',
+  'D112222wb222334D',
+  'DyyYYYYYYYYYYzzD',
+  // The robe's skirt, with folds, a firelit hem and boots
+  'D11222232222334D',
+  'D11222232223334D',
+  'D11222232223334D',
+  'D12222232222334D',
+  'DooooooooooOOOOD',
+  '.DDDDDDDDDDDDDD.',
+  '..DKKKD..DKKKD..',
+] as const;
+
+const DETAILED_STAFF_X = 16;
+const DETAILED_GEM = ['.DD.', 'DgGD', 'DGGD', 'DGkD', '.DD.'] as const;
+
+const DETAILED_WIZARD_POSE: FigurePose = {
+  gem: { rows: DETAILED_GEM, dx: DETAILED_STAFF_X - 1 },
+  staff: [
+    {
+      rows: Array.from({ length: DETAILED_FIGURE_SIZE.height - DETAILED_GEM.length }, () => 'Nn'),
+      dx: DETAILED_STAFF_X,
+      dy: DETAILED_GEM.length,
+    },
+    // The fist gripping the staff, against the robe's right edge
+    { rows: ['DDDD', 'SSsD', 'tttD', 'DDDD'], dx: DETAILED_STAFF_X - 1, dy: 14 },
+  ],
+};
+
+// Mixes two #rrggbb colors: t = 0 gives `a`, t = 1 gives `b`.
+function mix(a: string, b: string, t: number): string {
+  const [na, nb] = [Number.parseInt(a.slice(1), 16), Number.parseInt(b.slice(1), 16)];
+  const channel = (shift: number) =>
+    Math.round(((na >> shift) & 0xff) * (1 - t) + ((nb >> shift) & 0xff) * t)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${channel(16)}${channel(8)}${channel(0)}`;
+}
+
+// How each robe tone is made from the provider's color.
+const DETAILED_ROBE = {
+  highlightTowardWhite: 0.3,
+  shadowKeep: 0.6,
+  deepShadowKeep: 0.38,
+  hemTowardFire: 0.45, // The hem catches the fire's light
+  hemShadowTowardFire: 0.3,
+} as const;
+
+const detailedWizardPalette = (color: string): SpritePalette => ({
+  D: OUTLINE,
+  '1': mix(color, '#ffffff', DETAILED_ROBE.highlightTowardWhite),
+  '2': color,
+  '3': shade(color, DETAILED_ROBE.shadowKeep),
+  '4': shade(color, DETAILED_ROBE.deepShadowKeep),
+  o: mix(color, THEME_COLORS.torchGlow, DETAILED_ROBE.hemTowardFire),
+  O: mix(
+    shade(color, DETAILED_ROBE.shadowKeep),
+    THEME_COLORS.torch,
+    DETAILED_ROBE.hemShadowTowardFire,
+  ),
+  y: '#f6dc8c', // Gold, lit
+  Y: THEME_COLORS.gold,
+  z: '#9c7a2c', // Gold, in shadow
+  s: '#f0c9a2', // Skin, lit
+  S: SKIN,
+  t: '#b98762', // Skin, in shadow
+  e: EYES,
+  w: '#fbf7ee', // Beard, lit
+  B: BEARD,
+  b: '#b3aa98', // Beard, in shadow
+  K: '#2a2030', // Boots
+  N: '#9a6e44', // Staff, lit
+  n: WOOD_DARK,
+  G: color,
+  g: GEM_CORE,
+  k: shade(color, DETAILED_ROBE.shadowKeep),
+});
+
+// ── Sprite versions (chosen in SPRITE_VERSIONS, config/ui_config.ts) ─────────────────────
+// On-screen width of a sprite, in CSS px: on phones (base), from 768px (md) and from 1024px (lg).
+export interface SpriteWidths {
+  base: number;
+  md: number;
+  lg: number;
+}
+
+// Screen pixels per art pixel for the detailed sprites. The wizards and the cauldron share it,
+// so their pixels are the same size.
+const DETAILED_PIXEL_SCALE: SpriteWidths = { base: 4, md: 4, lg: 5 };
+const scaledWidths = (artWidth: number): SpriteWidths => ({
+  base: artWidth * DETAILED_PIXEL_SCALE.base,
+  md: artWidth * DETAILED_PIXEL_SCALE.md,
+  lg: artWidth * DETAILED_PIXEL_SCALE.lg,
+});
+
+export interface WizardArt {
+  size: { width: number; height: number };
+  body: SpriteLayer;
+  pose: FigurePose;
+  palette: (color: string) => SpritePalette; // `color` must be #rrggbb
+  widths: SpriteWidths;
+}
+
+export const WIZARD_ART: Readonly<Record<SpriteVersion, WizardArt>> = {
+  classic: {
+    size: FIGURE_SIZE,
+    body: WIZARD_BODY_LAYER,
+    pose: WIZARD_POSE,
+    palette: wizardPalette,
+    widths: { base: 48, md: 64, lg: 64 },
+  },
+  detailed: {
+    size: DETAILED_FIGURE_SIZE,
+    body: { rows: DETAILED_WIZARD_BODY },
+    pose: DETAILED_WIZARD_POSE,
+    palette: detailedWizardPalette,
+    widths: scaledWidths(DETAILED_FIGURE_SIZE.width),
+  },
+};
+
+// A wizard at rest, as one layer list (the link-preview image).
+export const wizardStillLayers = (art: WizardArt): readonly SpriteLayer[] => [
+  art.body,
+  ...art.pose.staff,
+  art.pose.gem,
 ];
 
 // ── The cauldron of sauce (the centerpiece) ──────────────────────────────────────────────
@@ -257,6 +405,12 @@ export const CAULDRON_ICON = {
   height: CAULDRON_SIZE.height - STEAM_ROOM + 1,
   layers: CAULDRON_STILL_LAYERS.map((l) => ({ ...l, dy: (l.dy ?? 0) - STEAM_ROOM + 1 })),
 } as const;
+
+// The cauldron's on-screen width in each version. Both versions use the same art.
+export const CAULDRON_WIDTHS: Readonly<Record<SpriteVersion, SpriteWidths>> = {
+  classic: { base: 144, md: 208, lg: 208 },
+  detailed: scaledWidths(CAULDRON_SIZE.width),
+};
 
 // ── The sound toggle's icon (header) ─────────────────────────────────────────────────────
 // A speaker with sound waves. While sound is off, a slash is drawn across it.
