@@ -60,7 +60,7 @@ The finishing layer on the Temple:
 | `app/not-found.tsx`, `app/error.tsx`, `app/global-error.tsx` | 404, segment error (`retry`), and root-layout error (own `<html>`, fonts and theme) |
 | `components/temple/TempleNotice.tsx` | The shared panel with Zot that the 404 and error pages use |
 | `components/temple/AboutTemple.tsx` | The About modal. The quorum is passed from `app/page.tsx`, so `config/zot.ts` stays server-side. |
-| `components/ui/Drawer.tsx` | Now takes `placement: 'side' \| 'center'` |
+| `components/ui/Drawer.tsx` | Now takes `placement: 'side' \| 'center'`. The dialog is a flex column that never scrolls; only its inner column does. (Fixed 2026-12-22: the inner column once copied the dialog's max-height and overflowed it by the border width, which gave About a second scrollbar.) |
 | `config/sound.ts` | `SOUND_EFFECTS` (notes: frequency, start, duration, waveform, gain) and `SOUND_CONFIG` (volume, fades, storage key, confirm sound) |
 | `lib/temple/audio.ts` | `playSound(name)` with the Web Audio API. One lazy `AudioContext`; every note has a short fade in and out, so it doesn't click; errors are swallowed. |
 | `lib/temple/askSounds.ts` | `soundsForTransition(prev, next)`: pure, deduplicated, silent for restores |
