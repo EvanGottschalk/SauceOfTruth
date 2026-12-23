@@ -30,6 +30,9 @@ export const MOTION = {
   typewriterCharMs: 22, // Delay per character when the Sauce's verdict types out
   twinkleMs: 2_400, // One twinkle cycle of a staff gem
   seatStaggerMs: 170, // Animation offset between neighboring wizards
+  // A sage's head bob when the mouse moves over it (or it gets keyboard focus): the head drops
+  // for the first half, then comes back up. Plays once each time.
+  sageNodMs: 400,
 } as const;
 
 // Pixel sizes used by the CSS effects in globals.css.
@@ -39,6 +42,9 @@ export const EFFECT_SIZES = {
   glowPx: 6, // Glow radius around a wizard that has spoken
   ponderLiftPx: 3, // How far a pondering wizard bobs up
   shakePx: 3, // How far the cauldron rattles on an error
+  // How far a sage's head drops in its head bob, in the sprite's own pixels (not screen pixels),
+  // so it stays pixel-aligned at every size. Which rows are the head: `headRows` in WIZARD_ART.
+  sageNodDropPixels: 1,
 } as const;
 
 // Space between a dialog's gold trim and its content (components/ui/Drawer.tsx).
@@ -272,6 +278,9 @@ export const THEME_CSS_VARIABLES = {
   '--temple-glow-radius': `${EFFECT_SIZES.glowPx}px`,
   '--temple-ponder-lift': `${EFFECT_SIZES.ponderLiftPx}px`,
   '--temple-shake-distance': `${EFFECT_SIZES.shakePx}px`,
+  '--sage-nod-duration': `${MOTION.sageNodMs}ms`,
+  // In the sprite's own pixels: inside an SVG, CSS px are the viewBox's units
+  '--sage-nod-drop': `${EFFECT_SIZES.sageNodDropPixels}px`,
   '--temple-scene-aspect': SCENE_LAYOUT.aspectRatio,
   '--temple-centerpiece-y': `${SCENE_LAYOUT.centerpieceBottomPct}%`,
   '--temple-floor-top': `${SCENE_LAYOUT.floorLinePct}%`,

@@ -18,6 +18,18 @@ The Sauce asks seven different AI models at once. The introductions help users s
   - On phones they open above or below.
   - An open bubble sits in front of every sage, so it can cover some of them until it's closed.
 
+## Head bob on hover (added 2026-12-23)
+When the mouse moves over a sage, or it gets keyboard focus, the sage bobs its head once: its hat and face drop one sprite pixel, then come back up. Moving away and back plays it again. It's off under "reduce motion".
+- **Config:**
+  - `MOTION.sageNodMs`: the length of the whole bob.
+  - `EFFECT_SIZES.sageNodDropPixels`: how far the head drops, in the sprite's own pixels, so it stays crisp at every size.
+  - `headRows` in each `WIZARD_ART` version (`config/sprites.ts`): which body rows are the head. If you add or remove hat or face rows, change it to match.
+- **How:**
+  - `wizardHeadAndTorso()` splits the body into two layers, and `Wizard.tsx` draws the torso, then the head (class `sage-head`), then the staff.
+  - In `globals.css`, `.sage:hover .sage-head` and `.sage:focus-visible .sage-head` run the `sage-nod` keyframes with `steps(1, start)`, so the head jumps down for the first half and back up for the second, like sprite frames.
+  - Inside an SVG, CSS `px` are viewBox units, which is why the drop is measured in sprite pixels.
+  - A unit test checks that the head and torso always rejoin into the exact body.
+
 ## Config
 | What | Where |
 |---|---|

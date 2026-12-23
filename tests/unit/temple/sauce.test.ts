@@ -13,6 +13,7 @@ import {
   CAULDRON_STEAM,
   CAULDRON_WIDTHS,
   WIZARD_ART,
+  wizardHeadAndTorso,
   wizardStillLayers,
   SPEAKER_LAYER,
   SPEAKER_SIZE,
@@ -176,6 +177,16 @@ describe('wizard art', () => {
       }
     });
   }
+
+  it('splits every wizard into a head (which bobs) and a torso that rejoin exactly', () => {
+    for (const art of Object.values(WIZARD_ART)) {
+      const { head, torso } = wizardHeadAndTorso(art);
+      expect(art.headRows).toBeGreaterThan(0);
+      expect(art.headRows).toBeLessThan(art.body.rows.length);
+      expect([...head.rows, ...torso.rows]).toEqual(art.body.rows);
+      expect(torso.dy).toBe((head.dy ?? 0) + head.rows.length);
+    }
+  });
 
   it('detailed: the body rows are all one width', () => {
     const rows = WIZARD_ART.detailed.body.rows;

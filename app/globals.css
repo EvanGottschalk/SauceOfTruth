@@ -188,6 +188,18 @@ textarea:focus-visible {
   }
 }
 
+/* A sage's head bob: the head drops, then comes back up (with steps(1, start), each half holds
+   its value, so the move is one crisp pixel, like a sprite frame). */
+@keyframes sage-nod {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--sage-nod-drop));
+  }
+}
+
 @keyframes temple-shake {
   0%,
   100% {
@@ -323,6 +335,11 @@ textarea:focus-visible {
   .anim-ponder {
     animation: temple-ponder var(--temple-ponder-duration) steps(2) infinite;
     animation-delay: var(--seat-delay, 0ms); /* Wizards bob out of step */
+  }
+  /* A sage's head bobs once each time the mouse moves over it, or it gets keyboard focus */
+  .sage:hover .sage-head,
+  .sage:focus-visible .sage-head {
+    animation: sage-nod var(--sage-nod-duration) steps(1, start) 1;
   }
   .anim-twinkle {
     animation: temple-twinkle var(--temple-twinkle-duration) steps(1) infinite;

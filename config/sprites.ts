@@ -282,6 +282,10 @@ export interface WizardArt {
   pose: FigurePose;
   palette: (color: string) => SpritePalette; // `color` must be #rrggbb
   widths: SpriteWidths;
+  // How many of the body's top rows are the head (hat and face), which bobs when the mouse moves
+  // over the sage (EFFECT_SIZES.sageNodDropPixels and MOTION.sageNodMs in config/ui_config.ts).
+  // If you add or remove hat or face rows, change this to match.
+  headRows: number;
 }
 
 export const WIZARD_ART: Readonly<Record<WizardVersion, WizardArt>> = {
@@ -291,6 +295,7 @@ export const WIZARD_ART: Readonly<Record<WizardVersion, WizardArt>> = {
     pose: WIZARD_POSE,
     palette: wizardPalette,
     widths: { base: 48, md: 64, lg: 64 },
+    headRows: 10, // Hat, brim and the three face rows
   },
   detailed: {
     size: DETAILED_FIGURE_SIZE,
@@ -298,6 +303,7 @@ export const WIZARD_ART: Readonly<Record<WizardVersion, WizardArt>> = {
     pose: DETAILED_WIZARD_POSE,
     palette: detailedWizardPalette,
     widths: scaledWidths(DETAILED_FIGURE_SIZE.width),
+    headRows: 14, // Hat, band, brim and the three face rows
   },
   shaded: {
     size: FIGURE_SIZE,
@@ -305,7 +311,17 @@ export const WIZARD_ART: Readonly<Record<WizardVersion, WizardArt>> = {
     pose: SHADED_WIZARD_POSE,
     palette: shadedWizardPalette,
     widths: scaledWidths(FIGURE_SIZE.width),
+    headRows: 15, // Pointed hat, brim and the three face rows
   },
+};
+
+// A wizard's body split into its head (which bobs) and the rest, drawn as two layers.
+export const wizardHeadAndTorso = (art: WizardArt): { head: SpriteLayer; torso: SpriteLayer } => {
+  const top = art.body.dy ?? 0;
+  return {
+    head: { rows: art.body.rows.slice(0, art.headRows), dx: art.body.dx, dy: top },
+    torso: { rows: art.body.rows.slice(art.headRows), dx: art.body.dx, dy: top + art.headRows },
+  };
 };
 
 // A wizard at rest, as one layer list (the link-preview image).

@@ -3,7 +3,7 @@
 // Choosing it opens its speech bubble (SageBubble), where it says who it is. Once it has spoken
 // (or stayed silent), the bubble also links to its entry in "The Council's Words".
 import { useId, useRef, type CSSProperties, type RefObject } from 'react';
-import { WIZARD_ART } from '@config/sprites';
+import { WIZARD_ART, wizardHeadAndTorso } from '@config/sprites';
 import {
   DEFAULT_SAGE_SETTINGS,
   SAGE_BUBBLE,
@@ -44,6 +44,9 @@ interface WizardProps {
 }
 
 const ART = WIZARD_ART[SPRITE_VERSIONS.wizards]; // Classic, detailed or shaded (config/ui_config.ts)
+// The head is its own layer, so it can bob when the mouse moves over the sage (globals.css)
+const { head: HEAD, torso: TORSO } = wizardHeadAndTorso(ART);
+const HEAD_LAYER = { ...HEAD, className: 'sage-head' };
 
 export function Wizard({
   seat,
@@ -86,7 +89,7 @@ export function Wizard({
         aria-expanded={bubbleOpen}
         aria-controls={bubbleOpen ? bubbleId : undefined}
         data-status={kind}
-        className="flex min-h-11 min-w-11 cursor-pointer flex-col items-center gap-1 p-1"
+        className="sage flex min-h-11 min-w-11 cursor-pointer flex-col items-center gap-1 p-1"
       >
         <span aria-hidden="true" className={`h-4 font-display text-xs ${BADGE_CLASSES[kind]}`}>
           {WIZARD_TEXT.badge[kind]}
@@ -97,7 +100,8 @@ export function Wizard({
             height={ART.size.height}
             palette={ART.palette(seat.color)}
             layers={[
-              ART.body,
+              TORSO,
+              HEAD_LAYER,
               ...ART.pose.staff,
               { ...ART.pose.gem, className: kind === 'silent' ? '' : 'anim-twinkle' },
             ]}
