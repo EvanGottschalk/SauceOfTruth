@@ -23,6 +23,7 @@ export function AboutTemple({ open, onClose, seats, minQuorum }: AboutTempleProp
       onClose={onClose}
       title={ABOUT_TEXT.title}
       closeLabel={ABOUT_TEXT.close}
+      closeStyle="icon"
       placement="center"
     >
       <p>{ABOUT_TEXT.intro}</p>

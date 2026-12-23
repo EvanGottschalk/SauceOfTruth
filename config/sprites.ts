@@ -494,6 +494,24 @@ export const SPEAKER_PALETTE: SpritePalette = {
   X: THEME_COLORS.no,
 };
 
+// ── A dialog's close "X" (About the Temple) ──────────────────────────────────────────────
+// Two-pixel strokes. 'T' is currentColor, so it turns gold on hover like the text.
+// Its size and spacing are in DIALOG_CLOSE_ICON (config/ui_config.ts).
+export const CLOSE_X_SIZE = { width: 8, height: 8 } as const;
+export const CLOSE_X_LAYER: SpriteLayer = {
+  rows: [
+    'TT....TT',
+    'TTT..TTT',
+    '.TTTTTT.',
+    '..TTTT..',
+    '..TTTT..',
+    '.TTTTTT.',
+    'TTT..TTT',
+    'TT....TT',
+  ],
+};
+export const CLOSE_X_PALETTE: SpritePalette = { T: 'currentColor' };
+
 // ── Wall torches (the flame layer flickers) ─────────────────────────────────────────────
 export const TORCH_SIZE = { width: 5, height: 13 } as const;
 export const TORCH_FLAME_LAYER: SpriteLayer = {

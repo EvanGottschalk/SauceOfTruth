@@ -41,6 +41,16 @@ export const EFFECT_SIZES = {
   shakePx: 3, // How far the cauldron rattles on an error
 } as const;
 
+// The "X" close button in the top-right corner of a dialog (About the Temple).
+// Spacing is measured from the dialog's inner edge, just inside its stone border, to the X itself.
+export const DIALOG_CLOSE_ICON = {
+  sizePx: 12, // Width and height of the X
+  topPx: 16, // Space between the top edge and the X
+  rightPx: 24, // Space between the right edge and the X
+  hitPaddingPx: 10, // Invisible clickable area around the X, so it's easy to tap
+  titleGapPx: 12, // Minimum space between the title and the X
+} as const;
+
 // Which version of each sprite to draw (config/sprites.ts).
 // Wizards:
 //  - 'classic': the original art and size

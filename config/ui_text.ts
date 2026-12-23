@@ -29,28 +29,25 @@ export const ACCOUNT_TEXT = {
 
 // The "About the Temple" modal (components/temple/AboutTemple.tsx).
 export const ABOUT_TEXT = {
-  title: 'About the Temple',
+  title: 'About the Sauce',
   close: 'Close',
   intro:
-    'Ask a question, and the Sauce of Truth, bubbling in its cauldron at the heart of the temple, puts it to a council of AI models. Each one answers on its own, without seeing the others. The Sauce then counts how many agree and gives a brief, careful verdict.',
+    'Ask any question, and seven AI models will give their answers, mixed together in the Sauce. While the Sauce summarizes the responses, you can also read them individually. Yes-or-no questions work particularly well with the Sauce, because it will keep count of which LLMs said "yes" and which said "no".',
   sauceColors:
-    'Watch the sauce: it simmers molten gold, turns green when the council leans yes and red when it leans no (deeper as more agree), and orange when the answer is unclear.',
-  councilHeading: 'The council',
-  councilIntro: 'Each wizard is one AI model, named for the company that makes it:',
-  countHeading: 'How the count works',
+    'The Sauce of Truth leverages democracy to provide more accurate and honest answers. By checking and comparing multiple sources, we get closer to the truth.',
+  councilHeading: 'The Seven Sages',
+  councilIntro: 'Each sage represents one AI model:',
+  countHeading: 'Questions: Yes-or-no vs. Open-ended',
   countRules: (minQuorum: number) => [
-    'Yes-or-no questions: the meter shows how many wizards said yes and how many said no. Mixed answers are shown separately.',
-    'Other questions: the Sauce groups the answers that mean the same thing. The biggest group is the council’s most popular answer, and every other answer counts as an alternative.',
-    'When the biggest groups are the same size, the council is divided.',
-    'Wizards that don’t answer in time stay silent and aren’t counted.',
-    `The Sauce counts with plain arithmetic and never changes the count. If fewer than ${minQuorum} wizards answer, it declines to judge.`,
+    'With yes-or-no questions, the Sauce puts the question to a vote, and counts how many wizards say "yes" or "no". The Sauce will change a deep green when there is strong positive agreement, or a deep red if the council strongly agrees the answer is "no".',
+    'With open-ended questions, the Sauce still attempts to put the question to a vote by grouping answers that roughly mean the same thing together. Then, it can count how many sages are in each group, and give a final result.',
   ],
-  cautionHeading: 'A word of caution',
-  caution:
-    'Agreement isn’t proof. AI models can share the same mistakes, and a council can be confidently wrong. Use the Temple for curiosity and a second opinion, not for medical, legal, financial or safety decisions.',
-  privacyHeading: 'Your questions',
-  privacy:
-    'Your question is sent to the AI companies on the council so they can answer it. The temple doesn’t keep your question’s text in its logs, and Past Prophecies are saved only in this browser.',
+  // cautionHeading: 'A word of caution',
+  // caution:
+  //   'Agreement isn’t proof. AI models can share the same mistakes, and a council can be confidently wrong. Use the Temple for curiosity and a second opinion, not for medical, legal, financial or safety decisions.',
+  // privacyHeading: 'Your questions',
+  // privacy:
+  //   'Your question is sent to the AI companies on the council so they can answer it. The temple doesn’t keep your question’s text in its logs, and Past Prophecies are saved only in this browser.',
 } as const;
 
 // The RPG dialogue box (components/zot/DialogueBox.tsx).

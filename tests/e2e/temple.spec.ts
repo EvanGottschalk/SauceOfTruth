@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ASK_ROUTE, JSON_HEADERS, SSE_EVENTS, SSE_HEADERS } from '../../config/api';
 import { QUESTION_LIMITS } from '../../config/limits';
 import { NOT_FOUND_TEXT, SITE_TITLE } from '../../config/site_metadata';
+import { DIALOG_CLOSE_ICON, EFFECT_SIZES } from '../../config/ui_config';
 import {
   ABOUT_TEXT,
   ACCOUNT_TEXT,
@@ -165,6 +166,28 @@ test('the "?" beside the tagline opens About the Temple, which closes with Escap
   await expect(about).toBeVisible();
   await expect(about.getByText(ABOUT_TEXT.countHeading)).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(about).toBeHidden();
+});
+
+test('About the Temple closes with an "X" in its top-right corner', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: TEMPLE_TEXT.learnMore }).click();
+  const about = page.getByRole('dialog', { name: ABOUT_TEXT.title });
+  const close = about.getByRole('button', { name: ABOUT_TEXT.close });
+
+  // An icon, not the word, drawn at the configured size and spacing from the corner
+  await expect(close).toHaveText('');
+  await expect(close).toHaveAttribute('title', ABOUT_TEXT.close);
+  const [icon, dialog] = [await close.locator('svg').boundingBox(), await about.boundingBox()];
+  const border = EFFECT_SIZES.frameBorderPx;
+  expect(icon?.width).toBeCloseTo(DIALOG_CLOSE_ICON.sizePx, 0);
+  expect(icon && dialog && icon.y - dialog.y - border).toBeCloseTo(DIALOG_CLOSE_ICON.topPx, 0);
+  expect(icon && dialog && dialog.x + dialog.width - border - (icon.x + icon.width)).toBeCloseTo(
+    DIALOG_CLOSE_ICON.rightPx,
+    0,
+  );
+
+  await close.click();
   await expect(about).toBeHidden();
 });
 

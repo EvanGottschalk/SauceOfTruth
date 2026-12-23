@@ -21,6 +21,7 @@ interface PixelSpriteProps {
   layers: readonly PixelLayer[];
   widths?: SpriteWidths; // On-screen width per screen size; or set it with a width class
   className?: string;
+  style?: CSSProperties; // e.g. a size set from config
 }
 
 const WIDTH_CLASSES = 'w-(--sprite-w) md:w-(--sprite-w-md) lg:w-(--sprite-w-lg)';
@@ -32,6 +33,7 @@ export function PixelSprite({
   layers,
   widths,
   className = '',
+  style,
 }: PixelSpriteProps) {
   const widthStyle = widths && {
     '--sprite-w': `${widths.base}px`,
@@ -44,7 +46,7 @@ export function PixelSprite({
       // A built-in width (the height follows from the viewBox). CSS width classes override it.
       width={width * SPRITE_FALLBACK_SCALE}
       className={widths ? `${WIDTH_CLASSES} ${className}` : className}
-      style={widthStyle as CSSProperties | undefined}
+      style={{ ...(widthStyle as CSSProperties | undefined), ...style }}
       shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"
