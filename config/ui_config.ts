@@ -279,8 +279,6 @@ export const THEME_CSS_VARIABLES = {
   '--temple-ponder-lift': `${EFFECT_SIZES.ponderLiftPx}px`,
   '--temple-shake-distance': `${EFFECT_SIZES.shakePx}px`,
   '--sage-nod-duration': `${MOTION.sageNodMs}ms`,
-  // In the sprite's own pixels: inside an SVG, CSS px are the viewBox's units
-  '--sage-nod-drop': `${EFFECT_SIZES.sageNodDropPixels}px`,
   '--temple-scene-aspect': SCENE_LAYOUT.aspectRatio,
   '--temple-centerpiece-y': `${SCENE_LAYOUT.centerpieceBottomPct}%`,
   '--temple-floor-top': `${SCENE_LAYOUT.floorLinePct}%`,

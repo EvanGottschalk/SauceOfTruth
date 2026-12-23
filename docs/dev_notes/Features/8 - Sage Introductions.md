@@ -25,9 +25,9 @@ When the mouse moves over a sage, or it gets keyboard focus, the sage bobs its h
   - `EFFECT_SIZES.sageNodDropPixels`: how far the head drops, in the sprite's own pixels, so it stays crisp at every size.
   - `headRows` in each `WIZARD_ART` version (`config/sprites.ts`): which body rows are the head. If you add or remove hat or face rows, change it to match.
 - **How:**
-  - `wizardHeadAndTorso()` splits the body into two layers, and `Wizard.tsx` draws the torso, then the head (class `sage-head`), then the staff.
-  - In `globals.css`, `.sage:hover .sage-head` and `.sage:focus-visible .sage-head` run the `sage-nod` keyframes with `steps(1, start)`, so the head jumps down for the first half and back up for the second, like sprite frames.
-  - Inside an SVG, CSS `px` are viewBox units, which is why the drop is measured in sprite pixels.
+  - `wizardHeadAndTorso()` splits the body into two layers. `Wizard.tsx` draws the torso, then the head twice: at rest (class `sage-head`) and lowered by `sageNodDropPixels` (class `sage-head-down`, hidden by default), then the staff.
+  - In `globals.css`, hover or keyboard focus runs `sage-nod-lowered-frame` and `sage-nod-rest-frame`, which swap the two frames' `visibility`: lowered for the first half, at rest for the second, like sprite frames.
+  - **Why frames and not a CSS transform (2026-12-23):** Chrome draws a transformed layer separately and can place it a fraction of a physical pixel off, which blurred the lowered head under Windows display scaling. A drawn frame stays on the sprite's pixel grid. Together with sprite snapping (`SNAP_SPRITES_TO_SCREEN_PIXELS`, see `Features/7`), the eyes and every other row keep their exact size in both frames.
   - A unit test checks that the head and torso always rejoin into the exact body.
 
 ## Config

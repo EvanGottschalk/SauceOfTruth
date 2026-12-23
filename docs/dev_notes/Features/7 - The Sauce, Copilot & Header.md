@@ -102,6 +102,10 @@ Three changes to the Temple:
 - **Matched pixels:** the detailed wizards and the cauldron share one pixel size: 4 screen px per art pixel on phones and mid-width screens, 5 from 1024px up.
   - Cauldron: 128px wide (160px on large screens). The classic cauldron is 144px (208px).
   - Wizards: 80px wide (100px on large screens). The classic wizards are 48px (64px).
+  - **Snapped to physical pixels (2026-12-23):** these sizes are in CSS px. With Windows display scaling or browser zoom, 4 or 5 CSS px isn't a whole number of physical pixels (at 125%, 5 CSS px is 6.25), so rows rendered 6 or 7 pixels tall and a sage's eyes changed shape when its head bobbed. Every sprite with `widths` now has its width rounded so one art pixel is a whole number of physical pixels (at 125%, 5 CSS px becomes 4.8, exactly 6 physical pixels).
+    - Switch: `SNAP_SPRITES_TO_SCREEN_PIXELS` in `config/sprites.ts`.
+    - How: `components/ui/DevicePixelRatio.tsx` (in `app/layout.tsx`) copies `window.devicePixelRatio` into `--device-pixel-ratio` on `<html>` and updates it on zoom or a screen change. The `.pixel-snap` rule in `globals.css` rounds the width with CSS `round()`. Browsers without `round()` keep the unsnapped size.
+    - Sprites can be up to about half an art pixel per pixel larger or smaller than the configured size (at 150%, 5 CSS px becomes 5.33). At 100% nothing changes.
 - **The detailed cauldron** is the same art as the classic one, drawn smaller to match.
 - **Scene:** the detailed wizards are taller, so the desktop scene is 16 : 9 (was 16 : 8), and the arc sits lower so the back row's hats stay inside it. Wizards nearer the front of the arc overlap those behind.
 - **Link preview:** draws whichever versions are switched on. The detailed ones share a 6px pixel size.

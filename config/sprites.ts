@@ -23,6 +23,15 @@ export const TRANSPARENT_PIXEL = '.';
 // its container.
 export const SPRITE_FALLBACK_SCALE = 4;
 
+// Snap sprites to whole screen pixels. With Windows display scaling (125%, 150%...) or browser
+// zoom, 4 or 5 CSS px is not a whole number of physical pixels, so rows rounded unevenly (6 or 7
+// pixels tall) and a moving part (a sage's head bob) changed shape. When on, each sprite's width
+// is rounded so one art pixel covers a whole number of physical pixels (at 125%, 5 CSS px
+// becomes 4.8). Needs a browser with CSS round(); older browsers keep the unsnapped size.
+export const SNAP_SPRITES_TO_SCREEN_PIXELS = true;
+// The CSS custom property on <html> holding window.devicePixelRatio (set by DevicePixelRatio.tsx).
+export const DEVICE_PIXEL_RATIO_VARIABLE = '--device-pixel-ratio';
+
 // Shared pixel colors.
 const OUTLINE = '#05040a';
 const SKIN = '#e2b48c';
@@ -311,7 +320,7 @@ export const WIZARD_ART: Readonly<Record<WizardVersion, WizardArt>> = {
     pose: SHADED_WIZARD_POSE,
     palette: shadedWizardPalette,
     widths: scaledWidths(FIGURE_SIZE.width),
-    headRows: 15, // Pointed hat, brim and the three face rows
+    headRows: 15, // Pointed hat, band, brim, the three face rows and the top four beard rows
   },
 };
 

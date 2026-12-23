@@ -6,6 +6,7 @@ import { useId, useRef, type CSSProperties, type RefObject } from 'react';
 import { WIZARD_ART, wizardHeadAndTorso } from '@config/sprites';
 import {
   DEFAULT_SAGE_SETTINGS,
+  EFFECT_SIZES,
   SAGE_BUBBLE,
   SAGES,
   SPRITE_VERSIONS,
@@ -44,9 +45,16 @@ interface WizardProps {
 }
 
 const ART = WIZARD_ART[SPRITE_VERSIONS.wizards]; // Classic, detailed or shaded (config/ui_config.ts)
-// The head is its own layer, so it can bob when the mouse moves over the sage (globals.css)
+// The head is drawn twice: at rest, and lowered (hidden). When the mouse moves over the sage,
+// globals.css swaps the two frames to bob the head. Swapping drawn frames, rather than moving
+// the head with a CSS transform, keeps it on the same pixel grid as the rest of the sprite.
 const { head: HEAD, torso: TORSO } = wizardHeadAndTorso(ART);
 const HEAD_LAYER = { ...HEAD, className: 'sage-head' };
+const HEAD_DOWN_LAYER = {
+  ...HEAD,
+  dy: (HEAD.dy ?? 0) + EFFECT_SIZES.sageNodDropPixels,
+  className: 'sage-head-down',
+};
 
 export function Wizard({
   seat,
@@ -102,6 +110,7 @@ export function Wizard({
             layers={[
               TORSO,
               HEAD_LAYER,
+              HEAD_DOWN_LAYER,
               ...ART.pose.staff,
               { ...ART.pose.gem, className: kind === 'silent' ? '' : 'anim-twinkle' },
             ]}

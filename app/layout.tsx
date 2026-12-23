@@ -13,6 +13,7 @@ import {
   SITE_URL,
 } from '@config/site_metadata';
 import { THEME_CSS_VARIABLES } from '@config/ui_config';
+import { DevicePixelRatio } from '@/components/ui/DevicePixelRatio';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -41,7 +42,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       className={`${displayFont.variable} ${bodyFont.variable} h-full antialiased`}
       style={THEME_CSS_VARIABLES as CSSProperties}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <DevicePixelRatio />
+        {children}
+      </body>
     </html>
   );
 }

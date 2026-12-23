@@ -2,6 +2,7 @@
 // from screen readers, so give the surrounding element a label when the sprite carries meaning.
 import type { CSSProperties } from 'react';
 import {
+  SNAP_SPRITES_TO_SCREEN_PIXELS,
   SPRITE_FALLBACK_SCALE,
   type SpriteLayer,
   type SpritePalette,
@@ -24,7 +25,11 @@ interface PixelSpriteProps {
   style?: CSSProperties; // e.g. a size set from config
 }
 
-const WIDTH_CLASSES = 'w-(--sprite-w) md:w-(--sprite-w-md) lg:w-(--sprite-w-lg)';
+// Each screen size picks its width into --sprite-w-now. `pixel-snap` (app/globals.css) then
+// rounds it to whole physical pixels per art pixel; without it the width is used as given.
+const WIDTH_CLASSES =
+  '[--sprite-w-now:var(--sprite-w)] md:[--sprite-w-now:var(--sprite-w-md)] lg:[--sprite-w-now:var(--sprite-w-lg)] w-(--sprite-w-now)';
+const SNAP_CLASS = 'pixel-snap';
 
 export function PixelSprite({
   width,
@@ -39,13 +44,17 @@ export function PixelSprite({
     '--sprite-w': `${widths.base}px`,
     '--sprite-w-md': `${widths.md}px`,
     '--sprite-w-lg': `${widths.lg}px`,
+    '--sprite-art-w': width,
   };
+  const widthClasses = SNAP_SPRITES_TO_SCREEN_PIXELS
+    ? `${WIDTH_CLASSES} ${SNAP_CLASS}`
+    : WIDTH_CLASSES;
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       // A built-in width (the height follows from the viewBox). CSS width classes override it.
       width={width * SPRITE_FALLBACK_SCALE}
-      className={widths ? `${WIDTH_CLASSES} ${className}` : className}
+      className={widths ? `${widthClasses} ${className}` : className}
       style={{ ...(widthStyle as CSSProperties | undefined), ...style }}
       shapeRendering="crispEdges"
       aria-hidden="true"

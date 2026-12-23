@@ -188,15 +188,47 @@ textarea:focus-visible {
   }
 }
 
-/* A sage's head bob: the head drops, then comes back up (with steps(1, start), each half holds
-   its value, so the move is one crisp pixel, like a sprite frame). */
-@keyframes sage-nod {
-  0%,
-  100% {
-    transform: translateY(0);
+/* Sprites snapped to whole physical pixels (SNAP_SPRITES_TO_SCREEN_PIXELS, config/sprites.ts).
+   The width in physical pixels (--sprite-w-now × devicePixelRatio) is rounded to a multiple of
+   the art's width in pixels (--sprite-art-w), so every art pixel is the same whole number of
+   physical pixels. Every row then renders at the same height, and moving a layer by one art
+   pixel (the head bob) can't change its shape. --device-pixel-ratio is set on <html> by
+   components/ui/DevicePixelRatio.tsx (1 until it runs). */
+@supports (width: round(1px, 1px)) {
+  .pixel-snap {
+    width: calc(
+      max(
+          round(var(--sprite-w-now) * var(--device-pixel-ratio, 1), var(--sprite-art-w) * 1px),
+          var(--sprite-art-w) * 1px
+        ) /
+        var(--device-pixel-ratio, 1)
+    );
   }
+}
+
+/* A sage's head bob swaps two drawn frames (Wizard.tsx): the lowered head shows for the first
+   half, then the resting head comes back. The lowered frame is hidden the rest of the time. */
+.sage-head-down {
+  visibility: hidden;
+}
+@keyframes sage-nod-rest-frame {
+  0%,
   50% {
-    transform: translateY(var(--sage-nod-drop));
+    visibility: hidden;
+  }
+  50.01%,
+  100% {
+    visibility: visible;
+  }
+}
+@keyframes sage-nod-lowered-frame {
+  0%,
+  50% {
+    visibility: visible;
+  }
+  50.01%,
+  100% {
+    visibility: hidden;
   }
 }
 
@@ -336,10 +368,15 @@ textarea:focus-visible {
     animation: temple-ponder var(--temple-ponder-duration) steps(2) infinite;
     animation-delay: var(--seat-delay, 0ms); /* Wizards bob out of step */
   }
-  /* A sage's head bobs once each time the mouse moves over it, or it gets keyboard focus */
+  /* A sage's head bobs once each time the mouse moves over it, or it gets keyboard focus.
+     linear keeps the frame swap exactly at the halfway point. */
   .sage:hover .sage-head,
   .sage:focus-visible .sage-head {
-    animation: sage-nod var(--sage-nod-duration) steps(1, start) 1;
+    animation: sage-nod-rest-frame var(--sage-nod-duration) linear 1;
+  }
+  .sage:hover .sage-head-down,
+  .sage:focus-visible .sage-head-down {
+    animation: sage-nod-lowered-frame var(--sage-nod-duration) linear 1;
   }
   .anim-twinkle {
     animation: temple-twinkle var(--temple-twinkle-duration) steps(1) infinite;
