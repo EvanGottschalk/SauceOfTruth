@@ -30,9 +30,18 @@ export const MOTION = {
   typewriterCharMs: 22, // Delay per character when the Sauce's verdict types out
   twinkleMs: 2_400, // One twinkle cycle of a staff gem
   seatStaggerMs: 170, // Animation offset between neighboring wizards
-  // A sage's head bob when the mouse moves over it (or it gets keyboard focus): the head drops
-  // for the first half, then comes back up. Plays once each time.
+  // A sage's head bob (on hover, click, keyboard focus, and passively: SAGE_PASSIVE_BOB): the
+  // head drops for the first half, then comes back up. Plays once each time.
   sageNodMs: 400,
+} as const;
+
+// Passive head bobs: each sage bobs on its own, at random. After each bob (or on page load), a
+// sage waits a random time between minDelayMs and maxDelayMs before its next one, picked
+// separately every time, so the sages never bob in step or on a fixed rhythm.
+export const SAGE_PASSIVE_BOB = {
+  enabled: true, // false: sages only bob on hover, click or keyboard focus
+  minDelayMs: 3_000, // Shortest wait between one sage's passive bobs
+  maxDelayMs: 12_000, // Longest wait between one sage's passive bobs
 } as const;
 
 // Pixel sizes used by the CSS effects in globals.css.

@@ -17,6 +17,7 @@ import { PixelSprite } from '@/components/ui/PixelSprite';
 import type { SeatStatus } from '@/lib/temple/askState';
 import type { Seat, SeatPosition } from '@/lib/temple/seats';
 import { SageBubble } from './SageBubble';
+import { useSageNod } from './useSageNod';
 
 const SPRITE_CLASSES: Record<SeatStatus['kind'], string> = {
   idle: '',
@@ -45,8 +46,8 @@ interface WizardProps {
 }
 
 const ART = WIZARD_ART[SPRITE_VERSIONS.wizards]; // Classic, detailed or shaded (config/ui_config.ts)
-// The head is drawn twice: at rest, and lowered (hidden). When the mouse moves over the sage,
-// globals.css swaps the two frames to bob the head. Swapping drawn frames, rather than moving
+// The head is drawn twice: at rest, and lowered (hidden). While the sage bobs (useSageNod),
+// globals.css swaps the two frames. Swapping drawn frames, rather than moving
 // the head with a CSS transform, keeps it on the same pixel grid as the rest of the sprite.
 const { head: HEAD, torso: TORSO } = wizardHeadAndTorso(ART);
 const HEAD_LAYER = { ...HEAD, className: 'sage-head' };
@@ -72,6 +73,7 @@ export function Wizard({
   const sageRef = useRef<HTMLLIElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const spriteRef = useRef<HTMLSpanElement>(null);
+  const { nodding, nod } = useSageNod(); // Head bob: hover, click, keyboard focus and passive
   const sage: SageSettings =
     (SAGES as Record<string, SageSettings>)[seat.id] ?? DEFAULT_SAGE_SETTINGS;
   const style = {
@@ -92,12 +94,19 @@ export function Wizard({
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => onToggleBubble(seat.id)}
+        onClick={() => {
+          nod();
+          onToggleBubble(seat.id);
+        }}
+        onPointerEnter={nod}
+        onFocus={(e) => {
+          if (e.currentTarget.matches(':focus-visible')) nod(); // Keyboard focus, not a click
+        }}
         aria-label={WIZARD_TEXT.label(seat.displayName, WIZARD_TEXT.status[kind])}
         aria-expanded={bubbleOpen}
         aria-controls={bubbleOpen ? bubbleId : undefined}
         data-status={kind}
-        className="sage flex min-h-11 min-w-11 cursor-pointer flex-col items-center gap-1 p-1"
+        className={`sage ${nodding ? 'sage-nodding' : ''} flex min-h-11 min-w-11 cursor-pointer flex-col items-center gap-1 p-1`}
       >
         <span aria-hidden="true" className={`h-4 font-display text-xs ${BADGE_CLASSES[kind]}`}>
           {WIZARD_TEXT.badge[kind]}

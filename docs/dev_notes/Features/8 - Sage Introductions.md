@@ -18,15 +18,23 @@ The Sauce asks seven different AI models at once. The introductions help users s
   - On phones they open above or below.
   - An open bubble sits in front of every sage, so it can cover some of them until it's closed.
 
-## Head bob on hover (added 2026-12-23)
-When the mouse moves over a sage, or it gets keyboard focus, the sage bobs its head once: its hat and face drop one sprite pixel, then come back up. Moving away and back plays it again. It's off under "reduce motion".
+## Head bob (added 2026-12-23)
+A sage bobs its head once (its head drops one sprite pixel, then comes back up) when:
+- the mouse moves over it (moving away and back plays it again),
+- it's clicked or tapped,
+- it gets keyboard focus,
+- and passively, on its own: each sage waits a random time, then bobs, then picks a new random wait. Every sage keeps its own timer, so they never bob in step.
+
+A bob that starts while one is already playing is skipped. It's all off under "reduce motion".
 - **Config:**
   - `MOTION.sageNodMs`: the length of the whole bob.
+  - `SAGE_PASSIVE_BOB` in `config/ui_config.ts`: `enabled` turns passive bobs on or off, and `minDelayMs` / `maxDelayMs` set the shortest and longest random wait between one sage's passive bobs.
   - `EFFECT_SIZES.sageNodDropPixels`: how far the head drops, in the sprite's own pixels, so it stays crisp at every size.
   - `headRows` in each `WIZARD_ART` version (`config/sprites.ts`): which body rows are the head. If you add or remove hat or face rows, change it to match.
 - **How:**
   - `wizardHeadAndTorso()` splits the body into two layers. `Wizard.tsx` draws the torso, then the head twice: at rest (class `sage-head`) and lowered by `sageNodDropPixels` (class `sage-head-down`, hidden by default), then the staff.
-  - In `globals.css`, hover or keyboard focus runs `sage-nod-lowered-frame` and `sage-nod-rest-frame`, which swap the two frames' `visibility`: lowered for the first half, at rest for the second, like sprite frames.
+  - `components/council/useSageNod.ts` decides when to bob: `nod()` (called on pointer enter, click and keyboard focus) and the passive timer. It adds the class `sage-nodding` to the sage for `MOTION.sageNodMs`, and does nothing under "reduce motion".
+  - In `globals.css`, `.sage-nodding` runs `sage-nod-lowered-frame` and `sage-nod-rest-frame`, which swap the two frames' `visibility`: lowered for the first half, at rest for the second, like sprite frames.
   - **Why frames and not a CSS transform (2026-12-23):** Chrome draws a transformed layer separately and can place it a fraction of a physical pixel off, which blurred the lowered head under Windows display scaling. A drawn frame stays on the sprite's pixel grid. Together with sprite snapping (`SNAP_SPRITES_TO_SCREEN_PIXELS`, see `Features/7`), the eyes and every other row keep their exact size in both frames.
   - A unit test checks that the head and torso always rejoin into the exact body.
 

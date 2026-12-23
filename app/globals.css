@@ -368,14 +368,12 @@ textarea:focus-visible {
     animation: temple-ponder var(--temple-ponder-duration) steps(2) infinite;
     animation-delay: var(--seat-delay, 0ms); /* Wizards bob out of step */
   }
-  /* A sage's head bobs once each time the mouse moves over it, or it gets keyboard focus.
-     linear keeps the frame swap exactly at the halfway point. */
-  .sage:hover .sage-head,
-  .sage:focus-visible .sage-head {
+  /* A sage's head bobs once while it has `sage-nodding` (useSageNod: hover, click, keyboard focus
+     and passive bobs). `linear` keeps the frame swap exactly at the halfway point. */
+  .sage-nodding .sage-head {
     animation: sage-nod-rest-frame var(--sage-nod-duration) linear 1;
   }
-  .sage:hover .sage-head-down,
-  .sage:focus-visible .sage-head-down {
+  .sage-nodding .sage-head-down {
     animation: sage-nod-lowered-frame var(--sage-nod-duration) linear 1;
   }
   .anim-twinkle {
