@@ -3,6 +3,7 @@
 // small round "?" that opens "About the Temple".
 import type { CSSProperties } from 'react';
 import { SPEAKER_LAYER, SPEAKER_PALETTE, SPEAKER_SIZE, SPEAKER_SLASH_LAYER } from '@config/sprites';
+import { PAGE_TITLE } from '@config/ui_config';
 import { TEMPLE_TEXT } from '@config/ui_text';
 import { PixelButton } from '@/components/ui/PixelButton';
 import { PixelSprite } from '@/components/ui/PixelSprite';
@@ -74,19 +75,46 @@ interface TempleHeaderProps {
   loggedIn: boolean; // The corner is two rows tall while logged in (Past Prophecies)
 }
 
-const HEADER_STYLE = { '--logo-clearance': `${LOGO_CLEARANCE_PX}px` } as CSSProperties;
+// Everything about the title comes from PAGE_TITLE. Responsive values go through CSS variables.
+const FONT_CLASSES = { display: 'font-display', body: 'font-body' } as const;
+
+function headerStyle(loggedIn: boolean): CSSProperties {
+  const { spaceAbovePx, loggedInExtraSpacePx, spaceBelowPx } = PAGE_TITLE;
+  const extra = loggedIn ? loggedInExtraSpacePx : 0;
+  return {
+    '--logo-clearance': `${LOGO_CLEARANCE_PX}px`,
+    '--title-space-above': `${spaceAbovePx.base + extra}px`,
+    '--title-space-above-md': `${spaceAbovePx.md + extra}px`,
+    '--title-space-above-lg': `${spaceAbovePx.lg}px`,
+    '--title-space-below': `${spaceBelowPx}px`,
+  } as CSSProperties;
+}
+
+const TITLE_STYLE = {
+  '--title-size': `${PAGE_TITLE.fontSizePx.base}px`,
+  '--title-size-sm': `${PAGE_TITLE.fontSizePx.sm}px`,
+  color: PAGE_TITLE.color,
+  lineHeight: PAGE_TITLE.lineHeight,
+  letterSpacing: PAGE_TITLE.letterSpacingPx,
+  fontWeight: PAGE_TITLE.fontWeight,
+  textShadow: PAGE_TITLE.textShadow,
+  textTransform: PAGE_TITLE.uppercase ? 'uppercase' : 'none',
+} as CSSProperties;
 
 export function TempleHeader({ onOpenAbout, loggedIn }: TempleHeaderProps) {
   return (
-    // Below lg the centered title starts below the logo and the corner buttons: one row (pt-12),
-    // or two while logged in (pt-28). (Below lg there's no room for all three on one line.) From
-    // lg up, the title sits between them instead, shifted right so it clears the logo until the
-    // page is wide enough (xl) to clear it anyway.
+    // Below lg the centered title starts below the logo and the corner buttons (more so while
+    // logged in, when the corner has two rows). (Below lg there's no room for all three on one
+    // line.) From lg up, the title sits between them instead, shifted right so it clears the logo
+    // until the page is wide enough (xl) to clear it anyway.
     <header
-      style={HEADER_STYLE}
-      className={`flex flex-col items-center gap-2 pb-2 text-center lg:items-start lg:pt-2 lg:pb-4 lg:pl-(--logo-clearance) lg:text-left xl:pl-0 ${loggedIn ? 'pt-28' : 'pt-12'}`}
+      style={headerStyle(loggedIn)}
+      className="flex flex-col items-center gap-(--title-space-below) pt-(--title-space-above) pb-2 text-center md:pt-(--title-space-above-md) lg:items-start lg:pt-(--title-space-above-lg) lg:pb-4 lg:pl-(--logo-clearance) lg:text-left xl:pl-0"
     >
-      <h1 className="font-display text-lg leading-relaxed text-temple-gold sm:text-2xl">
+      <h1
+        style={TITLE_STYLE}
+        className={`text-(length:--title-size) sm:text-(length:--title-size-sm) ${FONT_CLASSES[PAGE_TITLE.font]}`}
+      >
         {TEMPLE_TEXT.title}
       </h1>
       <div className="flex items-center gap-2">

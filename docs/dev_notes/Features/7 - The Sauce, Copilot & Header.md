@@ -71,6 +71,14 @@ Three changes to the Temple:
 - It replaces the old rectangular **About** button, which is gone.
 - (2026-12-22) About closes with a pixel **"X"** in its top-right corner instead of the word "Close". See `DIALOG_CLOSE_ICON` and `Features/5`.
 
+### The page title's styling (added 2026-12-22)
+- Everything about the title "The Sauce of Truth" is set in `PAGE_TITLE` (`config/ui_config.ts`):
+  - **Space:** above it, per screen size, plus extra while logged in below lg; below it, before the tagline.
+  - **Text:** font size per screen size, font (`'display'` or `'body'`), color, line height, letter spacing, weight, text shadow and uppercase.
+- The page itself (`<main>`) has no top padding. `spaceAbovePx` is the whole distance from the top of the page to the title, so lowering it moves the title and everything below it up.
+- The defaults reproduce the earlier look exactly: 64 / 72 / 32px above at base / md / lg, 18 / 24px text, gold, Press Start 2P.
+- Below lg the title sits beneath the logo and the corner buttons, so going much lower than the defaults there makes them overlap.
+
 ### The logo (added 2026-12-22)
 - The logo is the golden cauldron from the browser-tab icon (`CAULDRON_ICON`), drawn as crisp pixels by `components/temple/SiteLogo.tsx`.
 - **Top-left corner:** `SiteLogoLink` pins it to the page's top-left corner as a link to `HOME_PATH`. Its accessible name and hover text are `TEMPLE_TEXT.logoLabel` ("Home"). It's 40px wide on phones and 48px from 640px up, 12px / 16px from the edges, the same as the right corner's offsets.

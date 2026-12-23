@@ -222,7 +222,8 @@ const detailedWizardPalette = (color: string): SpritePalette => ({
 // the beard has a lit edge and a shadow, the robe folds are darker, and the hem is warmed by
 // the fire. It uses the detailed palette (detailedWizardPalette).
 const SHADED_WIZARD_BODY = [
-  '......DD......',
+  '......D.......',
+  '.....D1D......',
   '.....D12D.....',
   '.....D123D....',
   '....D1223D....',

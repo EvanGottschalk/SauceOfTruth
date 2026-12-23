@@ -70,6 +70,40 @@ export const SITE_LOGO = {
   },
 } as const;
 
+// The page title at the top ("The Sauce of Truth"), in components/temple/TempleHeader.tsx.
+// Screen sizes: base = phones, sm = 640px+, md = 768px+, lg = 1024px+.
+export const PAGE_TITLE = {
+  // Space from the top of the page to the title. Everything below the title moves with it.
+  // Below lg the title sits beneath the logo and the corner buttons, so values much smaller than
+  // the default there let them overlap. From lg up the title sits beside them, so it can go
+  // right up to the top.
+  spaceAbovePx: { base: 64, md: 72, lg: 14 },
+  // Extra space above while logged in, below lg only: the corner gains a second row of buttons
+  // (Past Prophecies) there.
+  loggedInExtraSpacePx: 64,
+  spaceBelowPx: 4, // Space between the title and the tagline
+  fontSizePx: { base: 18, sm: 24 },
+  font: 'display', // 'display' (chunky 8-bit, Press Start 2P) or 'body' (readable, Pixelify Sans)
+  color: THEME_COLORS.gold, // Any CSS color, e.g. THEME_COLORS.torch or '#ffffff'
+  lineHeight: 1.625, // A multiple of the font size
+  letterSpacingPx: 0, // Extra space between letters (negative tightens them)
+  fontWeight: 400, // Press Start 2P has only 400; Pixelify Sans has 400 to 700
+  textShadow: 'none', // Any CSS text-shadow, e.g. '0 0 8px #f4a340' for a torchlit glow
+  uppercase: false, // Show the title in capital letters
+} as const satisfies {
+  spaceAbovePx: { base: number; md: number; lg: number };
+  loggedInExtraSpacePx: number;
+  spaceBelowPx: number;
+  fontSizePx: { base: number; sm: number };
+  font: 'display' | 'body';
+  color: string;
+  lineHeight: number;
+  letterSpacingPx: number;
+  fontWeight: number;
+  textShadow: string;
+  uppercase: boolean;
+};
+
 // Which version of each sprite to draw (config/sprites.ts).
 // Wizards:
 //  - 'classic': the original art and size

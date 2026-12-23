@@ -83,7 +83,8 @@ export function Temple({ seats, minQuorum }: TempleProps) {
   const showAnswerPanel = state.result !== null || seatOutcomes(state).length > 0;
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 py-4 sm:px-6 md:gap-0 md:py-6">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 pb-4 sm:px-6 md:gap-0 md:pb-6">
+      {/* No top padding: the space above the title is PAGE_TITLE.spaceAbovePx */}
       <SiteLogoLink />
       <TempleCorner
         soundOn={sound.enabled}
