@@ -1,9 +1,9 @@
 // The cave temple: the cauldron of sauce at the center, the council of wizards around it, and
 // optional pillars and wall torches (switched on or off in SCENE_DECOR, config/ui_config.ts).
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { PILLAR_LAYERS, PILLAR_PALETTE, PILLAR_SIZE } from '@config/sprites';
 import { SCENE_DECOR } from '@config/ui_config';
-import { TEMPLE_TEXT } from '@config/ui_text';
+import { SAUCE_TEXT, TEMPLE_TEXT } from '@config/ui_text';
 import { CouncilCircle } from '@/components/council/CouncilCircle';
 import { Cauldron } from '@/components/sauce/Cauldron';
 import { PixelSprite } from '@/components/ui/PixelSprite';
@@ -18,6 +18,7 @@ interface TempleSceneProps {
   mood: SauceMood;
   look: SauceLook;
   onSelectWizard: (oracleId: string) => void;
+  onOpenAbout: () => void; // Clicking the cauldron opens "About the Sauce"
 }
 
 function Pillar({ className }: { className: string }) {
@@ -32,8 +33,16 @@ function Pillar({ className }: { className: string }) {
   );
 }
 
-export function TempleScene({ seats, statuses, mood, look, onSelectWizard }: TempleSceneProps) {
+export function TempleScene({
+  seats,
+  statuses,
+  mood,
+  look,
+  onSelectWizard,
+  onOpenAbout,
+}: TempleSceneProps) {
   const sceneRef = useRef<HTMLElement>(null); // The sages' speech bubbles stay inside it
+  const cauldronStateId = useId();
   return (
     <section
       ref={sceneRef}
@@ -54,7 +63,21 @@ export function TempleScene({ seats, statuses, mood, look, onSelectWizard }: Tem
         </>
       )}
       <div className="relative md:absolute md:top-(--temple-centerpiece-y) md:left-1/2 md:-translate-x-1/2 md:-translate-y-full">
-        <Cauldron mood={mood} look={look} />
+        {/* Clicking the cauldron opens "About the Sauce", like the "?" by the tagline. A
+            button's contents aren't read out, so the sauce's state is its description. */}
+        <button
+          type="button"
+          onClick={onOpenAbout}
+          aria-label={TEMPLE_TEXT.cauldronLabel}
+          aria-describedby={cauldronStateId}
+          title={TEMPLE_TEXT.cauldronLabel}
+          className="flex cursor-pointer"
+        >
+          <Cauldron mood={mood} look={look} />
+        </button>
+        <span id={cauldronStateId} className="sr-only">
+          {SAUCE_TEXT.describe(mood, SAUCE_TEXT.colorName(look))}
+        </span>
       </div>
       <CouncilCircle
         seats={seats}

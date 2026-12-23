@@ -132,6 +132,7 @@ textarea:focus-visible {
     transparent
   );
   opacity: 0.55;
+  pointer-events: none; /* The cauldron is clickable; its wide glow isn't */
 }
 .cauldron[data-mood='speaking'] .sauce-aura,
 .cauldron[data-mood='pondering'] .sauce-aura {

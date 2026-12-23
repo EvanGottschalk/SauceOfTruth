@@ -112,6 +112,7 @@ export function Temple({ seats, minQuorum }: TempleProps) {
         mood={sauceMood(state)}
         look={sauceLookOf(state)}
         onSelectWizard={selectWizard}
+        onOpenAbout={() => setAboutOpen(true)}
       />
       <DialogueBox
         state={state}

@@ -75,7 +75,7 @@ export function Wizard({
   return (
     <li
       ref={sageRef}
-      className="flex w-1/3 justify-center md:absolute md:w-auto md:top-(--seat-y) md:left-(--seat-x) md:-translate-x-1/2 md:-translate-y-full"
+      className="flex w-1/3 justify-center md:pointer-events-auto md:absolute md:w-auto md:top-(--seat-y) md:left-(--seat-x) md:-translate-x-1/2 md:-translate-y-full"
       style={style}
     >
       <button

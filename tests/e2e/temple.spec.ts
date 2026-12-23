@@ -295,6 +295,15 @@ test('seven wizards sit around the cauldron, Copilot among them', async ({ page 
   await expect(page.getByTestId('cauldron')).toBeVisible();
 });
 
+test('clicking the cauldron opens About the Sauce', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: TEMPLE_TEXT.cauldronLabel }).click();
+  const about = page.getByRole('dialog', { name: ABOUT_TEXT.title });
+  await expect(about).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(about).toBeHidden();
+});
+
 test('each sage introduces itself in a speech bubble that stays inside the scene', async ({
   page,
 }) => {

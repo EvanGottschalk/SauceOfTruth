@@ -26,10 +26,12 @@ export function CouncilCircle({ seats, statuses, onSelect, boundsRef }: CouncilC
     [],
   );
   const closeBubble = useCallback(() => setBubbleId(null), []);
+  // On desktop the list covers the whole scene, so it lets clicks through to the cauldron
+  // beneath it; each wizard takes its own clicks back (Wizard.tsx).
   return (
     <ul
       aria-label={WIZARD_TEXT.councilLabel}
-      className="flex w-full flex-wrap justify-center gap-y-3 md:absolute md:inset-0 md:block"
+      className="flex w-full flex-wrap justify-center gap-y-3 md:pointer-events-none md:absolute md:inset-0 md:block"
     >
       {seats.map((seat, i) => (
         <Wizard

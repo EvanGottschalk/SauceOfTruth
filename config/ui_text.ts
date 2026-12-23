@@ -12,6 +12,8 @@ export const TEMPLE_TEXT = {
   answerPanelLabel: 'The council’s answer', // Answer panel landmark
   learnMore: 'Learn More', // Hover text and name of the round "?" beside the tagline (opens "About the Temple")
   learnMoreIcon: '?', // What the round button shows
+  // Hover text and name of the cauldron in the scene, which also opens "About the Sauce"
+  cauldronLabel: 'About the Sauce',
   accountBarLabel: 'Sound and account', // The top-right group of buttons
   soundLabel: 'Sound', // Accessible name of the sound icon button (its on/off state is aria-pressed)
   soundTooltip: (on: boolean) => (on ? 'Sound is on' : 'Sound is off'), // Hover text
