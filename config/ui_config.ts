@@ -114,6 +114,14 @@ export const DIALOGUE_BOX = {
   spaceBelowPx: { base: number; md: number };
 };
 
+// Empty space at the very bottom of the page, below its last element (the dialogue box, or the
+// answer panel once there's an answer), in components/temple/Temple.tsx. 0 = the page ends right
+// at the bottom gold line, so it doesn't scroll when everything fits. Phones, then from 768px up.
+export const PAGE_BOTTOM_SPACE_PX = { base: 0, md: 0 } as const satisfies {
+  base: number;
+  md: number;
+};
+
 // Which version of each sprite to draw (config/sprites.ts).
 // Wizards:
 //  - 'classic': the original art and size

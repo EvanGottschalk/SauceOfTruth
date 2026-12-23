@@ -1,8 +1,8 @@
 'use client';
 // The Temple: the whole V1 page. Owns the question state (useAsk), the history (useHistory)
 // and which collapsible sections are open.
-import { useMemo, useState } from 'react';
-import { DOM_IDS } from '@config/ui_config';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { DOM_IDS, PAGE_BOTTOM_SPACE_PX } from '@config/ui_config';
 import { DialogueBox } from '@/components/zot/DialogueBox';
 import { useAccount } from '@/hooks/useAccount';
 import { useAsk } from '@/hooks/useAsk';
@@ -22,6 +22,12 @@ import { TempleCorner, TempleHeader } from './TempleHeader';
 import { TempleScene } from './TempleScene';
 
 const NO_ENTRIES: ReadonlySet<string> = new Set();
+
+// The empty space below the page's last element, as CSS variables for the md breakpoint
+const MAIN_STYLE = {
+  '--page-bottom-space': `${PAGE_BOTTOM_SPACE_PX.base}px`,
+  '--page-bottom-space-md': `${PAGE_BOTTOM_SPACE_PX.md}px`,
+} as CSSProperties;
 
 interface TempleProps {
   seats: Seat[];
@@ -83,8 +89,12 @@ export function Temple({ seats, minQuorum }: TempleProps) {
   const showAnswerPanel = state.result !== null || seatOutcomes(state).length > 0;
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 pb-4 sm:px-6 md:gap-0 md:pb-6">
-      {/* No top padding: the space above the title is PAGE_TITLE.spaceAbovePx */}
+    <main
+      style={MAIN_STYLE}
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 pb-(--page-bottom-space) sm:px-6 md:gap-0 md:pb-(--page-bottom-space-md)"
+    >
+      {/* No top padding: the space above the title is PAGE_TITLE.spaceAbovePx. The space below
+          is PAGE_BOTTOM_SPACE_PX. */}
       <SiteLogoLink />
       <TempleCorner
         soundOn={sound.enabled}
