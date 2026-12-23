@@ -104,6 +104,16 @@ export const PAGE_TITLE = {
   uppercase: boolean;
 };
 
+// The dialogue box below the scene, where the question is asked (components/zot/DialogueBox.tsx).
+export const DIALOGUE_BOX = {
+  // Space between the box's last row (the "Ask the Council" button, or whatever replaces it once
+  // the council answers) and the box's bottom edge. Measured from just inside the stone border,
+  // so the gold line sits within this space. Phones, then from 768px up.
+  spaceBelowPx: { base: 16, md: 18 },
+} as const satisfies {
+  spaceBelowPx: { base: number; md: number };
+};
+
 // Which version of each sprite to draw (config/sprites.ts).
 // Wizards:
 //  - 'classic': the original art and size

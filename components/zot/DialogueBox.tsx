@@ -2,8 +2,16 @@
 // The RPG dialogue box. Idle: the question input. Convening: the council's progress.
 // Answered: the Sauce's verdict, typed out. Error: the Sauce's explanation, with retry options.
 // Screen readers get each new line at once through the aria-live region.
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { QUESTION_LIMITS } from '@config/limits';
+import { DIALOGUE_BOX } from '@config/ui_config';
 import { ASK_ERROR_TEXT, DIALOGUE_TEXT } from '@config/ui_text';
 import { PixelButton } from '@/components/ui/PixelButton';
 import type { AskState } from '@/lib/temple/askState';
@@ -36,6 +44,12 @@ function liveText(state: AskState): string {
   }
   return '';
 }
+
+// The space below the box's last row, as CSS variables so it can change at the md breakpoint.
+const BOX_STYLE = {
+  '--box-space-below': `${DIALOGUE_BOX.spaceBelowPx.base}px`,
+  '--box-space-below-md': `${DIALOGUE_BOX.spaceBelowPx.md}px`,
+} as CSSProperties;
 
 function SpeakerTag() {
   return (
@@ -84,7 +98,10 @@ export function DialogueBox({
   };
 
   return (
-    <section className="pixel-frame relative z-10 bg-temple-stone p-4 md:-mt-14 md:p-6">
+    <section
+      style={BOX_STYLE}
+      className="pixel-frame relative z-10 bg-temple-stone p-4 pb-(--box-space-below) md:-mt-14 md:p-6 md:pb-(--box-space-below-md)"
+    >
       <div aria-live="polite" className="sr-only">
         {liveText(state)}
       </div>

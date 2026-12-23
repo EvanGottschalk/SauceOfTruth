@@ -87,7 +87,7 @@ The single page of V1. The visitor stands in a torch-lit cave temple. Zot waits 
 | `components/council/Wizard.tsx`, `CouncilCircle.tsx` | One wizard (badge, sprite, name, state classes); the arc on desktop and the grid on mobile |
 | `components/council/CouncilWords.tsx` | The per-wizard entries, with stance or group label |
 | `components/zot/Zot.tsx` | Zot + altar sprites, with a mood per state |
-| `components/zot/DialogueBox.tsx`, `Typewriter.tsx` | Input / progress / verdict / error, plus the aria-live region |
+| `components/zot/DialogueBox.tsx`, `Typewriter.tsx` | Input / progress / verdict / error, plus the aria-live region. The space between its last row (e.g. "Ask the Council") and its bottom edge is `DIALOGUE_BOX.spaceBelowPx` in `config/ui_config.ts` (added 2026-12-22) |
 | `components/zot/ConsensusMeter.tsx`, `ReasoningScroll.tsx` | The meter and Zot's Reasoning |
 | `components/ui/` | `PixelSprite` (grid → SVG), `Collapsible`, `PixelButton`, `Drawer` |
 | `hooks/useAsk.ts` | POSTs to `ASK_ROUTE`, reads the stream with `createSSEParser`, and dispatches reducer actions. Reads pre-stream JSON errors (400/429). Aborts on a new ask, reset, restore or unmount. Calls `onVerdict` once per verdict. |
