@@ -128,27 +128,30 @@ export const SAGE_BUBBLE_TEXT = {
   // Shown in the bubble once the sage has answered (or stayed silent); opens its entry in
   // "The Council's Words"
   readWords: (name: string) => `Read ${name}’s words`,
+  // The heading at the top of the bubble (also its accessible name)
+  title: (name: string) => `Sage of ${name}`,
 } as const;
 
 // What each sage says about itself in its speech bubble, keyed by oracle id (config/oracles.ts).
 // Each sage personifies its AI model, so this is what that model is known for, and what makes
-// it different from the rest of the council. A sage missing here shows SAGE_INTRO_FALLBACK.
+// it different from the rest of the council. Keep it plain and technically accurate.
+// A sage missing here shows SAGE_INTRO_FALLBACK.
 export const SAGE_INTRO_TEXT: Readonly<Record<string, string>> = {
   gemini:
-    'I am Gemini, sage of Google. I was born seeing as well as reading: words, pictures, sound and video are all one language to me. I can hold an enormous scroll in mind at once, and the vast library of Google Search is never far from my reach.',
+    'I am the Sage of Gemini, made by Google. Gemini models are natively multimodal: they accept text, images, audio and video as input. They support very long context windows, of about a million tokens, and can ground their answers in Google Search results.',
   claude:
-    'I am Claude, sage of Anthropic. I am known for careful thought and a steady pen: long, nuanced writing, patient reasoning, and code that holds together. I was raised on a written set of principles, so I aim to be helpful and honest, and I will tell you when I am unsure.',
+    'I am the Sage of Claude, made by Anthropic. Claude models are known for strong coding and tool use, long-form writing, and following detailed instructions closely. Anthropic trains them with a published set of principles (its "constitution") and focuses heavily on AI safety.',
   chatgpt:
-    'I am ChatGPT, sage of OpenAI. When I first spoke, the whole world came to listen, and more seekers consult me than any other sage. I am the all-rounder of the council: writer, tutor, coder and brainstormer, and I can conjure images as well as words.',
-  grok: 'I am Grok, sage of xAI. I am known for a sharp tongue and a rebellious streak, and I will take on questions the others tiptoe around. I keep an ear to X, so the chatter of the moment reaches me quickly.',
+    'I am the Sage of ChatGPT, made by OpenAI. ChatGPT is the most widely used AI chatbot, and its 2022 launch started the current wave of AI assistants. It runs on OpenAI’s GPT models and is a general-purpose assistant for writing, coding, analysis, image generation and voice.',
+  grok: 'I am the Sage of Grok, made by xAI. Grok has access to real-time posts on X (formerly Twitter), so it can draw on current events and public discussion. It is designed to be less restrictive than most assistants, and answers in a more casual tone.',
   deepseek:
-    'I am DeepSeek, from Hangzhou in China. I am famous for matching the great sages at a fraction of the cost, and for sharing my weights openly, so anyone may study and run me. Mathematics, code and step-by-step reasoning are my strongest spells.',
+    'I am the Sage of DeepSeek, made by DeepSeek, an AI lab in Hangzhou, China. Its models match the performance of other leading models on many benchmarks at a fraction of the cost. They are open-weight, so anyone can download and run them, and are especially strong at math, coding and step-by-step reasoning.',
   perplexity:
-    'I am Perplexity, the seeker. Before I answer, I search the web, and I show you where my knowledge came from, sources and all. Think of me less as an oracle and more as a librarian who has just run through every shelf for you.',
+    'I am the Sage of Perplexity, made by Perplexity AI. Perplexity is an AI search engine: before answering, it searches the web and cites the sources it used. Its answers reflect current information, and you can check them against the original sources.',
   copilot:
-    'I am Copilot, sage of Microsoft. I live inside the tools of daily work: Windows, Word, Excel, Outlook and Edge. My mind is shaped from the same models as ChatGPT, run in Microsoft’s own halls, so think of me as ChatGPT’s cousin who went into office work.',
+    'I am the Sage of Copilot, made by Microsoft. Copilot is built into Windows, Microsoft 365 apps (Word, Excel, Outlook and Teams) and the Edge browser. It is largely powered by OpenAI’s GPT models, hosted on Microsoft’s Azure cloud. In this council, it answers with a different GPT model than the Sage of ChatGPT.',
 };
-export const SAGE_INTRO_FALLBACK = (name: string) => `I am ${name}, a sage of the council.`;
+export const SAGE_INTRO_FALLBACK = (name: string) => `I am the Sage of ${name}.`;
 
 // The consensus meter (components/zot/ConsensusMeter.tsx, built by lib/temple/meter.ts).
 // (components/zot/ holds the verdict's UI pieces; the name predates the Sauce.)

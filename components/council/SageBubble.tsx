@@ -187,7 +187,7 @@ export function SageBubble({
       ref={ref}
       id={id}
       role="group"
-      aria-label={name}
+      aria-label={SAGE_BUBBLE_TEXT.title(name)}
       data-testid="sage-bubble"
       data-side="above"
       style={BUBBLE_STYLE}
@@ -199,7 +199,7 @@ export function SageBubble({
         aria-label={SAGE_BUBBLE_TEXT.close}
         title={SAGE_BUBBLE_TEXT.close}
         style={CLOSE_STYLE}
-        className="absolute text-temple-text-dim hover:text-temple-torch-glow"
+        className="absolute cursor-pointer text-temple-text-dim hover:text-temple-torch-glow"
       >
         <PixelSprite
           width={CLOSE_X_SIZE.width}
@@ -211,12 +211,12 @@ export function SageBubble({
         />
       </button>
       <p className="font-display text-xs" style={{ color: SAGE_BUBBLE.nameColor }}>
-        {name}
+        {SAGE_BUBBLE_TEXT.title(name)}
       </p>
       <p style={TEXT_STYLE}>{SAGE_INTRO_TEXT[oracleId] ?? SAGE_INTRO_FALLBACK(name)}</p>
       {canReadWords && (
         <div>
-          <PixelButton variant="quiet" onClick={onReadWords}>
+          <PixelButton variant="quiet" className="cursor-pointer" onClick={onReadWords}>
             {SAGE_BUBBLE_TEXT.readWords(name)}
           </PixelButton>
         </div>
