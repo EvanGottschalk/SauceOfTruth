@@ -19,6 +19,7 @@ import {
   SPEAKER_SLASH_LAYER,
   GOLDEN_CAULDRON_PALETTE,
   type SpriteLayer,
+  type WizardArt,
 } from '@config/sprites';
 import { SAUCE_TEXT } from '@config/ui_text';
 import { priceFor } from '@/lib/usage/meter';
@@ -192,16 +193,29 @@ describe('wizard art', () => {
     }
   });
 
-  it('shaded: keeps the classic wizard pixel for pixel (same shape and outline)', () => {
+  it('shaded: keeps the classic wizard pixel for pixel below its taller, pointed hat tip', () => {
     const [classic, shaded] = [WIZARD_ART.classic, WIZARD_ART.shaded];
     expect(shaded.size).toEqual(classic.size);
-    const outlineMap = (layers: readonly SpriteLayer[]) =>
-      layers.map((l) => ({
-        dx: l.dx,
-        dy: l.dy,
-        rows: l.rows.map((r) => r.replace(/[^.D]/g, '#')), // Keep only empty, outline, filled
-      }));
-    expect(outlineMap(wizardStillLayers(shaded))).toEqual(outlineMap(wizardStillLayers(classic)));
+    // Draws every layer onto one canvas, keeping only empty, outline and filled pixels
+    const outlineCanvas = (art: WizardArt) => {
+      const grid = Array.from({ length: art.size.height }, () =>
+        Array.from({ length: art.size.width }, () => '.'),
+      );
+      for (const layer of wizardStillLayers(art)) {
+        layer.rows.forEach((row, y) => {
+          [...row].forEach((ch, x) => {
+            if (ch === '.') return;
+            grid[(layer.dy ?? 0) + y]![(layer.dx ?? 0) + x] = ch === 'D' ? 'D' : '#';
+          });
+        });
+      }
+      return grid.map((row) => row.join(''));
+    };
+    // The classic hat's top row is where the shaded hat's tip changes; everything below matches
+    const classicHatTop = classic.body.dy ?? 0;
+    expect(outlineCanvas(shaded).slice(classicHatTop + 1)).toEqual(
+      outlineCanvas(classic).slice(classicHatTop + 1),
+    );
   });
 });
 

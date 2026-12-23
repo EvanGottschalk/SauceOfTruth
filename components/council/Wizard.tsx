@@ -2,7 +2,12 @@
 // Once it has spoken (or stayed silent), choosing it opens its entry in "The Council's Words".
 import type { CSSProperties } from 'react';
 import { WIZARD_ART } from '@config/sprites';
-import { SPRITE_VERSIONS } from '@config/ui_config';
+import {
+  DEFAULT_SAGE_SETTINGS,
+  SAGES,
+  SPRITE_VERSIONS,
+  type SageSettings,
+} from '@config/ui_config';
 import { WIZARD_TEXT } from '@config/ui_text';
 import { PixelSprite } from '@/components/ui/PixelSprite';
 import type { SeatStatus } from '@/lib/temple/askState';
@@ -34,9 +39,12 @@ const ART = WIZARD_ART[SPRITE_VERSIONS.wizards]; // Classic, detailed or shaded 
 
 export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProps) {
   const kind = status.kind;
+  const sage: SageSettings =
+    (SAGES as Record<string, SageSettings>)[seat.id] ?? DEFAULT_SAGE_SETTINGS;
   const style = {
-    '--seat-x': `${position.xPct}%`,
-    '--seat-y': `${position.yPct}%`,
+    // The arc's position, then this sage's own offset from config/ui_config.ts (SAGES)
+    '--seat-x': `calc(${position.xPct}% + ${sage.xOffsetPx}px)`,
+    '--seat-y': `calc(${position.yPct}% + ${sage.yOffsetPx}px)`,
     '--seat-color': seat.color,
     '--seat-delay': `${delayMs}ms`,
     zIndex: Math.round(position.yPct), // Wizards nearer the front of the arc overlap those behind

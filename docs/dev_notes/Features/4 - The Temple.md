@@ -120,6 +120,7 @@ Each sprite is a list of strings, one per row of pixels. A `.` is transparent, a
 ### Config notes
 - `HISTORY_CONFIG.storageKey` is `sot:prophecies:v1`. Bump the version if the saved shape changes. Old entries that fail validation are dropped quietly.
 - The desktop arc is set by `SCENE_LAYOUT.councilArc`, an ellipse with start and end angles. `arcPositions` spaces any number of seats evenly along it, so adding Copilot later needs no layout change.
+- Per-sage settings (added 2026-12-23): `SAGES` in `config/ui_config.ts` has one entry per sage, keyed by oracle id. `xOffsetPx` / `yOffsetPx` nudge that sage after the arc has placed it (positive = right / down). `Wizard.tsx` adds them inside `--seat-x` / `--seat-y` with `calc()`. They apply on the desktop scene only, not the mobile grid, and don't change the wizard's stacking order (`zIndex` still comes from the arc). A sage missing from `SAGES` falls back to `DEFAULT_SAGE_SETTINGS`.
 
 ## Verifying
 ```bash

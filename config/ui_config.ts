@@ -162,6 +162,27 @@ const SCENE_LAYOUTS = {
 } as const satisfies Record<WizardVersion, unknown>;
 export const SCENE_LAYOUT = SCENE_LAYOUTS[SPRITE_VERSIONS.wizards];
 
+// Settings for each sage, keyed by its oracle id (config/oracles.ts), in seat order from left to
+// right. Used by components/council/Wizard.tsx.
+//  - xOffsetPx / yOffsetPx: nudges the sage by this many pixels, after the council arc above has
+//    placed it. Positive x moves right, positive y moves down. Desktop scene only (768px and up);
+//    on phones the sages sit in a grid.
+export interface SageSettings {
+  xOffsetPx: number;
+  yOffsetPx: number;
+}
+export const SAGES = {
+  gemini: { xOffsetPx: 0, yOffsetPx: 0 },
+  claude: { xOffsetPx: 12, yOffsetPx: 0 },
+  chatgpt: { xOffsetPx: 4, yOffsetPx: 0 },
+  grok: { xOffsetPx: 0, yOffsetPx: 0 },
+  deepseek: { xOffsetPx: -4, yOffsetPx: 0 },
+  perplexity: { xOffsetPx: -12, yOffsetPx: 0 },
+  copilot: { xOffsetPx: 0, yOffsetPx: 0 },
+} as const satisfies Record<string, SageSettings>;
+// A sage missing from SAGES (e.g. a new oracle) gets these
+export const DEFAULT_SAGE_SETTINGS: SageSettings = { xOffsetPx: 0, yOffsetPx: 0 };
+
 // Optional scenery in the temple scene. Set to true to show it.
 //  - torches: the two wall torches, and the pools of torchlight they cast on the cave wall
 //  - pillars: the stone pillars at the scene's left and right edges (desktop only)

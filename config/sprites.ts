@@ -217,10 +217,15 @@ const detailedWizardPalette = (color: string): SpritePalette => ({
 
 // ── Council wizards, shaded (added 2026-12-07) ───────────────────────────────────────────
 // The classic wizard, pixel for pixel: the same 15 × 21 canvas, silhouette, face, staff and
-// hand, so it keeps its charm. Only the colors change, to the cauldron's treatment: robe and
-// hat go from lit (left) to shadow (right), the hat band and face are shaded the same way,
-// the beard has a lit edge and a shadow, the robe folds are darker, and the hem is warmed by
-// the fire. It uses the detailed palette (detailedWizardPalette).
+// hand, so it keeps its charm, except that its hat is one pixel taller and comes to a point.
+// The body starts one row higher than the classic one (SHADED_BODY_TOP) so the extra hat row
+// uses the headroom, and everything below the hat stays exactly where the classic wizard's
+// is, lined up with the staff and hand. Otherwise only the colors change, to the cauldron's
+// treatment: robe and hat go from lit (left) to shadow (right), the hat band and face are
+// shaded the same way, the beard has a lit edge and a shadow, the robe folds are darker, and
+// the hem is warmed by the fire. It uses the detailed palette (detailedWizardPalette).
+const SHADED_HAT_EXTRA_ROWS = 1; // Hat rows above the classic wizard's hat
+const SHADED_BODY_TOP = BODY_TOP - SHADED_HAT_EXTRA_ROWS;
 const SHADED_WIZARD_BODY = [
   '......D.......',
   '.....D1D......',
@@ -296,7 +301,7 @@ export const WIZARD_ART: Readonly<Record<WizardVersion, WizardArt>> = {
   },
   shaded: {
     size: FIGURE_SIZE,
-    body: { rows: SHADED_WIZARD_BODY, dy: BODY_TOP },
+    body: { rows: SHADED_WIZARD_BODY, dy: SHADED_BODY_TOP },
     pose: SHADED_WIZARD_POSE,
     palette: shadedWizardPalette,
     widths: scaledWidths(FIGURE_SIZE.width),

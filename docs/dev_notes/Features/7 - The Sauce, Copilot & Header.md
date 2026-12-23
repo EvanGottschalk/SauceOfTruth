@@ -112,7 +112,7 @@ Three changes to the Temple:
 
 ### Shaded wizards (added 2026-12-07; the current choice)
 - **Why:** the detailed wizards matched the cauldron's style but lost the originals' cute look.
-- **What:** the classic wizard pixel for pixel: the same 15 × 21 canvas, silhouette, dot eyes, beard, staff and one-pixel hand. A unit test checks the shape and outline match the classic one exactly.
+- **What:** the classic wizard pixel for pixel: the same 15 × 21 canvas, silhouette, dot eyes, beard, staff and one-pixel hand. A unit test checks the shape and outline match the classic one exactly. Since 2026-12-22 the hat is one pixel taller and comes to a single-pixel point. The body starts one row higher (`SHADED_BODY_TOP = BODY_TOP - SHADED_HAT_EXTRA_ROWS`), so the extra row uses the headroom and the wizard still fits its 21-row canvas. The test now compares everything below the classic hat's top row.
 - **Only the colors change, to the cauldron's treatment:**
   - hat and robe go from lit on the left to shadow on the right, with darker folds;
   - the hat band, face and beard are shaded the same way, and the gem is lit at its top-left;
@@ -150,7 +150,7 @@ Three changes to the Temple:
 | `lib/oracles/council.ts` | Resolves `baseURLEnv`. A missing URL counts as `not_configured`, so backups answer. |
 | `config/costs.ts` | Price for `gpt-5.4` (Copilot's model) |
 | `lib/sprites/images.tsx`, `app/icon.tsx`, `app/apple-icon.tsx` | `CauldronIcon` (was `PortraitIcon`), and a `TempleCard` with the cauldron |
-| `tests/unit/temple/sauce.test.ts` | Colors and thresholds, the art staying on its canvas, every pixel being in the palette (cauldron and all three wizard versions), the detailed and shaded wizards sharing the cauldron's pixel size, the shaded wizard keeping the classic shape pixel for pixel, the seven seats, and every seated model being priced |
+| `tests/unit/temple/sauce.test.ts` | Colors and thresholds, the art staying on its canvas, every pixel being in the palette (cauldron and all three wizard versions), the detailed and shaded wizards sharing the cauldron's pixel size, the shaded wizard keeping the classic shape pixel for pixel below its taller hat tip, the seven seats, and every seated model being priced |
 | `tests/e2e/temple.spec.ts` | The sauce goes from gold to red on a "no" verdict; the corner's order, position and coming-soon notices; Past Prophecies hidden while logged out; the "?" (round, smaller than the sound button, right of the tagline) opens About; seven wizards including Copilot |
 
 ### How the color is chosen
