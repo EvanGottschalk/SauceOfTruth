@@ -110,7 +110,7 @@ const SCENE_LAYOUTS = {
     councilArc: { ...COUNCIL_ARC, radiusYPct: 50 },
   },
   shaded: {
-    aspectRatio: '16 / 8',
+    aspectRatio: '16 / 7',
     centerpieceBottomPct: 80,
     floorLinePct: 100,
     councilArc: { ...COUNCIL_ARC, radiusYPct: 58 },

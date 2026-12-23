@@ -53,7 +53,7 @@ export const ABOUT_TEXT = {
 
 // The RPG dialogue box (components/zot/DialogueBox.tsx).
 export const DIALOGUE_TEXT = {
-  questionLabel: 'Your question for the Sauce:',
+  questionLabel: 'Enter your question. The Sauce asks 7 AI models, and combines their answers.',
   placeholder: 'Speak thy question, traveler…',
   charCount: (used: number, max: number) => `${used} / ${max}`,
   ask: 'Ask the Council',
