@@ -51,6 +51,22 @@ export const DIALOG_CLOSE_ICON = {
   titleGapPx: 12, // Minimum space between the title and the X
 } as const;
 
+// The site logo: the golden cauldron of the browser-tab icon (CAULDRON_ICON in config/sprites.ts).
+// The art is 32 pixels wide, so multiples of 32 keep every pixel the same size.
+export const SITE_LOGO = {
+  // Pinned to the top-left corner of the page, linking home (components/temple/SiteLogo.tsx)
+  corner: {
+    sizePx: { base: 30, sm: 38 }, // Width on phones, then from 640px up
+    offsetPx: { base: 8, sm: 12 }, // Space from the top and left edges (matches the right corner)
+    titleGapPx: 16, // Space kept between the logo and the title on mid-width screens
+  },
+  // Beside the title of About the Temple
+  about: {
+    sizePx: 32,
+    gapPx: 12, // Space between the title text and the logo
+  },
+} as const;
+
 // Which version of each sprite to draw (config/sprites.ts).
 // Wizards:
 //  - 'classic': the original art and size

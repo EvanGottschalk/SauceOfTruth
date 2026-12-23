@@ -1,8 +1,11 @@
 'use client';
 // "About the Temple": what the Temple is, who sits on the council, how the count works, a word
 // of caution, and what happens to the visitor's questions.
+import type { CSSProperties } from 'react';
+import { SITE_LOGO } from '@config/ui_config';
 import { ABOUT_TEXT } from '@config/ui_text';
 import { Drawer } from '@/components/ui/Drawer';
+import { SiteLogo } from './SiteLogo';
 import type { Seat } from '@/lib/temple/seats';
 
 interface AboutTempleProps {
@@ -11,6 +14,10 @@ interface AboutTempleProps {
   seats: readonly Seat[];
   minQuorum: number;
 }
+
+// The logo sits to the right of the title (SITE_LOGO.about).
+const TITLE_STYLE: CSSProperties = { gap: SITE_LOGO.about.gapPx };
+const LOGO_STYLE: CSSProperties = { width: SITE_LOGO.about.sizePx, flexShrink: 0 };
 
 function Heading({ children }: { children: string }) {
   return <h3 className="mt-2 font-display text-xs leading-relaxed text-temple-gold">{children}</h3>;
@@ -21,7 +28,12 @@ export function AboutTemple({ open, onClose, seats, minQuorum }: AboutTempleProp
     <Drawer
       open={open}
       onClose={onClose}
-      title={ABOUT_TEXT.title}
+      title={
+        <span className="flex items-center" style={TITLE_STYLE}>
+          <span>{ABOUT_TEXT.title}</span>
+          <SiteLogo style={LOGO_STYLE} />
+        </span>
+      }
       closeLabel={ABOUT_TEXT.close}
       closeStyle="icon"
       placement="center"

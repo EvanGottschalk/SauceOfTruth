@@ -1,10 +1,12 @@
 // The page's top-right corner (a round sound button, then Sign Up and Log In pills, with Past
 // Prophecies beneath them while logged in), and the header: the title, and the tagline with a
 // small round "?" that opens "About the Temple".
+import type { CSSProperties } from 'react';
 import { SPEAKER_LAYER, SPEAKER_PALETTE, SPEAKER_SIZE, SPEAKER_SLASH_LAYER } from '@config/sprites';
 import { TEMPLE_TEXT } from '@config/ui_text';
 import { PixelButton } from '@/components/ui/PixelButton';
 import { PixelSprite } from '@/components/ui/PixelSprite';
+import { LOGO_CLEARANCE_PX } from './SiteLogo';
 
 interface TempleCornerProps {
   soundOn: boolean;
@@ -72,12 +74,17 @@ interface TempleHeaderProps {
   loggedIn: boolean; // The corner is two rows tall while logged in (Past Prophecies)
 }
 
+const HEADER_STYLE = { '--logo-clearance': `${LOGO_CLEARANCE_PX}px` } as CSSProperties;
+
 export function TempleHeader({ onOpenAbout, loggedIn }: TempleHeaderProps) {
   return (
-    // On narrow screens the centered title starts below the corner buttons: one row (pt-12),
-    // or two while logged in (pt-28). From md up, the title sits to their left instead.
+    // Below lg the centered title starts below the logo and the corner buttons: one row (pt-12),
+    // or two while logged in (pt-28). (Below lg there's no room for all three on one line.) From
+    // lg up, the title sits between them instead, shifted right so it clears the logo until the
+    // page is wide enough (xl) to clear it anyway.
     <header
-      className={`flex flex-col items-center gap-2 pb-2 text-center md:items-start md:pt-2 md:pb-4 md:text-left ${loggedIn ? 'pt-28' : 'pt-12'}`}
+      style={HEADER_STYLE}
+      className={`flex flex-col items-center gap-2 pb-2 text-center lg:items-start lg:pt-2 lg:pb-4 lg:pl-(--logo-clearance) lg:text-left xl:pl-0 ${loggedIn ? 'pt-28' : 'pt-12'}`}
     >
       <h1 className="font-display text-lg leading-relaxed text-temple-gold sm:text-2xl">
         {TEMPLE_TEXT.title}

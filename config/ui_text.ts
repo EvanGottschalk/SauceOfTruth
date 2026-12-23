@@ -17,6 +17,7 @@ export const TEMPLE_TEXT = {
   soundTooltip: (on: boolean) => (on ? 'Sound is on' : 'Sound is off'), // Hover text
   signUp: 'Sign Up',
   logIn: 'Log In',
+  logoLabel: 'Home', // Accessible name and hover text of the logo in the top-left corner
 } as const;
 
 // Shown by Sign Up and Log In until accounts exist (components/temple/AccountNotice.tsx).
@@ -52,7 +53,7 @@ export const ABOUT_TEXT = {
 
 // The RPG dialogue box (components/zot/DialogueBox.tsx).
 export const DIALOGUE_TEXT = {
-  questionLabel: 'Your question for the council',
+  questionLabel: 'Your question for the Sauce:',
   placeholder: 'Speak thy question, traveler…',
   charCount: (used: number, max: number) => `${used} / ${max}`,
   ask: 'Ask the Council',

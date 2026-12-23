@@ -17,6 +17,7 @@ import { AboutTemple } from './AboutTemple';
 import { AccountNotice, type AccountAction } from './AccountNotice';
 import { AnswerPanel } from './AnswerPanel';
 import { PastProphecies } from './PastProphecies';
+import { SiteLogoLink } from './SiteLogo';
 import { TempleCorner, TempleHeader } from './TempleHeader';
 import { TempleScene } from './TempleScene';
 
@@ -83,6 +84,7 @@ export function Temple({ seats, minQuorum }: TempleProps) {
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 py-4 sm:px-6 md:gap-0 md:py-6">
+      <SiteLogoLink />
       <TempleCorner
         soundOn={sound.enabled}
         onToggleSound={sound.toggle}

@@ -52,7 +52,7 @@ Three changes to the Temple:
 - **Placement (updated 2026-12-01):** pinned to the top-right corner of the **page itself**, not of the centered content column.
   - It scrolls away with the page; it isn't fixed to the screen.
   - The title and the rest of the page moved up into the space the corner row used to take.
-  - On narrow screens (below `md`), the centered title is pushed down just enough to clear it.
+  - On narrow screens (below `lg` since 2026-12-22, when the logo was added; below `md` before that), the centered title is pushed down just enough to clear it.
 - **Shapes:** the sound button is a circle, and Sign Up and Log In are pills.
 - Left to right: the **sound icon**, **Sign Up**, then **Log In**.
 - **Sound icon:**
@@ -69,6 +69,16 @@ Three changes to the Temple:
 - A small round **"?"** button sits just right of the tagline. It's smaller than the sound button (28px vs 44px).
 - Hovering shows **"Learn More"**, which is also its name for screen readers. Clicking it opens **About the Temple**.
 - It replaces the old rectangular **About** button, which is gone.
+- (2026-12-22) About closes with a pixel **"X"** in its top-right corner instead of the word "Close". See `DIALOG_CLOSE_ICON` and `Features/5`.
+
+### The logo (added 2026-12-22)
+- The logo is the golden cauldron from the browser-tab icon (`CAULDRON_ICON`), drawn as crisp pixels by `components/temple/SiteLogo.tsx`.
+- **Top-left corner:** `SiteLogoLink` pins it to the page's top-left corner as a link to `HOME_PATH`. Its accessible name and hover text are `TEMPLE_TEXT.logoLabel` ("Home"). It's 40px wide on phones and 48px from 640px up, 12px / 16px from the edges, the same as the right corner's offsets.
+- **About:** it also sits just right of the About title.
+- All sizes and gaps are in `SITE_LOGO` (`config/ui_config.ts`). Multiples of 32px keep every pixel the same size.
+- **Header layout:**
+  - **Below 1024px (lg):** the title is centered below the logo and corner buttons, as on phones. Below that width the logo, title and buttons can't fit on one line.
+  - **From lg up:** the title is left-aligned between them. It's shifted right by `LOGO_CLEARANCE_PX` until xl (1280px), where the centered column clears the logo anyway.
 
 ### Detailed sprites (added 2026-12-05)
 - **Why:** the original wizards were flat and small next to the cauldron, so the two art styles clashed. Their pixels were also drawn smaller on screen than the cauldron's.

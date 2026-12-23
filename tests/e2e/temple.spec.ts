@@ -4,8 +4,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ASK_ROUTE, JSON_HEADERS, SSE_EVENTS, SSE_HEADERS } from '../../config/api';
 import { QUESTION_LIMITS } from '../../config/limits';
-import { NOT_FOUND_TEXT, SITE_TITLE } from '../../config/site_metadata';
-import { DIALOG_CLOSE_ICON, EFFECT_SIZES } from '../../config/ui_config';
+import { HOME_PATH, NOT_FOUND_TEXT, SITE_TITLE } from '../../config/site_metadata';
+import { DIALOG_CLOSE_ICON, EFFECT_SIZES, SITE_LOGO } from '../../config/ui_config';
 import {
   ABOUT_TEXT,
   ACCOUNT_TEXT,
@@ -189,6 +189,42 @@ test('About the Temple closes with an "X" in its top-right corner', async ({ pag
 
   await close.click();
   await expect(about).toBeHidden();
+});
+
+test('the logo sits in the top-left corner and links home, and appears in About', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const logo = page.getByRole('link', { name: TEMPLE_TEXT.logoLabel });
+  await expect(logo).toHaveAttribute('href', HOME_PATH);
+  const box = await logo.boundingBox();
+  expect(box && box.x).toBeLessThanOrEqual(SITE_LOGO.corner.offsetPx.sm);
+  expect(box && box.y).toBeLessThanOrEqual(SITE_LOGO.corner.offsetPx.sm);
+
+  // It doesn't overlap the title
+  const titleBox = await page.getByRole('heading', { level: 1 }).boundingBox();
+  const overlaps =
+    box &&
+    titleBox &&
+    box.x < titleBox.x + titleBox.width &&
+    titleBox.x < box.x + box.width &&
+    box.y < titleBox.y + titleBox.height &&
+    titleBox.y < box.y + box.height;
+  expect(overlaps).toBe(false);
+
+  // The logo is to the right of the About title
+  await page.getByRole('button', { name: TEMPLE_TEXT.learnMore }).click();
+  const heading = page.getByRole('heading', { name: ABOUT_TEXT.title });
+  const [text, picture] = [
+    await heading.getByText(ABOUT_TEXT.title, { exact: true }).boundingBox(),
+    await heading.locator('svg').boundingBox(),
+  ];
+  expect(picture?.width).toBeCloseTo(SITE_LOGO.about.sizePx, 0);
+  expect(text && picture && picture.x).toBeGreaterThan((text?.x ?? 0) + (text?.width ?? 0) - 1);
+
+  await page.keyboard.press('Escape');
+  await logo.click();
+  await expect(page).toHaveURL(HOME_PATH);
 });
 
 test('sound starts off, and the choice is remembered', async ({ page }) => {
