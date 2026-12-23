@@ -41,21 +41,26 @@ export const EFFECT_SIZES = {
   shakePx: 3, // How far the cauldron rattles on an error
 } as const;
 
-// Which version of each sprite to draw (config/sprites.ts):
-//  - 'classic': the original art and sizes
-//  - 'detailed' (added 2026-12-05): wizards redrawn to match the cauldron's style, and both
-//    drawn at the same on-screen pixel size, so their pixels match. The detailed cauldron is
-//    the same art as the classic one, drawn slightly smaller.
-export type SpriteVersion = 'classic' | 'detailed';
-export const SPRITE_VERSIONS = {
-  wizards: 'classic',
+// Which version of each sprite to draw (config/sprites.ts).
+// Wizards:
+//  - 'classic': the original art and size
+//  - 'detailed' (added 2026-12-05): redrawn larger, in the cauldron's style
+//  - 'shaded' (added 2026-12-07): the original art pixel for pixel, shaded in the cauldron's
+//    style and drawn at the cauldron's pixel size
+// Cauldron:
+//  - 'classic': the original size
+//  - 'detailed': the same art, slightly smaller, so its pixels match the 'detailed' and
+//    'shaded' wizards
+export type WizardVersion = 'classic' | 'detailed' | 'shaded';
+export type CauldronVersion = 'classic' | 'detailed';
+export const SPRITE_VERSIONS: { wizards: WizardVersion; cauldron: CauldronVersion } = {
+  wizards: 'shaded',
   cauldron: 'detailed',
-} as const satisfies Record<'wizards' | 'cauldron', SpriteVersion>;
+};
 
-// Desktop scene geometry (md breakpoint and up), for each version of the wizards. The detailed
-// wizards are taller, so their scene is taller and their arc lower, keeping the back row's hats
-// inside the scene. On mobile the council is a grid of three across instead, with the last row
-// centered.
+// Desktop scene geometry (md breakpoint and up), for each version of the wizards. Taller
+// wizards get a taller scene or a lower arc, keeping the back row's hats inside the scene.
+// On mobile the council is a grid of three across instead, with the last row centered.
 //  - aspectRatio: width / height of the desktop scene
 //  - centerpieceBottomPct: where the cauldron's base sits, from the top of the scene
 //  - floorLinePct: where the back wall meets the floor, from the top (pillars stand on it)
@@ -75,7 +80,13 @@ const SCENE_LAYOUTS = {
     floorLinePct: 72,
     councilArc: { ...COUNCIL_ARC, radiusYPct: 50 },
   },
-} as const;
+  shaded: {
+    aspectRatio: '16 / 8',
+    centerpieceBottomPct: 80,
+    floorLinePct: 100,
+    councilArc: { ...COUNCIL_ARC, radiusYPct: 58 },
+  },
+} as const satisfies Record<WizardVersion, unknown>;
 export const SCENE_LAYOUT = SCENE_LAYOUTS[SPRITE_VERSIONS.wizards];
 
 // Optional scenery in the temple scene. Set to true to show it.

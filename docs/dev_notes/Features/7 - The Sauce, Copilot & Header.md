@@ -85,8 +85,20 @@ Three changes to the Temple:
 - **The detailed cauldron** is the same art as the classic one, drawn smaller to match.
 - **Scene:** the detailed wizards are taller, so the desktop scene is 16 : 9 (was 16 : 8), and the arc sits lower so the back row's hats stay inside it. Wizards nearer the front of the arc overlap those behind.
 - **Link preview:** draws whichever versions are switched on. The detailed ones share a 6px pixel size.
-- **Toggle:** `SPRITE_VERSIONS` in `config/ui_config.ts` sets `wizards` and `cauldron` each to `'classic'` or `'detailed'`. Both are `'detailed'`. Classic restores the original art, sizes and scene exactly; the scene layout follows the wizards' setting.
-  - Mixing them works, but the pixel sizes won't match.
+- **Toggle:** `SPRITE_VERSIONS` in `config/ui_config.ts`. Classic restores the original art, sizes and scene exactly; the scene layout follows the wizards' setting.
+  - `wizards`: `'classic'`, `'detailed'` or `'shaded'` (see below). **Currently `'shaded'`.**
+  - `cauldron`: `'classic'` or `'detailed'`. **Currently `'detailed'`.**
+  - Pixels match only with the detailed cauldron and the detailed or shaded wizards.
+
+### Shaded wizards (added 2026-12-07; the current choice)
+- **Why:** the detailed wizards matched the cauldron's style but lost the originals' cute look.
+- **What:** the classic wizard pixel for pixel: the same 15 × 21 canvas, silhouette, dot eyes, beard, staff and one-pixel hand. A unit test checks the shape and outline match the classic one exactly.
+- **Only the colors change, to the cauldron's treatment:**
+  - hat and robe go from lit on the left to shadow on the right, with darker folds;
+  - the hat band, face and beard are shaded the same way, and the gem is lit at its top-left;
+  - the hem is warmed by the fire's light.
+- **Size:** drawn at the cauldron's pixel size: 60px wide on phones and mid-width screens, 75px from 1024px (classic: 48 / 64px).
+- **Scene:** 16 : 8 like classic, with the arc slightly lower (`radiusYPct` 58 instead of 64) so the back row fits.
 
 ### Optional scenery (added 2026-12-01)
 - The wall torches and the stone pillars can each be switched on or off with `SCENE_DECOR` in `config/ui_config.ts`. **Both are off.**
@@ -98,10 +110,10 @@ Three changes to the Temple:
 | File | Role |
 |---|---|
 | `config/sauce.ts` | `SAUCE_SHADES` (gold, unclear, and yes/no × slight/strong/overwhelming; each is five colors: deep, surface, shine, bubble, foam), `SAUCE_LEAN_THRESHOLDS`, `SAUCE_MOTION`, `SAUCE_EFFECTS` |
-| `config/sprites.ts` | The cauldron is a 32 × 32 canvas: `CAULDRON_POT_LAYER`, `CAULDRON_LOGS_LAYER`, 3 `CAULDRON_FIRE_FRAMES`, 2 `CAULDRON_SHIMMER_FRAMES`, 3 `CAULDRON_BUBBLES` × 3 frames, `CAULDRON_STEAM`. `cauldronPalette(shade)` maps the sauce's pixels to the shade. Also `CAULDRON_STILL_LAYERS` / `CAULDRON_ICON` (images) and `SPEAKER_*` (the sound icon). Zot's sprites and the altar are removed. Since 2026-12-05: `WIZARD_ART` (classic and detailed: size, body, pose, palette and on-screen `widths`), `wizardStillLayers(art)`, `CAULDRON_WIDTHS`, and the shared `DETAILED_PIXEL_SCALE`. |
-| `config/ui_config.ts` (sprites) | `SPRITE_VERSIONS` (the classic/detailed toggle), and `SCENE_LAYOUT`, now chosen from a classic and a detailed layout by the wizards' version |
+| `config/sprites.ts` | The cauldron is a 32 × 32 canvas: `CAULDRON_POT_LAYER`, `CAULDRON_LOGS_LAYER`, 3 `CAULDRON_FIRE_FRAMES`, 2 `CAULDRON_SHIMMER_FRAMES`, 3 `CAULDRON_BUBBLES` × 3 frames, `CAULDRON_STEAM`. `cauldronPalette(shade)` maps the sauce's pixels to the shade. Also `CAULDRON_STILL_LAYERS` / `CAULDRON_ICON` (images) and `SPEAKER_*` (the sound icon). Zot's sprites and the altar are removed. Since 2026-12-05: `WIZARD_ART` (classic, detailed and, since 2026-12-07, shaded: size, body, pose, palette and on-screen `widths`), `wizardStillLayers(art)`, `CAULDRON_WIDTHS`, and the shared `DETAILED_PIXEL_SCALE`. |
+| `config/ui_config.ts` (sprites) | `SPRITE_VERSIONS` (the toggle; types `WizardVersion` and `CauldronVersion`), and `SCENE_LAYOUT`, chosen by the wizards' version |
 | `components/ui/PixelSprite.tsx` | New `widths` prop: sets the sprite's width on phones, from `md` and from `lg`, through CSS variables |
-| `config/site_metadata.ts` (sprites) | `OG_IMAGE.scales`: the link preview's pixel sizes for each version |
+| `config/site_metadata.ts` (sprites) | `OG_IMAGE.wizardScales` and `OG_IMAGE.cauldronScales`: the link preview's pixel sizes for each version |
 | `lib/temple/sauce.ts` | `councilLean(tally)`, `sauceLook(tally)` → `{tone, strength}`, `sauceLookOf(state)`, `sauceShade(look)`. Pure and unit-tested. |
 | `lib/temple/askState.ts` | `sauceMood(state)` (was `zotMood`) |
 | `components/sauce/Cauldron.tsx` | Builds the layer list once, giving each frame its animation class and delay. Sets `--sauce-color` and `--sauce-glow-radius`, and has `data-mood` / `data-tone` for CSS and tests. |
@@ -118,7 +130,7 @@ Three changes to the Temple:
 | `lib/oracles/council.ts` | Resolves `baseURLEnv`. A missing URL counts as `not_configured`, so backups answer. |
 | `config/costs.ts` | Price for `gpt-5.4` (Copilot's model) |
 | `lib/sprites/images.tsx`, `app/icon.tsx`, `app/apple-icon.tsx` | `CauldronIcon` (was `PortraitIcon`), and a `TempleCard` with the cauldron |
-| `tests/unit/temple/sauce.test.ts` | Colors and thresholds, the art staying on its canvas, every pixel being in the palette (cauldron and both wizard versions), the detailed wizard and cauldron sharing one pixel size, the seven seats, and every seated model being priced |
+| `tests/unit/temple/sauce.test.ts` | Colors and thresholds, the art staying on its canvas, every pixel being in the palette (cauldron and all three wizard versions), the detailed and shaded wizards sharing the cauldron's pixel size, the shaded wizard keeping the classic shape pixel for pixel, the seven seats, and every seated model being priced |
 | `tests/e2e/temple.spec.ts` | The sauce goes from gold to red on a "no" verdict; the corner's order, position and coming-soon notices; Past Prophecies hidden while logged out; the "?" (round, smaller than the sound button, right of the tagline) opens About; seven wizards including Copilot |
 
 ### How the color is chosen

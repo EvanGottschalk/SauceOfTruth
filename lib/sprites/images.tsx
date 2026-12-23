@@ -78,7 +78,7 @@ export function TempleCard({ wizardColors }: { wizardColors: readonly string[] }
       height={art.size.height}
       palette={art.palette(color)}
       layers={wizardStillLayers(art)}
-      scale={OG_IMAGE.scales[SPRITE_VERSIONS.wizards].wizard}
+      scale={OG_IMAGE.wizardScales[SPRITE_VERSIONS.wizards]}
     />
   );
   return (
@@ -129,7 +129,7 @@ export function TempleCard({ wizardColors }: { wizardColors: readonly string[] }
           }}
         >
           {middle && wizard(middle, sideCount)}
-          <GoldenCauldron scale={OG_IMAGE.scales[SPRITE_VERSIONS.cauldron].cauldron} />
+          <GoldenCauldron scale={OG_IMAGE.cauldronScales[SPRITE_VERSIONS.cauldron]} />
         </div>
         {wizardColors
           .slice(wizardColors.length - sideCount)

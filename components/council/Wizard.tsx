@@ -30,7 +30,7 @@ interface WizardProps {
   onSelect: (oracleId: string) => void;
 }
 
-const ART = WIZARD_ART[SPRITE_VERSIONS.wizards]; // Classic or detailed (config/ui_config.ts)
+const ART = WIZARD_ART[SPRITE_VERSIONS.wizards]; // Classic, detailed or shaded (config/ui_config.ts)
 
 export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProps) {
   const kind = status.kind;

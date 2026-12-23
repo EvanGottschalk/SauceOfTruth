@@ -163,7 +163,7 @@ describe('wizard art', () => {
     for (const row of layer.rows) expect((layer.dx ?? 0) + row.length).toBeLessThanOrEqual(width);
   };
 
-  for (const version of ['classic', 'detailed'] as const) {
+  for (const version of ['classic', 'detailed', 'shaded'] as const) {
     it(`${version}: keeps every layer on the canvas, with every pixel in the palette`, () => {
       const art = WIZARD_ART[version];
       const palette = art.palette('#5b8def');
@@ -181,14 +181,27 @@ describe('wizard art', () => {
     for (const row of rows) expect(row).toHaveLength(rows[0]!.length);
   });
 
-  it('detailed: draws the wizards and the cauldron with pixels of the same size', () => {
-    const wizard = WIZARD_ART.detailed;
+  it('detailed and shaded: draw the wizards and the cauldron with pixels of the same size', () => {
     const cauldron = CAULDRON_WIDTHS.detailed;
-    for (const screen of ['base', 'md', 'lg'] as const) {
-      expect(wizard.widths[screen] / wizard.size.width).toBe(
-        cauldron[screen] / CAULDRON_SIZE.width,
-      );
+    for (const wizard of [WIZARD_ART.detailed, WIZARD_ART.shaded]) {
+      for (const screen of ['base', 'md', 'lg'] as const) {
+        expect(wizard.widths[screen] / wizard.size.width).toBe(
+          cauldron[screen] / CAULDRON_SIZE.width,
+        );
+      }
     }
+  });
+
+  it('shaded: keeps the classic wizard pixel for pixel (same shape and outline)', () => {
+    const [classic, shaded] = [WIZARD_ART.classic, WIZARD_ART.shaded];
+    expect(shaded.size).toEqual(classic.size);
+    const outlineMap = (layers: readonly SpriteLayer[]) =>
+      layers.map((l) => ({
+        dx: l.dx,
+        dy: l.dy,
+        rows: l.rows.map((r) => r.replace(/[^.D]/g, '#')), // Keep only empty, outline, filled
+      }));
+    expect(outlineMap(wizardStillLayers(shaded))).toEqual(outlineMap(wizardStillLayers(classic)));
   });
 });
 

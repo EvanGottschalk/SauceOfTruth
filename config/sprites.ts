@@ -6,7 +6,7 @@
 // '.' is transparent. Every other character is looked up in the sprite's palette.
 // Palette colors are plain hex, so the same art works in browsers and in image generation.
 import { SAUCE_SHADES, type SauceShade } from './sauce';
-import { THEME_COLORS, type SpriteVersion } from './ui_config';
+import { THEME_COLORS, type CauldronVersion, type WizardVersion } from './ui_config';
 
 export type SpritePalette = Readonly<Record<string, string>>;
 
@@ -215,6 +215,44 @@ const detailedWizardPalette = (color: string): SpritePalette => ({
   k: shade(color, DETAILED_ROBE.shadowKeep),
 });
 
+// ── Council wizards, shaded (added 2026-12-07) ───────────────────────────────────────────
+// The classic wizard, pixel for pixel: the same 15 × 21 canvas, silhouette, face, staff and
+// hand, so it keeps its charm. Only the colors change, to the cauldron's treatment: robe and
+// hat go from lit (left) to shadow (right), the hat band and face are shaded the same way,
+// the beard has a lit edge and a shadow, the robe folds are darker, and the hem is warmed by
+// the fire. It uses the detailed palette (detailedWizardPalette).
+const SHADED_WIZARD_BODY = [
+  '......DD......',
+  '.....D12D.....',
+  '.....D123D....',
+  '....D1223D....',
+  '....D12233D...',
+  '...DyYYYYYzD..',
+  '.DDDDDDDDDDDD.',
+  '...DsSSSStD...',
+  '...DseSSetD...',
+  '...DsSSSStD...',
+  '..D1wBBBBb3D..',
+  '.D12wBBBBb23D.',
+  '.D122wBBb223D.',
+  '.D1322Bb2243D.',
+  '.D1322222243D.',
+  '.D1322222243D.',
+  '.DooooooooOOD.',
+  '.DDDDDDDDDDDD.',
+] as const;
+
+const SHADED_WIZARD_POSE: FigurePose = {
+  gem: { rows: ['.j.', 'jgG', '.k.'], dx: STAFF_X, dy: BODY_TOP }, // Lit at the top-left
+  staff: WIZARD_POSE.staff,
+};
+
+const shadedWizardPalette = (color: string): SpritePalette => ({
+  ...detailedWizardPalette(color),
+  j: mix(color, '#ffffff', DETAILED_ROBE.highlightTowardWhite), // Gem, lit
+  W: WOOD, // The classic staff's pole
+});
+
 // ── Sprite versions (chosen in SPRITE_VERSIONS, config/ui_config.ts) ─────────────────────
 // On-screen width of a sprite, in CSS px: on phones (base), from 768px (md) and from 1024px (lg).
 export interface SpriteWidths {
@@ -240,7 +278,7 @@ export interface WizardArt {
   widths: SpriteWidths;
 }
 
-export const WIZARD_ART: Readonly<Record<SpriteVersion, WizardArt>> = {
+export const WIZARD_ART: Readonly<Record<WizardVersion, WizardArt>> = {
   classic: {
     size: FIGURE_SIZE,
     body: WIZARD_BODY_LAYER,
@@ -254,6 +292,13 @@ export const WIZARD_ART: Readonly<Record<SpriteVersion, WizardArt>> = {
     pose: DETAILED_WIZARD_POSE,
     palette: detailedWizardPalette,
     widths: scaledWidths(DETAILED_FIGURE_SIZE.width),
+  },
+  shaded: {
+    size: FIGURE_SIZE,
+    body: { rows: SHADED_WIZARD_BODY, dy: BODY_TOP },
+    pose: SHADED_WIZARD_POSE,
+    palette: shadedWizardPalette,
+    widths: scaledWidths(FIGURE_SIZE.width),
   },
 };
 
@@ -407,7 +452,7 @@ export const CAULDRON_ICON = {
 } as const;
 
 // The cauldron's on-screen width in each version. Both versions use the same art.
-export const CAULDRON_WIDTHS: Readonly<Record<SpriteVersion, SpriteWidths>> = {
+export const CAULDRON_WIDTHS: Readonly<Record<CauldronVersion, SpriteWidths>> = {
   classic: { base: 144, md: 208, lg: 208 },
   detailed: scaledWidths(CAULDRON_SIZE.width),
 };

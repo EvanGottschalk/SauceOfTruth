@@ -42,11 +42,10 @@ export const OG_IMAGE = {
   size: { width: 1200, height: 630 },
   contentType: 'image/png',
   // Pixel size of the cauldron and of each wizard in the image, for each sprite version
-  // (SPRITE_VERSIONS, config/ui_config.ts). The detailed versions share one size.
-  scales: {
-    classic: { cauldron: 8, wizard: 6 },
-    detailed: { cauldron: 6, wizard: 6 },
-  },
+  // (SPRITE_VERSIONS, config/ui_config.ts). The detailed cauldron and the detailed and shaded
+  // wizards share one size, so their pixels match.
+  wizardScales: { classic: 6, detailed: 6, shaded: 6 },
+  cauldronScales: { classic: 8, detailed: 6 },
   titleSize: 64, // Font size of the title, in px
   taglineSize: 30,
   titleSpacing: 2, // Letter spacing of the title, in px
