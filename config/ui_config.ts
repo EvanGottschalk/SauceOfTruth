@@ -41,6 +41,9 @@ export const EFFECT_SIZES = {
   shakePx: 3, // How far the cauldron rattles on an error
 } as const;
 
+// Space between a dialog's gold trim and its content (components/ui/Drawer.tsx).
+export const DIALOG_PADDING_PX = 20;
+
 // The "X" close button in the top-right corner of a dialog (About the Temple).
 // Spacing is measured from the dialog's inner edge, just inside its stone border, to the X itself.
 export const DIALOG_CLOSE_ICON = {
@@ -60,10 +63,10 @@ export const SITE_LOGO = {
     offsetPx: { base: 8, sm: 12 }, // Space from the top and left edges (matches the right corner)
     titleGapPx: 16, // Space kept between the logo and the title on mid-width screens
   },
-  // Beside the title of About the Temple
+  // On both sides of the title of About the Temple
   about: {
     sizePx: 32,
-    gapPx: 12, // Space between the title text and the logo
+    gapPx: { base: 6, sm: 12 }, // Space between the title text and each logo: phones, then 640px up
   },
 } as const;
 

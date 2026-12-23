@@ -10,7 +10,7 @@
 // top-right corner (size and spacing in DIALOG_CLOSE_ICON), with the label as its accessible name.
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { CLOSE_X_LAYER, CLOSE_X_PALETTE, CLOSE_X_SIZE } from '@config/sprites';
-import { DIALOG_CLOSE_ICON } from '@config/ui_config';
+import { DIALOG_CLOSE_ICON, DIALOG_PADDING_PX, EFFECT_SIZES } from '@config/ui_config';
 import { PixelSprite } from '@/components/ui/PixelSprite';
 
 interface DrawerProps {
@@ -38,8 +38,15 @@ const CLOSE_ICON_BUTTON_STYLE: CSSProperties = {
   padding: hitPaddingPx,
 };
 const CLOSE_ICON_STYLE: CSSProperties = { width: sizePx, height: sizePx };
-// Keeps a long title (or a narrow phone) from running under the X.
-const TITLE_BESIDE_ICON_STYLE: CSSProperties = { paddingRight: sizePx + rightPx + titleGapPx };
+const COLUMN_STYLE: CSSProperties = { padding: DIALOG_PADDING_PX };
+// Keeps a long title (or a narrow phone) from running under the X. The title's right edge is
+// already the trim plus the column's padding in from the edge, so only the rest is added.
+const TITLE_BESIDE_ICON_STYLE: CSSProperties = {
+  paddingRight: Math.max(
+    0,
+    sizePx + rightPx + titleGapPx - DIALOG_PADDING_PX - EFFECT_SIZES.frameTrimPx,
+  ),
+};
 
 export function Drawer({
   open,
@@ -92,7 +99,10 @@ export function Drawer({
         </button>
       )}
       {/* Only this inner column scrolls; the dialog itself never does, so there's one scrollbar. */}
-      <div className="m-(--temple-frame-trim) flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+      <div
+        style={COLUMN_STYLE}
+        className="m-(--temple-frame-trim) flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto"
+      >
         <div className="flex items-start justify-between gap-4">
           <h2
             id={titleId}

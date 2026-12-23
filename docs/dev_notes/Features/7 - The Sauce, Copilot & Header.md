@@ -74,7 +74,9 @@ Three changes to the Temple:
 ### The logo (added 2026-12-22)
 - The logo is the golden cauldron from the browser-tab icon (`CAULDRON_ICON`), drawn as crisp pixels by `components/temple/SiteLogo.tsx`.
 - **Top-left corner:** `SiteLogoLink` pins it to the page's top-left corner as a link to `HOME_PATH`. Its accessible name and hover text are `TEMPLE_TEXT.logoLabel` ("Home"). It's 40px wide on phones and 48px from 640px up, 12px / 16px from the edges, the same as the right corner's offsets.
-- **About:** it also sits just right of the About title.
+- **About:** a logo sits on each side of the About title.
+  - On phones, the title is one size smaller (`text-xs`) and the gaps are narrower (`SITE_LOGO.about.gapPx`), so it fits on one line from 360px up. Below 360px it may wrap rather than run under the X.
+  - The space kept clear for the X now accounts for the title's own padding (`DIALOG_PADDING_PX`). Before, it reserved 22px more than it needed.
 - All sizes and gaps are in `SITE_LOGO` (`config/ui_config.ts`). Multiples of 32px keep every pixel the same size.
 - **Header layout:**
   - **Below 1024px (lg):** the title is centered below the logo and corner buttons, as on phones. Below that width the logo, title and buttons can't fit on one line.

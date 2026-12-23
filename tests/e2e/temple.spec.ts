@@ -212,15 +212,20 @@ test('the logo sits in the top-left corner and links home, and appears in About'
     titleBox.y < box.y + box.height;
   expect(overlaps).toBe(false);
 
-  // The logo is to the right of the About title
+  // The About title has a logo on each side
   await page.getByRole('button', { name: TEMPLE_TEXT.learnMore }).click();
   const heading = page.getByRole('heading', { name: ABOUT_TEXT.title });
-  const [text, picture] = [
+  const logos = heading.locator('svg');
+  await expect(logos).toHaveCount(2);
+  const [text, left, right] = [
     await heading.getByText(ABOUT_TEXT.title, { exact: true }).boundingBox(),
-    await heading.locator('svg').boundingBox(),
+    await logos.first().boundingBox(),
+    await logos.last().boundingBox(),
   ];
-  expect(picture?.width).toBeCloseTo(SITE_LOGO.about.sizePx, 0);
-  expect(text && picture && picture.x).toBeGreaterThan((text?.x ?? 0) + (text?.width ?? 0) - 1);
+  expect(left?.width).toBeCloseTo(SITE_LOGO.about.sizePx, 0);
+  expect(right?.width).toBeCloseTo(SITE_LOGO.about.sizePx, 0);
+  expect(left && text && left.x + left.width).toBeLessThanOrEqual((text?.x ?? 0) + 1);
+  expect(text && right && right.x).toBeGreaterThan((text?.x ?? 0) + (text?.width ?? 0) - 1);
 
   await page.keyboard.press('Escape');
   await logo.click();

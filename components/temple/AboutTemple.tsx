@@ -15,8 +15,11 @@ interface AboutTempleProps {
   minQuorum: number;
 }
 
-// The logo sits to the right of the title (SITE_LOGO.about).
-const TITLE_STYLE: CSSProperties = { gap: SITE_LOGO.about.gapPx };
+// The title sits between two logos (SITE_LOGO.about).
+const TITLE_STYLE = {
+  '--logo-gap': `${SITE_LOGO.about.gapPx.base}px`,
+  '--logo-gap-sm': `${SITE_LOGO.about.gapPx.sm}px`,
+} as CSSProperties;
 const LOGO_STYLE: CSSProperties = { width: SITE_LOGO.about.sizePx, flexShrink: 0 };
 
 function Heading({ children }: { children: string }) {
@@ -29,8 +32,16 @@ export function AboutTemple({ open, onClose, seats, minQuorum }: AboutTempleProp
       open={open}
       onClose={onClose}
       title={
-        <span className="flex items-center" style={TITLE_STYLE}>
-          <span>{ABOUT_TEXT.title}</span>
+        <span
+          className="flex items-center gap-(--logo-gap) sm:gap-(--logo-gap-sm)"
+          style={TITLE_STYLE}
+        >
+          <SiteLogo style={LOGO_STYLE} />
+          {/* A size smaller on phones, so the title fits on one line between the logos. Below
+              360px there isn't room, so it may wrap there rather than run under the X. */}
+          <span className="text-xs whitespace-nowrap max-[359px]:whitespace-normal sm:text-sm">
+            {ABOUT_TEXT.title}
+          </span>
           <SiteLogo style={LOGO_STYLE} />
         </span>
       }
