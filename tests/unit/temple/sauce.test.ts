@@ -21,7 +21,7 @@ import {
   type SpriteLayer,
   type WizardArt,
 } from '@config/sprites';
-import { SAUCE_TEXT } from '@config/ui_text';
+import { SAGE_INTRO_TEXT, SAUCE_TEXT } from '@config/ui_text';
 import { priceFor } from '@/lib/usage/meter';
 import { initialAskState, askReducer } from '@/lib/temple/askState';
 import { GOLDEN_SAUCE, councilLean, sauceLook, sauceLookOf, sauceShade } from '@/lib/temple/sauce';
@@ -224,6 +224,12 @@ describe('the council', () => {
     const seated = ORACLES.filter((o) => o.enabled);
     expect(seated).toHaveLength(7);
     expect(seated.map((o) => o.id)).toContain('copilot');
+  });
+
+  it('gives every seated sage its own introduction, naming itself', () => {
+    for (const o of ORACLES.filter((x) => x.enabled)) {
+      expect(SAGE_INTRO_TEXT[o.id], o.id).toContain(o.displayName);
+    }
   });
 
   it('has a price for every seated model, so the cost alert counts them all', () => {

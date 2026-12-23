@@ -1,9 +1,12 @@
+'use client';
 // One council wizard: its sprite in its provider's color, a status badge and its name.
-// Once it has spoken (or stayed silent), choosing it opens its entry in "The Council's Words".
-import type { CSSProperties } from 'react';
+// Choosing it opens its speech bubble (SageBubble), where it says who it is. Once it has spoken
+// (or stayed silent), the bubble also links to its entry in "The Council's Words".
+import { useId, useRef, type CSSProperties, type RefObject } from 'react';
 import { WIZARD_ART } from '@config/sprites';
 import {
   DEFAULT_SAGE_SETTINGS,
+  SAGE_BUBBLE,
   SAGES,
   SPRITE_VERSIONS,
   type SageSettings,
@@ -12,6 +15,7 @@ import { WIZARD_TEXT } from '@config/ui_text';
 import { PixelSprite } from '@/components/ui/PixelSprite';
 import type { SeatStatus } from '@/lib/temple/askState';
 import type { Seat, SeatPosition } from '@/lib/temple/seats';
+import { SageBubble } from './SageBubble';
 
 const SPRITE_CLASSES: Record<SeatStatus['kind'], string> = {
   idle: '',
@@ -32,13 +36,31 @@ interface WizardProps {
   status: SeatStatus;
   position: SeatPosition; // Used on desktop only (the arc); mobile uses the grid
   delayMs: number; // Staggers this wizard's animations so the council doesn't move in lockstep
-  onSelect: (oracleId: string) => void;
+  onSelect: (oracleId: string) => void; // Opens its entry in "The Council's Words"
+  bubbleOpen: boolean;
+  onToggleBubble: (oracleId: string) => void;
+  onCloseBubble: () => void;
+  boundsRef: RefObject<HTMLElement | null>; // The scene, which the bubble stays inside
 }
 
 const ART = WIZARD_ART[SPRITE_VERSIONS.wizards]; // Classic, detailed or shaded (config/ui_config.ts)
 
-export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProps) {
+export function Wizard({
+  seat,
+  status,
+  position,
+  delayMs,
+  onSelect,
+  bubbleOpen,
+  onToggleBubble,
+  onCloseBubble,
+  boundsRef,
+}: WizardProps) {
   const kind = status.kind;
+  const bubbleId = useId();
+  const sageRef = useRef<HTMLLIElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const spriteRef = useRef<HTMLSpanElement>(null);
   const sage: SageSettings =
     (SAGES as Record<string, SageSettings>)[seat.id] ?? DEFAULT_SAGE_SETTINGS;
   const style = {
@@ -47,36 +69,42 @@ export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProp
     '--seat-y': `calc(${position.yPct}% + ${sage.yOffsetPx}px)`,
     '--seat-color': seat.color,
     '--seat-delay': `${delayMs}ms`,
-    zIndex: Math.round(position.yPct), // Wizards nearer the front of the arc overlap those behind
+    // Wizards nearer the front of the arc overlap those behind; an open bubble is above them all
+    zIndex: bubbleOpen ? SAGE_BUBBLE.zIndex : Math.round(position.yPct),
   } as CSSProperties;
   return (
     <li
+      ref={sageRef}
       className="flex w-1/3 justify-center md:absolute md:w-auto md:top-(--seat-y) md:left-(--seat-x) md:-translate-x-1/2 md:-translate-y-full"
       style={style}
     >
       <button
+        ref={buttonRef}
         type="button"
-        disabled={kind === 'idle' || kind === 'pondering'}
-        onClick={() => onSelect(seat.id)}
+        onClick={() => onToggleBubble(seat.id)}
         aria-label={WIZARD_TEXT.label(seat.displayName, WIZARD_TEXT.status[kind])}
+        aria-expanded={bubbleOpen}
+        aria-controls={bubbleOpen ? bubbleId : undefined}
         data-status={kind}
-        className="flex min-h-11 min-w-11 flex-col items-center gap-1 p-1 disabled:cursor-default"
+        className="flex min-h-11 min-w-11 flex-col items-center gap-1 p-1"
       >
         <span aria-hidden="true" className={`h-4 font-display text-xs ${BADGE_CLASSES[kind]}`}>
           {WIZARD_TEXT.badge[kind]}
         </span>
-        <PixelSprite
-          width={ART.size.width}
-          height={ART.size.height}
-          palette={ART.palette(seat.color)}
-          layers={[
-            ART.body,
-            ...ART.pose.staff,
-            { ...ART.pose.gem, className: kind === 'silent' ? '' : 'anim-twinkle' },
-          ]}
-          widths={ART.widths}
-          className={SPRITE_CLASSES[kind]}
-        />
+        <span ref={spriteRef} className="flex">
+          <PixelSprite
+            width={ART.size.width}
+            height={ART.size.height}
+            palette={ART.palette(seat.color)}
+            layers={[
+              ART.body,
+              ...ART.pose.staff,
+              { ...ART.pose.gem, className: kind === 'silent' ? '' : 'anim-twinkle' },
+            ]}
+            widths={ART.widths}
+            className={SPRITE_CLASSES[kind]}
+          />
+        </span>
         <span
           aria-hidden="true"
           className={`text-sm ${kind === 'silent' ? 'text-temple-text-dim' : 'text-temple-text'}`}
@@ -84,6 +112,23 @@ export function Wizard({ seat, status, position, delayMs, onSelect }: WizardProp
           {seat.displayName}
         </span>
       </button>
+      {bubbleOpen && (
+        <SageBubble
+          id={bubbleId}
+          oracleId={seat.id}
+          name={seat.displayName}
+          canReadWords={kind === 'answered' || kind === 'silent'}
+          boundsRef={boundsRef}
+          spriteRef={spriteRef}
+          sageRef={sageRef}
+          buttonRef={buttonRef}
+          onClose={onCloseBubble}
+          onReadWords={() => {
+            onCloseBubble();
+            onSelect(seat.id);
+          }}
+        />
+      )}
     </li>
   );
 }

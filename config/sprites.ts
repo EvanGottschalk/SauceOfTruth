@@ -350,7 +350,7 @@ export const CAULDRON_POT_LAYER: SpriteLayer = {
     '..DIiIIIIIIIIIIIIIIIIIIIIIxxxD..',
     '...DxxeeeeeeeeeeeeeeeeeeeexxD...',
     '.....DeeeeeeeeeeeeeeeeeeeeD.....',
-    '........DDDDDDDDDDDDDDDD........',
+    '.....DDDDDDDDDDDDDDDDDDDDDD.....',
     // Legs
     '.....DxxD..............DxxD.....',
     '.....DxxD..............DxxD.....',
@@ -517,6 +517,42 @@ export const CLOSE_X_LAYER: SpriteLayer = {
   ],
 };
 export const CLOSE_X_PALETTE: SpritePalette = { T: 'currentColor' };
+
+// ── A sage's speech bubble tail (components/council/SageBubble.tsx) ─────────────────────
+// Drawn pointing down, for a bubble above the sage; flipped for a bubble below. One art pixel
+// is the frame's trim width, so the stone border (B, 2 pixels) and gold trim (T, 1 pixel) line
+// up with the bubble's own frame. Its top rows overlap the bubble's bottom trim and border,
+// opening the bubble into the tail.
+export const BUBBLE_TAIL_SIZE = { width: 12, height: 8 } as const;
+export const BUBBLE_TAIL_OVERLAP_ROWS = 3; // Rows drawn over the bubble's trim (1) and border (2)
+export const BUBBLE_TAIL_LAYER: SpriteLayer = {
+  rows: [
+    '..TFFFFFFT..',
+    'BBTFFFFFFTBB',
+    'BBTFFFFFFTBB',
+    '.BBTFFFFTBB.',
+    '..BBTFFTBB..',
+    '...BBTTBB...',
+    '....BBBB....',
+    '.....BB.....',
+  ],
+};
+// The same tail turned on its side, pointing right, for a bubble beside the sage (flipped to
+// point left). Rows become columns, so its overlap rows are now its first columns.
+export const BUBBLE_TAIL_SIDE_SIZE = {
+  width: BUBBLE_TAIL_SIZE.height,
+  height: BUBBLE_TAIL_SIZE.width,
+} as const;
+export const BUBBLE_TAIL_SIDE_LAYER: SpriteLayer = {
+  rows: Array.from({ length: BUBBLE_TAIL_SIZE.width }, (_, x) =>
+    BUBBLE_TAIL_LAYER.rows.map((row) => row[x]).join(''),
+  ),
+};
+export const BUBBLE_TAIL_PALETTE: SpritePalette = {
+  B: THEME_COLORS.stoneLight,
+  T: THEME_COLORS.gold,
+  F: THEME_COLORS.stone,
+};
 
 // ── Wall torches (the flame layer flickers) ─────────────────────────────────────────────
 export const TORCH_SIZE = { width: 5, height: 13 } as const;

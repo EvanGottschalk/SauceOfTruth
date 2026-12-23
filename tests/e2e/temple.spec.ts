@@ -13,6 +13,8 @@ import {
   DIALOGUE_TEXT,
   HISTORY_TEXT,
   METER_TEXT,
+  SAGE_BUBBLE_TEXT,
+  SAGE_INTRO_TEXT,
   SECTION_TEXT,
   TEMPLE_TEXT,
   WIZARD_TEXT,
@@ -94,7 +96,8 @@ test('a question goes to the council and the Sauce answers', async ({ page }) =>
   await expect(reasoning).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByText(ZOT.summary)).toBeVisible();
 
-  // Choosing a wizard opens its words in The Council's Words
+  // Choosing a wizard that has spoken opens its speech bubble, which links to its words in
+  // The Council's Words
   const council = page.getByRole('list', { name: WIZARD_TEXT.councilLabel });
   const councilWords = page.getByRole('button', { name: SECTION_TEXT.councilWords });
   const wizard = (name: string, status: string) =>
@@ -102,6 +105,8 @@ test('a question goes to the council and the Sauce answers', async ({ page }) =>
   const grok = YES_NO_FIXTURE.outcomes.find((o) => o.oracleId === 'grok');
   await expect(councilWords).toHaveAttribute('aria-expanded', 'false');
   await wizard('Grok', WIZARD_TEXT.status.answered).click();
+  await page.getByRole('button', { name: SAGE_BUBBLE_TEXT.readWords('Grok') }).click();
+  await expect(page.getByTestId('sage-bubble')).toHaveCount(0);
   await expect(councilWords).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByText(grok?.ok ? grok.answer : 'missing fixture')).toBeVisible();
   await expect(wizard('Perplexity', WIZARD_TEXT.status.silent)).toHaveAttribute(
@@ -288,6 +293,51 @@ test('seven wizards sit around the cauldron, Copilot among them', async ({ page 
     council.getByRole('button', { name: WIZARD_TEXT.label('Copilot', WIZARD_TEXT.status.idle) }),
   ).toBeVisible();
   await expect(page.getByTestId('cauldron')).toBeVisible();
+});
+
+test('each sage introduces itself in a speech bubble that stays inside the scene', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const council = page.getByRole('list', { name: WIZARD_TEXT.councilLabel });
+  const scene = page.getByRole('region', { name: TEMPLE_TEXT.sceneLabel });
+  const bubble = page.getByTestId('sage-bubble');
+  const sage = (name: string) =>
+    council.getByRole('button', { name: WIZARD_TEXT.label(name, WIZARD_TEXT.status.idle) });
+
+  for (const [name, id] of [
+    ['Gemini', 'gemini'],
+    ['Grok', 'grok'],
+    ['Copilot', 'copilot'],
+  ] as const) {
+    await sage(name).click();
+    await expect(sage(name)).toHaveAttribute('aria-expanded', 'true');
+    await expect(bubble).toHaveCount(1);
+    await expect(bubble).toContainText(SAGE_INTRO_TEXT[id]!);
+    // No "read its words" button before the sage has answered
+    await expect(
+      bubble.getByRole('button', { name: SAGE_BUBBLE_TEXT.readWords(name) }),
+    ).toHaveCount(0);
+    const [b, s] = [await bubble.boundingBox(), await scene.boundingBox()];
+    expect(b!.x).toBeGreaterThanOrEqual(s!.x);
+    expect(b!.y).toBeGreaterThanOrEqual(s!.y);
+    expect(b!.x + b!.width).toBeLessThanOrEqual(s!.x + s!.width);
+    expect(b!.y + b!.height).toBeLessThanOrEqual(s!.y + s!.height);
+    await page.keyboard.press('Escape');
+    await expect(bubble).toHaveCount(0);
+    await expect(sage(name)).toBeFocused();
+  }
+
+  // Choosing a sage again, the X, or a click elsewhere closes the bubble
+  await sage('Claude').click();
+  await sage('Claude').click();
+  await expect(bubble).toHaveCount(0);
+  await sage('Claude').click();
+  await bubble.getByRole('button', { name: SAGE_BUBBLE_TEXT.close }).click();
+  await expect(bubble).toHaveCount(0);
+  await sage('Claude').click();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(bubble).toHaveCount(0);
 });
 
 test('an unknown path shows the 404 page with a way back', async ({ page }) => {

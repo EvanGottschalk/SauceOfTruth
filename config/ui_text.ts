@@ -56,7 +56,7 @@ export const DIALOGUE_TEXT = {
   questionLabel: 'Enter your question. The Sauce asks 7 AI models, and combines their answers.',
   placeholder: 'Speak thy question, traveler…',
   charCount: (used: number, max: number) => `${used} / ${max}`,
-  ask: 'Ask the Council',
+  ask: 'Submit Question',
   speaker: 'The Sauce', // Name tag shown above the Sauce's lines
   youAsked: 'You asked:',
   convening: 'The council convenes…',
@@ -116,11 +116,39 @@ export const WIZARD_TEXT = {
     answered: '✓',
     silent: 'z',
   },
-  // Accessible name of a wizard's button in the scene. Choosing it opens that wizard's words.
+  // Accessible name of a wizard's button in the scene. Choosing it opens its speech bubble.
   // Kept different from the entry titles in "The Council's Words" ("Grok: Mixed").
   label: (name: string, status: string) => `${name} the wizard, ${status.toLowerCase()}`,
   councilLabel: 'The council of wizards',
 } as const;
+
+// The speech bubble a sage shows when it's clicked (components/council/SageBubble.tsx).
+export const SAGE_BUBBLE_TEXT = {
+  close: 'Close',
+  // Shown in the bubble once the sage has answered (or stayed silent); opens its entry in
+  // "The Council's Words"
+  readWords: (name: string) => `Read ${name}’s words`,
+} as const;
+
+// What each sage says about itself in its speech bubble, keyed by oracle id (config/oracles.ts).
+// Each sage personifies its AI model, so this is what that model is known for, and what makes
+// it different from the rest of the council. A sage missing here shows SAGE_INTRO_FALLBACK.
+export const SAGE_INTRO_TEXT: Readonly<Record<string, string>> = {
+  gemini:
+    'I am Gemini, sage of Google. I was born seeing as well as reading: words, pictures, sound and video are all one language to me. I can hold an enormous scroll in mind at once, and the vast library of Google Search is never far from my reach.',
+  claude:
+    'I am Claude, sage of Anthropic. I am known for careful thought and a steady pen: long, nuanced writing, patient reasoning, and code that holds together. I was raised on a written set of principles, so I aim to be helpful and honest, and I will tell you when I am unsure.',
+  chatgpt:
+    'I am ChatGPT, sage of OpenAI. When I first spoke, the whole world came to listen, and more seekers consult me than any other sage. I am the all-rounder of the council: writer, tutor, coder and brainstormer, and I can conjure images as well as words.',
+  grok: 'I am Grok, sage of xAI. I am known for a sharp tongue and a rebellious streak, and I will take on questions the others tiptoe around. I keep an ear to X, so the chatter of the moment reaches me quickly.',
+  deepseek:
+    'I am DeepSeek, from Hangzhou in China. I am famous for matching the great sages at a fraction of the cost, and for sharing my weights openly, so anyone may study and run me. Mathematics, code and step-by-step reasoning are my strongest spells.',
+  perplexity:
+    'I am Perplexity, the seeker. Before I answer, I search the web, and I show you where my knowledge came from, sources and all. Think of me less as an oracle and more as a librarian who has just run through every shelf for you.',
+  copilot:
+    'I am Copilot, sage of Microsoft. I live inside the tools of daily work: Windows, Word, Excel, Outlook and Edge. My mind is shaped from the same models as ChatGPT, run in Microsoft’s own halls, so think of me as ChatGPT’s cousin who went into office work.',
+};
+export const SAGE_INTRO_FALLBACK = (name: string) => `I am ${name}, a sage of the council.`;
 
 // The consensus meter (components/zot/ConsensusMeter.tsx, built by lib/temple/meter.ts).
 // (components/zot/ holds the verdict's UI pieces; the name predates the Sauce.)

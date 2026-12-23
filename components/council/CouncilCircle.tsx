@@ -1,5 +1,8 @@
+'use client';
 // The council: a semicircle around the cauldron on desktop. On mobile, rows of three, with a
-// short last row centered (seven wizards: 3 + 3 + 1).
+// short last row centered (seven wizards: 3 + 3 + 1). Choosing a wizard opens its speech
+// bubble; only one is open at a time.
+import { useCallback, useState, type RefObject } from 'react';
 import { MOTION, SCENE_LAYOUT } from '@config/ui_config';
 import { WIZARD_TEXT } from '@config/ui_text';
 import type { AskState, SeatStatus } from '@/lib/temple/askState';
@@ -12,10 +15,17 @@ interface CouncilCircleProps {
   seats: readonly Seat[];
   statuses: AskState['seats'];
   onSelect: (oracleId: string) => void;
+  boundsRef: RefObject<HTMLElement | null>; // The scene, which speech bubbles stay inside
 }
 
-export function CouncilCircle({ seats, statuses, onSelect }: CouncilCircleProps) {
+export function CouncilCircle({ seats, statuses, onSelect, boundsRef }: CouncilCircleProps) {
   const positions = arcPositions(seats.length, SCENE_LAYOUT.councilArc);
+  const [bubbleId, setBubbleId] = useState<string | null>(null);
+  const toggleBubble = useCallback(
+    (id: string) => setBubbleId((open) => (open === id ? null : id)),
+    [],
+  );
+  const closeBubble = useCallback(() => setBubbleId(null), []);
   return (
     <ul
       aria-label={WIZARD_TEXT.councilLabel}
@@ -29,6 +39,10 @@ export function CouncilCircle({ seats, statuses, onSelect }: CouncilCircleProps)
           position={positions[i]!}
           delayMs={i * MOTION.seatStaggerMs}
           onSelect={onSelect}
+          bubbleOpen={bubbleId === seat.id}
+          onToggleBubble={toggleBubble}
+          onCloseBubble={closeBubble}
+          boundsRef={boundsRef}
         />
       ))}
     </ul>

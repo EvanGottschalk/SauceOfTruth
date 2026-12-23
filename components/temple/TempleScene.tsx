@@ -1,5 +1,6 @@
 // The cave temple: the cauldron of sauce at the center, the council of wizards around it, and
 // optional pillars and wall torches (switched on or off in SCENE_DECOR, config/ui_config.ts).
+import { useRef } from 'react';
 import { PILLAR_LAYERS, PILLAR_PALETTE, PILLAR_SIZE } from '@config/sprites';
 import { SCENE_DECOR } from '@config/ui_config';
 import { TEMPLE_TEXT } from '@config/ui_text';
@@ -32,8 +33,10 @@ function Pillar({ className }: { className: string }) {
 }
 
 export function TempleScene({ seats, statuses, mood, look, onSelectWizard }: TempleSceneProps) {
+  const sceneRef = useRef<HTMLElement>(null); // The sages' speech bubbles stay inside it
   return (
     <section
+      ref={sceneRef}
       aria-label={TEMPLE_TEXT.sceneLabel}
       data-torches={SCENE_DECOR.torches}
       className="temple-cave relative isolate flex flex-col items-center gap-5 overflow-hidden px-3 pt-6 pb-6 md:block md:aspect-(--temple-scene-aspect) md:p-0"
@@ -53,7 +56,12 @@ export function TempleScene({ seats, statuses, mood, look, onSelectWizard }: Tem
       <div className="relative md:absolute md:top-(--temple-centerpiece-y) md:left-1/2 md:-translate-x-1/2 md:-translate-y-full">
         <Cauldron mood={mood} look={look} />
       </div>
-      <CouncilCircle seats={seats} statuses={statuses} onSelect={onSelectWizard} />
+      <CouncilCircle
+        seats={seats}
+        statuses={statuses}
+        onSelect={onSelectWizard}
+        boundsRef={sceneRef}
+      />
     </section>
   );
 }

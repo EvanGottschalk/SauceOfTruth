@@ -84,7 +84,7 @@ The single page of V1. The visitor stands in a torch-lit cave temple. Zot waits 
 | `components/temple/TempleScene.tsx`, `Torch.tsx` | The cave panel, torches, Zot, the council |
 | `components/temple/AnswerPanel.tsx` | Meter + Reasoning (after the verdict) + Council's Words (from the first answer) |
 | `components/temple/PastProphecies.tsx` | The history drawer |
-| `components/council/Wizard.tsx`, `CouncilCircle.tsx` | One wizard (badge, sprite, name, state classes); the arc on desktop and the grid on mobile |
+| `components/council/Wizard.tsx`, `CouncilCircle.tsx` | One wizard (badge, sprite, name, state classes); the arc on desktop and the grid on mobile. Since 2026-12-23, clicking a wizard opens its speech bubble (`SageBubble.tsx`; see `Features/8 - Sage Introductions.md`) instead of jumping straight to its words |
 | `components/council/CouncilWords.tsx` | The per-wizard entries, with stance or group label |
 | `components/zot/Zot.tsx` | Zot + altar sprites, with a mood per state |
 | `components/zot/DialogueBox.tsx`, `Typewriter.tsx` | Input / progress / verdict / error, plus the aria-live region. The space between its last row (e.g. "Ask the Council") and its bottom edge is `DIALOGUE_BOX.spaceBelowPx` in `config/ui_config.ts` (added 2026-12-22) |

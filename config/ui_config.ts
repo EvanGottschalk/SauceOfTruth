@@ -188,6 +188,27 @@ export const SAGES = {
   perplexity: { xOffsetPx: -12, yOffsetPx: 0 },
   copilot: { xOffsetPx: 0, yOffsetPx: 0 },
 } as const satisfies Record<string, SageSettings>;
+// The speech bubble a sage shows when it's clicked (components/council/SageBubble.tsx). What
+// each sage says is SAGE_INTRO_TEXT in config/ui_text.ts. The bubble opens above the sage if it
+// fits, else below it, else beside it (toward the middle of the scene), and stays inside the
+// scene.
+export const SAGE_BUBBLE = {
+  maxWidthPx: 320, // Narrower on small screens, to fit the scene
+  edgeMarginPx: 8, // Minimum space between the bubble and the scene's edges
+  gapPx: 2, // Space between the tip of the bubble's tail and the sage
+  paddingPx: 14, // Space between the bubble's gold trim and its text
+  nameColor: THEME_COLORS.gold, // The sage's name at the top of the bubble
+  textColor: THEME_COLORS.text,
+  fontSizePx: 16, // The sage's words (the name uses the small display font)
+  lineHeight: 1.35,
+  zIndex: 200, // Keeps the open bubble in front of every sage
+  closeIcon: {
+    sizePx: 8, // Width and height of the bubble's "X"
+    insetPx: 10, // Space from the bubble's top and right edges to the X
+    hitPaddingPx: 8, // Invisible clickable area around the X, so it's easy to tap
+  },
+} as const;
+
 // A sage missing from SAGES (e.g. a new oracle) gets these
 export const DEFAULT_SAGE_SETTINGS: SageSettings = { xOffsetPx: 0, yOffsetPx: 0 };
 
