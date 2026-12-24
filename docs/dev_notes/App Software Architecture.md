@@ -175,6 +175,7 @@ Microsoft has no public Copilot chat API, so since 2026-11-30 Copilot's seat is 
 | `config/api.ts` (built) | `/api/ask` path, SSE event names, SSE and JSON headers, error codes, HTTP statuses, log event name |
 | `config/site_metadata.ts` (built) | Title, description, URL, the link-preview image's layout, icon sizes, PWA manifest, robots, home path, and the 404/error page text |
 | `config/external_links.ts` | Any outbound links |
+| `config/payments.ts` (started) | Crypto payment settings for Plan 3. So far only `TREASURY_ADDRESSES`: the public addresses on Ethereum, Base and Solana mainnet that receive crypto top-ups. Nothing uses it yet. |
 
 ## Core Types
 Built in `lib/oracles/types.ts` and `lib/zot/types.ts`. Simplified here. The binary `mixed` count also includes `open` stances, and `JudgeResult` wraps `{ tally, zot }` or a `no_quorum` result.
