@@ -106,7 +106,7 @@ export function Wizard({
         aria-expanded={bubbleOpen}
         aria-controls={bubbleOpen ? bubbleId : undefined}
         data-status={kind}
-        className={`sage ${nodding ? 'sage-nodding' : ''} flex min-h-11 min-w-11 cursor-pointer flex-col items-center gap-1 p-1`}
+        className={`sage ${nodding ? 'sage-nodding' : ''} flex min-h-11 min-w-11 flex-col items-center gap-1 p-1`}
       >
         <span aria-hidden="true" className={`h-4 font-display text-xs ${BADGE_CLASSES[kind]}`}>
           {WIZARD_TEXT.badge[kind]}

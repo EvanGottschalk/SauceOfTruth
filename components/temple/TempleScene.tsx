@@ -71,7 +71,7 @@ export function TempleScene({
           aria-label={TEMPLE_TEXT.cauldronLabel}
           aria-describedby={cauldronStateId}
           title={TEMPLE_TEXT.cauldronLabel}
-          className="flex cursor-pointer"
+          className="flex"
         >
           <Cauldron mood={mood} look={look} />
         </button>
