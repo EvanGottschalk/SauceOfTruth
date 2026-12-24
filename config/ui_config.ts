@@ -40,8 +40,11 @@ export const MOTION = {
 // separately every time, so the sages never bob in step or on a fixed rhythm.
 export const SAGE_PASSIVE_BOB = {
   enabled: true, // false: sages only bob on hover, click or keyboard focus
-  minDelayMs: 3_000, // Shortest wait between one sage's passive bobs
+  minDelayMs: 6_000, // Shortest wait between one sage's passive bobs
   maxDelayMs: 12_000, // Longest wait between one sage's passive bobs
+  // After a user makes any sage bob (hover, click or keyboard focus), all the sages skip passive
+  // bobs for this long, so the user's bob isn't mixed in with random ones. 0: no pause.
+  pauseAfterUserBobMs: 2_000,
 } as const;
 
 // Pixel sizes used by the CSS effects in globals.css.

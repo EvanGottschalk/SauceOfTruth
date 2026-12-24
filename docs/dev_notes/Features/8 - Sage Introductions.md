@@ -25,10 +25,10 @@ A sage bobs its head once (its head drops one sprite pixel, then comes back up) 
 - it gets keyboard focus,
 - and passively, on its own: each sage waits a random time, then bobs, then picks a new random wait. Every sage keeps its own timer, so they never bob in step.
 
-A bob that starts while one is already playing is skipped. It's all off under "reduce motion".
+A bob that starts while one is already playing is skipped. After the user makes any sage bob (hover, click or keyboard focus), all the sages skip passive bobs for a short pause (3 seconds), so the user's bob isn't mixed in with random ones. A passive bob that falls in the pause is skipped, and that sage's next random wait starts. Each new user bob restarts the pause. It's all off under "reduce motion".
 - **Config:**
   - `MOTION.sageNodMs`: the length of the whole bob.
-  - `SAGE_PASSIVE_BOB` in `config/ui_config.ts`: `enabled` turns passive bobs on or off, and `minDelayMs` / `maxDelayMs` set the shortest and longest random wait between one sage's passive bobs.
+  - `SAGE_PASSIVE_BOB` in `config/ui_config.ts`: `enabled` turns passive bobs on or off, and `minDelayMs` / `maxDelayMs` set the shortest and longest random wait between one sage's passive bobs. `pauseAfterUserBobMs` is the pause after a user's bob (0 turns it off).
   - `EFFECT_SIZES.sageNodDropPixels`: how far the head drops, in the sprite's own pixels, so it stays crisp at every size.
   - `headRows` in each `WIZARD_ART` version (`config/sprites.ts`): which body rows are the head. If you add or remove hat or face rows, change it to match.
 - **How:**
