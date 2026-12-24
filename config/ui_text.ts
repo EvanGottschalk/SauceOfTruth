@@ -62,8 +62,8 @@ export const DIALOGUE_TEXT = {
   speaker: 'The Sauce', // Name tag shown above the Sauce's lines
   youAsked: 'You asked:',
   convening: 'The council convenes…',
-  progress: (spoken: number, total: number) => `${spoken} of ${total} wizards have spoken.`,
-  judging: 'The Sauce stirs the council’s words together…',
+  progress: (spoken: number, total: number) => `${spoken} of ${total} sages have spoken.`,
+  judging: 'The council’s words mix together in the Sauce…',
   askAnother: 'Ask another',
   tryAgain: 'Try again',
   changeQuestion: 'Change question',
