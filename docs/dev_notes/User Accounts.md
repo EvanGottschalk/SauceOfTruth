@@ -1,0 +1,9 @@
+We need a new plan to implement some new features. Primarily, we need user accounts.
+
+Here's how the new version of the site should work:
+1. By default, users with no account can ask 1 question. Then, when they try to ask another question, they are prompted to create an account to get more free questions.
+2. With an account, they get 3 free questions. Then, they have to pay. I'm deliberating between different payment options. I want there to be easy, familiar fiat options. I also want there to be easy crypto options where one can pay for X questions with SOL or ETH or USDC.
+3. We'll use Privy for account creation so users all have Solana and EVM wallets. We are focused on Solana, Ethereum, and Base. I have already added PRIVY_APP_ID and PRIVY_APP_SECRET to the .env.local with their values filled in. We'll also need something besides Privy for storing information about user accounts.
+4. I've thought about including some of new cryptocurrency, e.g. a $SAUCE token, where users use 1 token per question. But, that might be overcomplicating things technically, and also overcomplicating things legally. I would love your feedback on this idea.
+
+Overall, setting up the app with user accounts and Privy is pretty straightforward. We'll need to think more about the payments side. Pay-as-you-go seems strong for crypto, but there are other options for crypto as well as fiat, such as subscriptions. A lot of this depends on costs - I could use your help with that. Make a spreadsheet that shows cost estimations for months and years, and another document explaining it. Then, use that to inform the pricing we use for everything else in this update.
