@@ -1,6 +1,6 @@
 # 3 - User Accounts & Payments
 
-**Status:** Planned on 2026-12-23 (subscription plans added the same day). Not started. Source: `User Accounts.md`. Costs and prices: `Costs/Cost Estimates.xlsx` and `Costs/Cost Estimates Explained.md`.
+**Status:** Planned on 2026-12-23 (subscription plans added the same day). **Phase 1 built on 2026-12-24** (see `Features/9 - Accounts & Payments.md`); not yet applied to a Neon database (needs `DATABASE_URL`). Phases 2–6 not started. Source: `User Accounts.md`. Costs and prices: `Costs/Cost Estimates.xlsx` and `Costs/Cost Estimates Explained.md`.
 
 ## Goals
 1. **Free questions, then pay.**
@@ -71,12 +71,14 @@ The instinct is right: a token would make "1 token = 1 question" feel native for
 ## Data Model (Neon Postgres)
 | Table | Key columns |
 |---|---|
-| `users` | `id`, `privy_did` (unique), `email`, `solana_address`, `evm_address`, `stripe_customer_id?` (unique), `credits` (≥ 0; sign-up grant + top-ups), `created_at` |
+| `users` | `id`, `privy_did` (unique), `email`, `phone`, `solana_address`, `evm_address`, `stripe_customer_id?` (unique), `credits` (≥ 0; sign-up grant + top-ups), `created_at` |
 | `subscriptions` | `id`, `user_id`, `stripe_subscription_id` (unique), `plan` (`basic` \| `premium` \| `premium_plus`), `status`, `period_start`, `period_end`, `questions_allowed`, `questions_used`, `cancel_at_period_end`, `pending_plan?` (downgrade at renewal) |
-| `credit_ledger` | `id`, `user_id`, `delta` (+/–), `reason` (`signup_grant` \| `topup` \| `question` \| `refund` \| `admin`), `payment_id?`, `question_id?`, `created_at` |
-| `questions` | `id`, `user_id?`, `anon_hash?`, `question`, `paid_with` (`anon_free` \| `plan` \| `credits`), `outcome` (`answered` \| `no_quorum` \| `error`), `cost_usd`, `created_at` |
-| `payments` | `id`, `user_id`, `kind` (`subscription_invoice` \| `topup`), `method` (`card` \| `crypto`), `token?`, `chain?`, `amount_native?`, `amount_usd`, `credits?`, `status`, `stripe_invoice_id?` / `stripe_session_id?` / `tx_hash?` (each unique), `quote_id?`, `created_at` |
-| `crypto_quotes` | `id`, `user_id`, `topups`, `token`, `chain`, `amount_usd`, `amount_native`, `price_used`, `expires_at`, `used_at?` |
+| `credit_ledger` | `id`, `user_id`, `delta` (+/–), `reason` (`signup_grant` \| `topup` \| `question` \| `refund` \| `admin`), `balance_after`, `payment_id?`, `question_id?`, `created_at` |
+| `questions` | `id`, `user_id?`, `anon_hash?`, `question`, `paid_with` (`anon_free` \| `plan` \| `credits`), `subscription_id?`, `outcome` (`answered` \| `no_quorum` \| `error`), `cost_usd`, `refunded_at?`, `created_at` |
+| `payments` | `id`, `user_id`, `kind` (`subscription_invoice` \| `topup`), `method` (`card` \| `crypto`), `token?`, `chain?`, `amount_base_units?`, `amount_usd_cents`, `credits?`, `status`, `stripe_invoice_id?` / `stripe_session_id?` / `tx_hash?` (each unique), `quote_id?`, `created_at` |
+| `crypto_quotes` | `id`, `user_id`, `topups`, `token`, `chain`, `amount_usd_cents`, `amount_base_units`, `price_used_usd`, `expires_at`, `used_at?` |
+
+Built in Phase 1 (`lib/db/schema.ts`, migration `drizzle/0000_init.sql`). Token amounts are whole numbers in base units (lamports, wei, USDC's 6-decimal units); USD amounts are cents.
 
 ## API
 | Route | Does |

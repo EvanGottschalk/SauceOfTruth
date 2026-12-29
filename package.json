@@ -16,11 +16,16 @@
     "test:e2e": "playwright test",
     "council": "tsx scripts/council.ts",
     "zot": "tsx scripts/zot.ts",
-    "outage": "tsx scripts/outage.ts"
+    "outage": "tsx scripts/outage.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@google/genai": "^3.6.1",
+    "@neondatabase/serverless": "1.2.2",
+    "drizzle-orm": "0.45.4",
     "next": "16.4.6",
     "openai": "^7.65.0",
     "react": "19.3.0",
@@ -28,11 +33,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "prettier": "^3.10.1",

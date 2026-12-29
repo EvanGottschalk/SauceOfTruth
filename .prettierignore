@@ -11,3 +11,4 @@ docs
 config/EXAMPLE - *.ts
 CLAUDE.md
 AGENTS.md
+drizzle/meta

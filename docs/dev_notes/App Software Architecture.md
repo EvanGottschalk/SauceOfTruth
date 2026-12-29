@@ -4,6 +4,14 @@
 
 **Package manager: Yarn 1** (`packageManager` in `package.json`). Yarn 1 doesn't install peer dependencies, so add them explicitly when a package needs one (for example `vite` for Vitest).
 
+## Built So Far (Plan 3, Phase 1 — Database and Question Allowances)
+The full description is in `Features/9 - Accounts & Payments.md`; the plan is `Plans/3 - User Accounts & Payments.md`. Summary:
+- **Database:** Neon Postgres through Drizzle ORM (`drizzle-orm`, `@neondatabase/serverless`). `lib/db/client.ts` (`getDb()`, the `Db` type), `lib/db/schema.ts` (six tables: `users`, `subscriptions`, `questions`, `credit_ledger`, `payments`, `crypto_quotes`), migrations in `drizzle/`, `drizzle.config.ts`. Scripts: `db:generate`, `db:migrate`, `db:studio`. Env: `DATABASE_URL`.
+- **`lib/credits/`:** the two buckets (plan questions, then credits): `getBalance`, `takeQuestion`, `giveBackQuestion`, `grantCredits`, `grantSignupCredits`, `startPlanPeriod`, `changePlan`. Each runs in one transaction and locks the row it changes.
+- **Config:** `config/database.ts`, `config/pricing.ts`, `config/accounts.ts`, and tokens/chains added to `config/payments.ts`.
+- **Tests:** against PGlite (in-memory Postgres, dev dependency) with the real migration applied: `tests/helpers/testDb.ts`, `tests/unit/credits/credits.test.ts`.
+- Nothing calls `lib/credits/` yet: `/api/ask` is unchanged until Phase 3.
+
 ## Built So Far (Phase 6 — Hardening)
 The full description, including the launch checklist, is in `Features/6 - Hardening & Launch.md`. Summary:
 - **Cost:** `config/costs.ts` (prices, budget) and `lib/usage/meter.ts`. Every provider adapter and Zot's caller report token usage to a per-question meter, which is threaded through `askCouncil` → `askOracle` → the `CallerFactory` third argument, and through `judge` → `createZotCaller`. `runAsk` logs `usage` and writes a `cost_alert` line when a question goes over budget.
@@ -100,6 +108,7 @@ The full description is in `Features/1 - The Council.md`. Summary:
 - **zod** for runtime validation
 - Provider SDKs: `@anthropic-ai/sdk`, `@google/genai`, `openai` (also used for xAI, DeepSeek and Perplexity through `baseURL`)
 - Rate limiting: Upstash Redis over REST (in-memory in dev)
+- Database: Neon Postgres with Drizzle ORM (Plan 3); PGlite in unit tests
 - Tests: Vitest (unit), Playwright (end-to-end)
 
 ## High-Level Diagram
@@ -175,7 +184,10 @@ Microsoft has no public Copilot chat API, so since 2026-11-30 Copilot's seat is 
 | `config/api.ts` (built) | `/api/ask` path, SSE event names, SSE and JSON headers, error codes, HTTP statuses, log event name |
 | `config/site_metadata.ts` (built) | Title, description, URL, the link-preview image's layout, icon sizes, PWA manifest, robots, home path, and the 404/error page text |
 | `config/external_links.ts` | Any outbound links |
-| `config/payments.ts` (started) | Crypto payment settings for Plan 3. So far only `TREASURY_ADDRESSES`: the public addresses on Ethereum, Base and Solana mainnet that receive crypto top-ups. Nothing uses it yet. |
+| `config/payments.ts` (started) | Crypto payment settings for Plan 3: accepted tokens and chains (used by the schema), and `TREASURY_ADDRESSES`, the public addresses on Ethereum, Base and Solana mainnet that receive crypto top-ups. |
+| `config/database.ts` (built) | `DATABASE_URL` env name, local env file, schema and migration paths, pool settings, and the fixed column values (subscription statuses and which ones are usable, credit reasons, question outcomes, payment kinds/methods/statuses, numeric precisions) |
+| `config/pricing.ts` (built) | The three plans (`PLANS`: name, price in cents, questions per month, Stripe price env name), `TOP_UP`, crypto quote lifetime |
+| `config/accounts.ts` (started) | `SIGNUP_GRANT_CREDITS`. Phase 2 adds the Privy login settings. |
 
 ## Core Types
 Built in `lib/oracles/types.ts` and `lib/zot/types.ts`. Simplified here. The binary `mixed` count also includes `open` stances, and `JudgeResult` wraps `{ tally, zot }` or a `no_quorum` result.
@@ -230,6 +242,7 @@ interface ZotVerdict {
 ## Key Rules
 - API keys are read only on the server, from env vars named in `config/oracles.ts`.
 - All counting is pure code. For open questions Zot only sorts answers into groups, and the code validates those groups (every answering oracle in exactly one group) before counting. Zot never changes the count.
-- V1 has no auth. Anyone can ask, limited per IP and by a global daily cap (`config/limits.ts`).
+- V1 has no auth. Anyone can ask, limited per IP and by a global daily cap (`config/limits.ts`). Plan 3 adds accounts; until its Phase 3 lands, `/api/ask` still works this way.
+- Every change to a user's question balance goes through `lib/credits/`, inside one transaction that locks the row first.
 - All LLM output is validated with zod and rendered as plain text, never as HTML.
 - The question is passed to prompts as delimited data, never as instructions.
