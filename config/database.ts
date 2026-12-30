@@ -50,6 +50,12 @@ export type QuestionPaidWith = (typeof QUESTION_PAID_WITH)[number];
 // How a question ended. Empty while it's still running.
 export const QUESTION_OUTCOMES = ['answered', 'no_quorum', 'error'] as const;
 
+// Wallet families in the wallets table. 'ethereum' covers every EVM chain (one address on
+// Ethereum and Base). EVM addresses are stored lowercase; Solana addresses are case-sensitive and
+// stored as given.
+export const WALLET_CHAIN_TYPES = ['solana', 'ethereum'] as const;
+export type WalletChainType = (typeof WALLET_CHAIN_TYPES)[number];
+
 export const PAYMENT_KINDS = ['subscription_invoice', 'topup'] as const;
 export const PAYMENT_METHODS = ['card', 'crypto'] as const;
 export const PAYMENT_STATUSES = ['pending', 'succeeded', 'failed', 'refunded'] as const;

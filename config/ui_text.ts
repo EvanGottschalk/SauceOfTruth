@@ -22,12 +22,51 @@ export const TEMPLE_TEXT = {
   logoLabel: 'Home', // Accessible name and hover text of the logo in the top-left corner
 } as const;
 
-// Shown by Sign Up and Log In until accounts exist (components/temple/AccountNotice.tsx).
+// Accounts: the logged-in corner buttons (components/temple/TempleHeader.tsx), the Account
+// drawer (components/account/AccountDrawer.tsx) and Privy's login modal. Plain wording only.
 export const ACCOUNT_TEXT = {
-  signUpTitle: 'Sign Up',
-  logInTitle: 'Log In',
-  body: 'The temple’s ledger isn’t open yet. Accounts are coming soon. Until then, anyone may ask the council, and your Past Prophecies are kept in this browser.',
+  // Privy's login modal (components/account/AccountProvider.tsx)
+  privyLandingHeader: 'Log in or sign up', // ≤ 35 characters
+  privyLoginMessage: (grant: number) => `New accounts get ${grant} free questions.`, // ≤ 100
+  // Shown on Sign Up and Log In when PRIVY_APP_ID isn't set on the server
+  unavailable: 'Accounts aren’t available right now.',
+  // Corner button with the questions left; it opens the Account drawer
+  questionsLeft: (n: number) => (n === 1 ? '1 question' : `${n} questions`),
+  questionsLoading: 'Account',
+  accountButtonLabel: (summary: string) => `Account: ${summary}`, // Its accessible name
+  // The Account drawer
+  title: 'Account',
   close: 'Close',
+  signedInAs: 'Signed in as',
+  questionsHeading: 'Questions',
+  noPlan: 'No plan',
+  planLine: (planName: string, left: number, renews: string) =>
+    `${planName}: ${left} left this month (renews ${renews})`,
+  planPaused: (planName: string) =>
+    `${planName}: paused until your card payment goes through. Extra questions still work.`,
+  creditsLine: (n: number) => `Extra questions: ${n} (never expire)`,
+  walletsHeading: 'Your wallets',
+  walletsIntro: 'Made for you with your account. Used to pay for top-ups with crypto.',
+  solanaWallet: 'Solana',
+  evmWallet: 'Ethereum & Base',
+  walletPending: 'Being created…',
+  linkedHeading: 'Linked wallets',
+  linkedIntro: 'Wallets you linked can also pay for top-ups.',
+  noLinked: 'None yet.',
+  linkWallet: 'Link a wallet',
+  copy: 'Copy',
+  copied: 'Copied',
+  copyLabel: (what: string) => `Copy ${what} address`,
+  logOut: 'Log Out',
+  loadError: 'Couldn’t load your account. Try again in a moment.',
+  retry: 'Try again',
+} as const;
+
+// Messages in GET /api/me's JSON errors (app/api/me/route.ts).
+export const ME_ERROR_TEXT = {
+  unauthorized: 'You’re not logged in, or your session has expired.',
+  not_configured: 'Accounts aren’t set up on this server.',
+  internal: 'Something went wrong loading your account.',
 } as const;
 
 // The "About the Temple" modal (components/temple/AboutTemple.tsx).

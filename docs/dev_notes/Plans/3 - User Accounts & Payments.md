@@ -1,6 +1,6 @@
 # 3 - User Accounts & Payments
 
-**Status:** Planned on 2026-12-23 (subscription plans added the same day). **Phase 1 built on 2026-12-24** (see `Features/9 - Accounts & Payments.md`); not yet applied to a Neon database (needs `DATABASE_URL`). Phases 2–6 not started. Source: `User Accounts.md`. Costs and prices: `Costs/Cost Estimates.xlsx` and `Costs/Cost Estimates Explained.md`.
+**Status:** Planned on 2026-12-23 (subscription plans added the same day). **Phase 1 built on 2026-12-24** (see `Features/9 - Accounts & Payments.md`); not yet applied to a Neon database (needs `DATABASE_URL`). **Phase 2 built on 2026-12-29** (Privy login, `GET /api/me`, the Account drawer). Phases 3–6 not started. Source: `User Accounts.md`. Costs and prices: `Costs/Cost Estimates.xlsx` and `Costs/Cost Estimates Explained.md`.
 
 ## Goals
 1. **Free questions, then pay.**
@@ -72,6 +72,7 @@ The instinct is right: a token would make "1 token = 1 question" feel native for
 | Table | Key columns |
 |---|---|
 | `users` | `id`, `privy_did` (unique), `email`, `phone`, `solana_address`, `evm_address`, `stripe_customer_id?` (unique), `credits` (≥ 0; sign-up grant + top-ups), `created_at` |
+| `wallets` | (added in Phase 2) `id`, `user_id`, `chain_type` (`solana` \| `ethereum`), `address` (unique per chain type; EVM lowercase), `embedded`. Every embedded and linked wallet; D11's "the user's own linked wallets" check reads it. |
 | `subscriptions` | `id`, `user_id`, `stripe_subscription_id` (unique), `plan` (`basic` \| `premium` \| `premium_plus`), `status`, `period_start`, `period_end`, `questions_allowed`, `questions_used`, `cancel_at_period_end`, `pending_plan?` (downgrade at renewal) |
 | `credit_ledger` | `id`, `user_id`, `delta` (+/–), `reason` (`signup_grant` \| `topup` \| `question` \| `refund` \| `admin`), `balance_after`, `payment_id?`, `question_id?`, `created_at` |
 | `questions` | `id`, `user_id?`, `anon_hash?`, `question`, `paid_with` (`anon_free` \| `plan` \| `credits`), `subscription_id?`, `outcome` (`answered` \| `no_quorum` \| `error`), `cost_usd`, `refunded_at?`, `created_at` |
@@ -84,7 +85,7 @@ Built in Phase 1 (`lib/db/schema.ts`, migration `drizzle/0000_init.sql`). Token 
 | Route | Does |
 |---|---|
 | `POST /api/ask` (changed) | Works out who is asking: a Privy access token (verified on the server) or the anonymous cookie. Checks the daily limits, takes one question from the right bucket (D6–D7), runs the council, gives it back on failure. New JSON errors before the stream: **`signup_required`** (anonymous allowance used), **`payment_required`** (no plan questions or credits left) and **`daily_limit`** (per-account safety limit). |
-| `GET /api/me` | Profile, wallet addresses, plan (name, questions left, renewal date) and credits. Creates the user row and the 3-credit grant on first call. |
+| `GET /api/me` | Profile, wallet addresses, plan (name, questions left, renewal date) and credits. Creates the user row and the 3-credit grant on first call. With `?refresh=1` (sent after login and whenever the user's Privy logins or wallets change) it re-reads the profile and wallets from Privy; otherwise it reads only the database. *(Built in Phase 2.)* |
 | `POST /api/payments/card/checkout` | Creates a Stripe Checkout Session for a **plan** (subscription mode) or **top-ups** (payment mode, with a quantity); returns its URL. |
 | `POST /api/payments/card/portal` | Opens Stripe's Customer Portal (change plan, update card, cancel). |
 | `POST /api/payments/card/webhook` | Stripe webhook (signature-checked; skips the same-origin guard). Each event is handled **once** (unique Stripe ids): `checkout.session.completed` (top-ups → credits), `invoice.paid` (start or renew the plan period), `customer.subscription.updated` (upgrades, downgrades, cancel at period end), `customer.subscription.deleted`, `invoice.payment_failed` (pause plan questions). |
@@ -111,7 +112,7 @@ Built in Phase 1 (`lib/db/schema.ts`, migration `drizzle/0000_init.sql`). Token 
   - `config/api.ts`: new routes and error codes;
   - `config/security.ts`: the CSP must allow Privy (`auth.privy.io`, its iframe), WalletConnect, Stripe Checkout and portal redirects, the RPC hosts and the price feeds.
 - **New `.env` values** (each gets a placeholder and explanation in `.env.example`):
-  - `NEXT_PUBLIC_PRIVY_APP_ID`: the same value as `PRIVY_APP_ID`. The browser needs it. You already have `PRIVY_APP_ID` and `PRIVY_APP_SECRET`.
+  - ~~`NEXT_PUBLIC_PRIVY_APP_ID`~~: not needed (Phase 2). `app/layout.tsx` reads `PRIVY_APP_ID` on the server and passes it to the browser. You already have `PRIVY_APP_ID` and `PRIVY_APP_SECRET`.
   - `DATABASE_URL`: Neon.
   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
   - `STRIPE_PRICE_BASIC`, `STRIPE_PRICE_PREMIUM`, `STRIPE_PRICE_PREMIUM_PLUS`, `STRIPE_PRICE_TOPUP`: the Stripe price ids. They differ between test mode and live mode.
@@ -125,7 +126,7 @@ Built in Phase 1 (`lib/db/schema.ts`, migration `drizzle/0000_init.sql`). Token 
 1. Add Neon (Vercel Marketplace) and Drizzle; schema for the six tables; first migration; `lib/db/` client.
 2. `lib/credits/`: take one (plan first, then credits), give back, grant, period reset and upgrade top-up, all in transactions, unit-tested (including two questions at once with 1 question left, and a refund to the right bucket).
 
-### Phase 2: Privy Login
+### Phase 2: Privy Login *(built 2026-12-29; see `Features/9`)*
 3. `PrivyProvider` in a client wrapper in `app/layout.tsx`; login methods (email, Google, SMS) and embedded wallets for all users from `config/accounts.ts`. Enable the same methods in the Privy dashboard.
 4. Server: verify the Privy access token (`lib/auth/privy.ts`); `GET /api/me` creates the user and the 3-credit grant once, and keeps the user's linked wallet addresses up to date.
 5. Header: Sign Up / Log In open Privy; logged-in state with questions left and account menu, including **Link a wallet**. Remove `AccountNotice`.

@@ -4,6 +4,14 @@
 
 **Package manager: Yarn 1** (`packageManager` in `package.json`). Yarn 1 doesn't install peer dependencies, so add them explicitly when a package needs one (for example `vite` for Vitest).
 
+## Built So Far (Plan 3, Phase 2 — Privy Login)
+The full description is in `Features/9 - Accounts & Payments.md`. Summary:
+- **Browser:** `components/account/AccountProvider.tsx` (in `app/layout.tsx`, which passes it `PRIVY_APP_ID` read on the server): `PrivyProvider` plus the account state read by `hooks/useAccount.ts`. `components/account/AccountDrawer.tsx`: the Account drawer. `TempleCorner` shows Sign Up / Log In or the questions pill. `AccountNotice` is gone.
+- **Server:** `lib/auth/privy.ts` (`@privy-io/node`: verify the access token locally, read the Privy profile), `lib/accounts/` (`syncUser`, `getAccount`, `findUserIdByDid`; `contract.ts` is the `GET /api/me` shape; `client.ts` is the browser fetch), `app/api/me/route.ts`.
+- **Database:** new `wallets` table (migration `drizzle/0001_wallets.sql`).
+- **Config:** `config/accounts.ts` (Privy env names, login methods, embedded wallets, linkable wallets, appearance, `/api/me` route and errors), `ACCOUNT_TEXT` / `ME_ERROR_TEXT` in `config/ui_text.ts`, `PRIVY_CSP` in `config/security.ts`, `WALLET_CHAIN_TYPES` in `config/database.ts`.
+- **Tests:** `tests/unit/accounts/accounts.test.ts`; the corner e2e test now opens Privy's modal.
+
 ## Built So Far (Plan 3, Phase 1 — Database and Question Allowances)
 The full description is in `Features/9 - Accounts & Payments.md`; the plan is `Plans/3 - User Accounts & Payments.md`. Summary:
 - **Database:** Neon Postgres through Drizzle ORM (`drizzle-orm`, `@neondatabase/serverless`). `lib/db/client.ts` (`getDb()`, the `Db` type), `lib/db/schema.ts` (six tables: `users`, `subscriptions`, `questions`, `credit_ledger`, `payments`, `crypto_quotes`), migrations in `drizzle/`, `drizzle.config.ts`. Scripts: `db:generate`, `db:migrate`, `db:studio`. Env: `DATABASE_URL`.
@@ -109,6 +117,7 @@ The full description is in `Features/1 - The Council.md`. Summary:
 - Provider SDKs: `@anthropic-ai/sdk`, `@google/genai`, `openai` (also used for xAI, DeepSeek and Perplexity through `baseURL`)
 - Rate limiting: Upstash Redis over REST (in-memory in dev)
 - Database: Neon Postgres with Drizzle ORM (Plan 3); PGlite in unit tests
+- Accounts: Privy (`@privy-io/react-auth` in the browser, `@privy-io/node` on the server)
 - Tests: Vitest (unit), Playwright (end-to-end)
 
 ## High-Level Diagram

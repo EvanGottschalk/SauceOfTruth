@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { CSSProperties } from 'react';
+import { PRIVY_ENV } from '@config/accounts';
 import { bodyFont, displayFont } from '@config/fonts';
 import {
   SITE_COLOR_SCHEME,
@@ -13,6 +14,7 @@ import {
   SITE_URL,
 } from '@config/site_metadata';
 import { THEME_CSS_VARIABLES } from '@config/ui_config';
+import { AccountProvider } from '@/components/account/AccountProvider';
 import { DevicePixelRatio } from '@/components/ui/DevicePixelRatio';
 import './globals.css';
 
@@ -44,7 +46,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     >
       <body className="flex min-h-full flex-col">
         <DevicePixelRatio />
-        {children}
+        {/* The Privy app ID is public; it's read here on the server so no NEXT_PUBLIC_ copy is needed */}
+        <AccountProvider appId={process.env[PRIVY_ENV.appId] || null}>{children}</AccountProvider>
       </body>
     </html>
   );

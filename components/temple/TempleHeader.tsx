@@ -1,20 +1,21 @@
-// The page's top-right corner (a round sound button, then Sign Up and Log In pills, with Past
-// Prophecies beneath them while logged in), and the header: the title, and the tagline with a
-// small round "?" that opens "About the Temple".
+// The page's top-right corner (a round sound button, then Sign Up and Log In pills while logged
+// out, or one pill with the questions left that opens the Account drawer while logged in, with
+// Past Prophecies beneath it), and the header: the title, and the tagline with a small round "?"
+// that opens "About the Temple".
 import type { CSSProperties } from 'react';
 import { SPEAKER_LAYER, SPEAKER_PALETTE, SPEAKER_SIZE, SPEAKER_SLASH_LAYER } from '@config/sprites';
 import { PAGE_TITLE } from '@config/ui_config';
-import { TEMPLE_TEXT } from '@config/ui_text';
+import { ACCOUNT_TEXT, TEMPLE_TEXT } from '@config/ui_text';
 import { PixelButton } from '@/components/ui/PixelButton';
 import { PixelSprite } from '@/components/ui/PixelSprite';
+import type { AccountState } from '@/hooks/useAccount';
 import { LOGO_CLEARANCE_PX } from './SiteLogo';
 
 interface TempleCornerProps {
   soundOn: boolean;
   onToggleSound: () => void;
-  onSignUp: () => void;
-  onLogIn: () => void;
-  loggedIn: boolean; // Past Prophecies shows only while logged in
+  account: AccountState; // Past Prophecies shows only while logged in
+  onOpenAccount: () => void;
   savedCount: number;
   onOpenHistory: () => void;
 }
@@ -24,12 +25,16 @@ interface TempleCornerProps {
 export function TempleCorner({
   soundOn,
   onToggleSound,
-  onSignUp,
-  onLogIn,
-  loggedIn,
+  account,
+  onOpenAccount,
   savedCount,
   onOpenHistory,
 }: TempleCornerProps) {
+  const { loggedIn, me } = account;
+  // Disabled until Privy is ready, and with a note when accounts aren't set up on the server
+  const loginDisabled = !account.available || !account.ready;
+  const loginTitle = account.available ? undefined : ACCOUNT_TEXT.unavailable;
+  const summary = me ? ACCOUNT_TEXT.questionsLeft(me.balance.total) : ACCOUNT_TEXT.questionsLoading;
   return (
     <div className="absolute top-3 right-3 z-30 flex flex-col items-end gap-2 sm:top-4 sm:right-4">
       <div
@@ -54,12 +59,39 @@ export function TempleCorner({
             className="w-5"
           />
         </PixelButton>
-        <PixelButton shape="pill" aria-haspopup="dialog" onClick={onSignUp}>
-          {TEMPLE_TEXT.signUp}
-        </PixelButton>
-        <PixelButton variant="quiet" shape="pill" aria-haspopup="dialog" onClick={onLogIn}>
-          {TEMPLE_TEXT.logIn}
-        </PixelButton>
+        {loggedIn ? (
+          <PixelButton
+            variant="quiet"
+            shape="pill"
+            aria-haspopup="dialog"
+            aria-label={ACCOUNT_TEXT.accountButtonLabel(summary)}
+            onClick={onOpenAccount}
+          >
+            {summary}
+          </PixelButton>
+        ) : (
+          <>
+            <PixelButton
+              shape="pill"
+              aria-haspopup="dialog"
+              disabled={loginDisabled}
+              title={loginTitle}
+              onClick={account.logIn}
+            >
+              {TEMPLE_TEXT.signUp}
+            </PixelButton>
+            <PixelButton
+              variant="quiet"
+              shape="pill"
+              aria-haspopup="dialog"
+              disabled={loginDisabled}
+              title={loginTitle}
+              onClick={account.logIn}
+            >
+              {TEMPLE_TEXT.logIn}
+            </PixelButton>
+          </>
+        )}
       </div>
       {loggedIn && (
         <PixelButton variant="quiet" aria-haspopup="dialog" onClick={onOpenHistory}>

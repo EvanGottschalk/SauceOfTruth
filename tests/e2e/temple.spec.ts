@@ -275,14 +275,23 @@ test('the top-right corner holds Sound, Sign Up and Log In, in that order', asyn
     expect(radius).toBeGreaterThanOrEqual(height / 2);
   }
 
-  // Until accounts exist, each opens a "coming soon" notice
-  await corner.getByRole('button', { name: TEMPLE_TEXT.logIn }).click();
-  const notice = page.getByRole('dialog', { name: ACCOUNT_TEXT.logInTitle });
-  await expect(notice.getByText(ACCOUNT_TEXT.body)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(notice).toBeHidden();
-  await corner.getByRole('button', { name: TEMPLE_TEXT.signUp }).click();
-  await expect(page.getByRole('dialog', { name: ACCOUNT_TEXT.signUpTitle })).toBeVisible();
+  // Without a Privy app ID on the server, both are disabled with a note. With one, they're
+  // enabled once Privy is ready, and each opens Privy's login modal (this part needs the network).
+  const logIn = corner.getByRole('button', { name: TEMPLE_TEXT.logIn });
+  if ((await logIn.getAttribute('title')) === ACCOUNT_TEXT.unavailable) {
+    await expect(logIn).toBeDisabled();
+    await expect(corner.getByRole('button', { name: TEMPLE_TEXT.signUp })).toBeDisabled();
+    return;
+  }
+  for (const name of [TEMPLE_TEXT.logIn, TEMPLE_TEXT.signUp]) {
+    const button = corner.getByRole('button', { name });
+    await expect(button).toBeEnabled({ timeout: 15_000 });
+    await button.click();
+    const header = page.getByText(ACCOUNT_TEXT.privyLandingHeader);
+    await expect(header).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(header).toBeHidden();
+  }
 });
 
 test('seven wizards sit around the cauldron, Copilot among them', async ({ page }) => {

@@ -11,17 +11,47 @@ export const UNSAFE_TEXT_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007
 export const MAX_REQUEST_BODY_BYTES = 4_096;
 export const REQUIRED_CONTENT_TYPE = 'application/json';
 
+// Hosts Privy's login and wallets need (docs.privy.io → Security → Content Security Policy,
+// checked 2026-12-29). Re-check after upgrading @privy-io/react-auth.
+const PRIVY_CSP = {
+  // Privy's API, WalletConnect and Coinbase Wallet relays, Privy's RPC provider (embedded
+  // wallets), WalletConnect's wallet list
+  connect: [
+    'https://auth.privy.io',
+    'wss://relay.walletconnect.com',
+    'wss://relay.walletconnect.org',
+    'wss://www.walletlink.org',
+    'https://*.rpc.privy.systems',
+    'https://explorer-api.walletconnect.com',
+  ],
+  // Privy's iframe (embedded wallets), WalletConnect's verify iframes, Cloudflare Turnstile
+  // (Privy's bot check)
+  frame: [
+    'https://auth.privy.io',
+    'https://verify.walletconnect.com',
+    'https://verify.walletconnect.org',
+    'https://challenges.cloudflare.com',
+  ],
+  script: ['https://challenges.cloudflare.com'],
+  // Wallet and login-method icons in Privy's modal are loaded from other hosts
+  img: ['https:'],
+} as const;
+
 // HTTP headers. Each value is a plain string, as Next.js `headers()` expects.
 const CONTENT_SECURITY_POLICY = {
   production: [
     "default-src 'self'",
     // Next.js inlines small scripts and styles. 'unsafe-inline' keeps the pages static (a nonce
     // would force every page to render per request).
-    "script-src 'self' 'unsafe-inline'",
+    `script-src 'self' 'unsafe-inline' ${PRIVY_CSP.script.join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    `img-src 'self' data: blob: ${PRIVY_CSP.img.join(' ')}`,
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self' ${PRIVY_CSP.connect.join(' ')}`,
+    `frame-src ${PRIVY_CSP.frame.join(' ')}`,
+    `child-src ${PRIVY_CSP.frame.join(' ')}`,
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "media-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

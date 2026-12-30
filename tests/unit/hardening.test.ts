@@ -148,4 +148,12 @@ describe('content security policy', () => {
     expect(prod).not.toContain('unsafe-eval');
     expect(contentSecurityPolicy('development')).toContain("'unsafe-eval'");
   });
+
+  it('allows Privy (login modal, embedded-wallet iframe, WalletConnect)', () => {
+    const prod = contentSecurityPolicy('production');
+    expect(prod).toMatch(/connect-src [^;]*https:\/\/auth\.privy\.io/);
+    expect(prod).toMatch(/frame-src [^;]*https:\/\/auth\.privy\.io/);
+    expect(prod).toMatch(/connect-src [^;]*wss:\/\/relay\.walletconnect\.com/);
+    expect(prod).toMatch(/script-src [^;]*https:\/\/challenges\.cloudflare\.com/);
+  });
 });

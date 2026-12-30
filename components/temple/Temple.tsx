@@ -3,6 +3,7 @@
 // and which collapsible sections are open.
 import { useMemo, useState, type CSSProperties } from 'react';
 import { DOM_IDS, PAGE_BOTTOM_SPACE_PX } from '@config/ui_config';
+import { AccountDrawer } from '@/components/account/AccountDrawer';
 import { DialogueBox } from '@/components/zot/DialogueBox';
 import { useAccount } from '@/hooks/useAccount';
 import { useAsk } from '@/hooks/useAsk';
@@ -14,7 +15,6 @@ import type { Prophecy } from '@/lib/temple/history';
 import { sauceLookOf } from '@/lib/temple/sauce';
 import type { Seat } from '@/lib/temple/seats';
 import { AboutTemple } from './AboutTemple';
-import { AccountNotice, type AccountAction } from './AccountNotice';
 import { AnswerPanel } from './AnswerPanel';
 import { PastProphecies } from './PastProphecies';
 import { SiteLogoLink } from './SiteLogo';
@@ -44,11 +44,6 @@ export function Temple({ seats, minQuorum }: TempleProps) {
   useAskSounds(state, sound.enabled);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [accountAction, setAccountAction] = useState<AccountAction>('signUp');
-  const openAccount = (action: AccountAction) => {
-    setAccountAction(action);
-    setAccountOpen(true);
-  };
 
   const [reasoningOpen, setReasoningOpen] = useState(false);
   const [councilOpen, setCouncilOpen] = useState(false);
@@ -99,9 +94,8 @@ export function Temple({ seats, minQuorum }: TempleProps) {
       <TempleCorner
         soundOn={sound.enabled}
         onToggleSound={sound.toggle}
-        onSignUp={() => openAccount('signUp')}
-        onLogIn={() => openAccount('logIn')}
-        loggedIn={account.loggedIn}
+        account={account}
+        onOpenAccount={() => setAccountOpen(true)}
         savedCount={history.prophecies.length}
         onOpenHistory={() => setHistoryOpen(true)}
       />
@@ -153,10 +147,10 @@ export function Temple({ seats, minQuorum }: TempleProps) {
         seats={seats}
         minQuorum={minQuorum}
       />
-      <AccountNotice
-        open={accountOpen}
-        action={accountAction}
+      <AccountDrawer
+        open={accountOpen && account.loggedIn}
         onClose={() => setAccountOpen(false)}
+        account={account}
       />
     </main>
   );

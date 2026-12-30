@@ -26,6 +26,7 @@ import {
   QUESTION_PAID_WITH,
   SUBSCRIPTION_STATUSES,
   TOKEN_PRICE_USD_NUMERIC,
+  WALLET_CHAIN_TYPES,
 } from '@config/database';
 import { CRYPTO_CHAINS, CRYPTO_TOKENS } from '@config/payments';
 import { PLAN_IDS } from '@config/pricing';
@@ -41,6 +42,7 @@ export const paymentMethodEnum = pgEnum('payment_method', PAYMENT_METHODS);
 export const paymentStatusEnum = pgEnum('payment_status', PAYMENT_STATUSES);
 export const cryptoTokenEnum = pgEnum('crypto_token', CRYPTO_TOKENS);
 export const cryptoChainEnum = pgEnum('crypto_chain', CRYPTO_CHAINS);
+export const walletChainTypeEnum = pgEnum('wallet_chain_type', WALLET_CHAIN_TYPES);
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () =>
@@ -69,6 +71,29 @@ export const users = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [check('users_credits_not_negative', sql`${t.credits} >= 0`)],
+);
+
+// Every wallet on a user's Privy account: the embedded Solana and EVM wallets made at sign-up
+// (also copied to users.solana_address / evm_address) and any wallet the user linked. Kept in
+// step with Privy by lib/accounts/ (GET /api/me?refresh=1). A crypto payment must come from one
+// of the paying user's wallets (Plan 3, D11). An address belongs to one user at a time.
+export const wallets = pgTable(
+  'wallets',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    chainType: walletChainTypeEnum('chain_type').notNull(),
+    address: text('address').notNull(),
+    embedded: boolean('embedded').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('wallets_user_id_idx').on(t.userId),
+    uniqueIndex('wallets_chain_type_address_unique').on(t.chainType, t.address),
+  ],
 );
 
 // Stripe subscriptions. Each paid invoice starts a period and resets `questions_used`; unused

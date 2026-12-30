@@ -21,6 +21,7 @@ const TABLES = [
   'crypto_quotes',
   'questions',
   'subscriptions',
+  'wallets',
   'users',
 ];
 

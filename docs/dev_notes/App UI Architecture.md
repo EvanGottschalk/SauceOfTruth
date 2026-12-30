@@ -5,7 +5,7 @@
 **Update (2026-11-30, `Features/7`):**
 - Zot is gone from the UI. The center of the scene is a **cauldron of bubbling sauce on a fire**. The sauce speaks every line below that says "Zot" ("The Sauce" in the dialogue box). Its color shows the answer: gold, green, red or orange.
 - The council has **seven** wizards (Copilot added). On mobile they sit three per row, with the last row centered.
-- The header's top-right corner holds a **sound icon** (slashed when off), **Sign Up** and **Log In** (a "coming soon" modal). About and Past Prophecies are beside the title.
+- The header's top-right corner holds a **sound icon** (slashed when off), then **Sign Up** and **Log In** while logged out (both open Privy's login modal), or, while logged in, one pill with the **questions left** that opens the **Account drawer** (a side drawer: who's signed in, questions, wallets with Copy buttons, Link a wallet, Log Out), with Past Prophecies beneath it (Plan 3, Phase 2; `Features/9`). About is beside the title.
 
 **Look and feel:** an old-school top-down adventure game. You stand in a hidden temple deep in a remote cave, lit by torches, where wise wizards gather. All art is original pixel art. We use no existing game's assets, characters or logos.
 
