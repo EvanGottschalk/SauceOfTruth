@@ -37,8 +37,7 @@ The finishing layer on the Temple:
 - **About the Temple** (header button) is a centered modal that explains:
   - what the Temple is, and which AI models sit on the council;
   - how the count works: yes/no, open questions, ties, silent wizards, and the quorum;
-  - a word of caution: "Agreement isn't proof…", and not for medical, legal, financial or safety decisions;
-  - what happens to questions: they're sent to the AI companies, not kept in the temple's logs, and history stays in the browser.
+  - *(The "word of caution" and "what happens to your questions" sections were removed on 2026-12-29. The old privacy text was no longer accurate: question text is now stored (Plan 3, D16). The Privacy Policy in Plan 3, Phase 6 will cover it.)*
   - Escape, the Close button or a click outside closes it.
 - **Link previews** (shared on social apps and chats) show Zot at his altar between the six wizards, under the title and tagline.
 - **Icons:** Zot's portrait appears as the browser-tab icon, the home-screen icon and the installed-app icon.

@@ -84,12 +84,6 @@ export const ABOUT_TEXT = {
     'With yes-or-no questions, the Sauce puts the question to a vote, and counts how many wizards say "yes" or "no". The Sauce will change a deep green when there is strong positive agreement, or a deep red if the council strongly agrees the answer is "no".',
     'With open-ended questions, the Sauce still attempts to put the question to a vote by grouping answers that roughly mean the same thing together. Then, it can count how many sages are in each group, and give a final result.',
   ],
-  // cautionHeading: 'A word of caution',
-  // caution:
-  //   'Agreement isn’t proof. AI models can share the same mistakes, and a council can be confidently wrong. Use the Temple for curiosity and a second opinion, not for medical, legal, financial or safety decisions.',
-  // privacyHeading: 'Your questions',
-  // privacy:
-  //   'Your question is sent to the AI companies on the council so they can answer it. The temple doesn’t keep your question’s text in its logs, and Past Prophecies are saved only in this browser.',
 } as const;
 
 // The RPG dialogue box (components/zot/DialogueBox.tsx).

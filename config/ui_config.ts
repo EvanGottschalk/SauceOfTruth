@@ -21,6 +21,11 @@ export const THEME_COLORS = {
   divided: '#8a7fc0', // Consensus meter: tied answer groups (a divided council)
 } as const;
 
+// Next.js's on-screen dev indicator (the "N" badge, bottom-left, `next dev` only), read by
+// next.config.ts. Off: on phone-sized screens its "Cache disabled" badge covered the dialogue
+// box's buttons. Compile and runtime errors still show when it's off.
+export const SHOW_NEXT_DEV_INDICATOR = false;
+
 // Motion timings. Every animation is switched off under `prefers-reduced-motion` (globals.css).
 export const MOTION = {
   flickerMs: 1_400, // One torch flicker cycle

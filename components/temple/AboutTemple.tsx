@@ -1,6 +1,5 @@
 'use client';
-// "About the Temple": what the Temple is, who sits on the council, how the count works, a word
-// of caution, and what happens to the visitor's questions.
+// "About the Temple": what the Temple is, who sits on the council, and how the count works.
 import type { CSSProperties } from 'react';
 import { SITE_LOGO } from '@config/ui_config';
 import { ABOUT_TEXT } from '@config/ui_text';
@@ -73,12 +72,6 @@ export function AboutTemple({ open, onClose, seats, minQuorum }: AboutTempleProp
           <li key={rule}>{rule}</li>
         ))}
       </ul>
-
-      <Heading>{ABOUT_TEXT.cautionHeading}</Heading>
-      <p>{ABOUT_TEXT.caution}</p>
-
-      <Heading>{ABOUT_TEXT.privacyHeading}</Heading>
-      <p>{ABOUT_TEXT.privacy}</p>
     </Drawer>
   );
 }
